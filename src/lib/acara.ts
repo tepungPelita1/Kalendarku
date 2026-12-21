@@ -1,0 +1,32 @@
+import { haribulan, hariDalamBulan, sah, ym, type Tarikh } from './tarikh'
+
+export type Ulang = '' | 'bulan' | 'tahun'
+export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna: string }
+export const WARNA: [string, string][] = [['#0b8a45', 'Hijau'], ['#e8500c', 'Oren'], ['#1470d1', 'Biru'], ['#b0207c', 'Ungu merah']]
+
+/** Tarikh 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek. */
+const samaHari = (d: Tarikh, asal: Tarikh) => haribulan(d) === Math.min(haribulan(asal), hariDalamBulan(ym(d)).length)
+
+export const jatuh = (a: Acara, d: Tarikh) => {
+  if (d < a.mula) return false
+  if (a.ulang === 'bulan') return samaHari(d, a.mula)
+  if (a.ulang === 'tahun') return d.slice(5, 7) === a.mula.slice(5, 7) && samaHari(d, a.mula)
+  return d <= a.tamat
+}
+export const acaraPada = (d: Tarikh, semua: Acara[]) => semua.filter((a) => jatuh(a, d)).sort((a, b) => a.masa.localeCompare(b.masa) || a.nama.localeCompare(b.nama))
+
+/** Pulangkan mesej ralat, atau acara yang sudah dikemas. */
+export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string } | { acara: Acara } {
+  const nama = x.nama.trim()
+  if (!nama) return { ralat: 'Isi nama dahulu.' }
+  if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
+  const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
+  if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }
+  return { acara: { id: x.id || crypto.randomUUID(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna } }
+}
+
+export const bacaMasa = (t: string) => {
+  if (!t) return ''
+  const [j, m] = t.split(':').map(Number)
+  return (j % 12 || 12) + (m ? '.' + String(m).padStart(2, '0') : '') + (j < 12 ? ' pagi' : j < 14 ? ' tengah hari' : j < 19 ? ' petang' : ' malam')
+}

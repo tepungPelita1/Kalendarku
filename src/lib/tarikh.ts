@@ -1,0 +1,31 @@
+// Semua tarikh ialah string YYYY-MM-DD. Kiraan guna UTC supaya timezone phone tak mengubah hari.
+export type Tarikh = string
+export const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember']
+export const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu']
+
+const HARI_MS = 864e5
+const ms = (d: Tarikh) => Date.parse(d + 'T00:00:00Z')
+const dari = (n: number): Tarikh => new Date(n).toISOString().slice(0, 10)
+const dua = (n: number) => String(n).padStart(2, '0')
+
+const formatMY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' })
+export const hariIni = (kini = new Date()): Tarikh => formatMY.format(kini)
+
+export const sah = (d: unknown): d is Tarikh => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(ms(d)) && dari(ms(d)) === d
+export const tambahHari = (d: Tarikh, n: number) => dari(ms(d) + n * HARI_MS)
+export const beza = (a: Tarikh, b: Tarikh) => Math.round((ms(b) - ms(a)) / HARI_MS)
+export const hariKe = (d: Tarikh) => new Date(ms(d)).getUTCDay()
+export const haribulan = (d: Tarikh) => +d.slice(8)
+export const ym = (d: Tarikh) => d.slice(0, 7)
+export const tahunBulan = (tahun: number, bulan: number) => `${tahun}-${dua(bulan)}`
+export const geserBulan = (b: string, n: number) => { const [t, m] = b.split('-').map(Number); return new Date(Date.UTC(t, m - 1 + n, 1)).toISOString().slice(0, 7) }
+
+/** Setiap hari dalam bulan "YYYY-MM". */
+export const hariDalamBulan = (b: string): Tarikh[] => {
+  const [t, m] = b.split('-').map(Number)
+  return Array.from({ length: new Date(Date.UTC(t, m, 0)).getUTCDate() }, (_, i) => `${b}-${dua(i + 1)}`)
+}
+
+export const pendek = (d: Tarikh) => `${haribulan(d)} ${BULAN[+d.slice(5, 7) - 1]}`
+export const panjang = (d: Tarikh) => `${HARI[hariKe(d)]}, ${pendek(d)} ${d.slice(0, 4)}`
+export const tempoh = (a: Tarikh, z: Tarikh) => `${ym(a) === ym(z) ? haribulan(a) : pendek(a)} hingga ${pendek(z)} (${beza(a, z) + 1} hari)`

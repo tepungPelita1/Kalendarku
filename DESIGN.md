@@ -3,7 +3,7 @@
 Satu tempat untuk rupa dan fitur Kalendarku. Bila ada keputusan baru, fail ini yang dikemas kini.
 
 **Kemas kini terakhir:** 21 Disember 2026
-**Peringkat:** draf rupa. App sebenar belum dibina.
+**Peringkat:** app sebenar sudah dibina dan diuji di laptop. Belum dipasang pada phone.
 **Tengok draf:** buka [`draf/index.html`](draf/index.html) dalam browser, saiz phone.
 
 ## Tujuan
@@ -14,17 +14,20 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 
 | Fitur | Status |
 |---|---|
-| Hari ini dan kiraan cuti seterusnya | Ada dalam draf |
-| Cuti umum Johor, Disember 2026 hingga Disember 2027 | Ada dalam draf |
-| Cuti sekolah Kumpulan B | Ada dalam draf |
-| Tarikh Islam | Ada dalam draf |
-| Perayaan bukan cuti, contohnya Hari Ibu dan Nuzul Al-Quran | Ada dalam draf |
-| Cuti panjang, termasuk cadangan ambil cuti sehari | Ada dalam draf |
-| Hari gaji dan pencen kerajaan | Ada dalam draf, default tutup |
-| Butang + untuk tambah sendiri | Ada dalam draf, simpan dalam phone itu sahaja |
-| Tekan tarikh untuk butiran, tekan lama untuk buih | Ada dalam draf |
-| Paparan setahun | Ada dalam draf |
-| Install dan guna tanpa internet | Dirancang, fasa 2 |
+| Hari ini dan kiraan cuti seterusnya, ikut waktu Malaysia | Siap |
+| Cuti umum Johor, Disember 2026 hingga Disember 2027 | Siap |
+| Cuti sekolah Kumpulan B | Siap |
+| Tarikh Islam | Siap |
+| Perayaan bukan cuti, contohnya Hari Ibu dan Nuzul Al-Quran | Siap |
+| Cuti panjang, termasuk cadangan ambil cuti sehari | Siap |
+| Hari gaji dan pencen kerajaan | Siap, default tutup |
+| Butang + untuk tambah, ubah dan padam acara sendiri | Siap, simpan dalam phone itu sahaja |
+| Acara beberapa hari, contohnya percutian | Siap |
+| Tekan tarikh untuk butiran, tekan lama untuk buih | Siap |
+| Paparan setahun | Siap |
+| Tulisan lebih besar | Siap, dalam Tetapan |
+| Install dan guna tanpa internet | Siap, belum dicuba pada phone sebenar |
+| Letak di internet supaya boleh dibuka dari phone | Belum |
 | Kongsi dengan family melalui kod jemputan | Dirancang, fasa 3 |
 | Gambar pada tarikh | Dirancang, fasa 3 |
 | Reminder | Dirancang, fasa 4 |
@@ -66,7 +69,7 @@ Semua skrin guna bahan yang sama:
 │ 5-31  Cuti sekolah akhir tahun    │
 │ (25)  Krismas                     │
 ├───────────────────────────────────┤
-│ Bulan  Tahun  Scan  (+)  Tetapan  │
+│ Bulan   Tahun    (+)     Tetapan  │
 └───────────────────────────────────┘
 [21] hari ini   (25) cuti umum
 ```
@@ -95,11 +98,13 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 
 ## Skrin lain
 
-- **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Butang "Senarai cuti panjang" di atas.
+- **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Anak panah menukar tahun. Butang "Senarai cuti panjang" di atas.
 - **Butiran hari:** cuti, acara, tarikh Islam, dan butang tambah pada tarikh itu. Hiasan tajuk ikut bulan tarikh itu.
-- **Tambah sendiri (+):** nama, tarikh, masa, tempat, ulang (sekali, setiap bulan, setiap tahun) dan warna. Acara sendiri boleh dipadam.
-- **Tetapan:** buka atau tutup tarikh Islam, cuti sekolah, perayaan, cuti panjang, hari gaji dan hari pencen.
-- **Scan:** belum dilukis.
+- **Tambah sendiri (+):** nama, tarikh, sampai tarikh, masa, ulang (sekali, setiap bulan, setiap tahun), tempat, nota dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
+- **Tetapan:** buka atau tutup tarikh Islam, cuti sekolah, perayaan, cuti panjang, hari gaji, hari pencen dan tulisan lebih besar.
+- **Scan:** belum dilukis, jadi butangnya belum ada dalam app.
+- **Tahun tanpa data:** kalendar masih keluar, dengan ayat "Data cuti 2028 belum ada."
+- **Butang kembali phone:** menutup helaian atau buih dahulu, bukan terus keluar dari app.
 
 ## Gaya
 
@@ -130,8 +135,8 @@ Tarikh yang ikut anak bulan boleh berubah.
 
 ## Belum diputuskan
 
-- Saiz tulisan
-- Icon app
+- Saiz tulisan: biasa atau "Tulisan lebih besar" sebagai default
+- Icon app: buat masa ini kertas kalendar 31 atas separuh matahari, sementara sahaja
 - Cuti negeri lain: tunjuk atau tidak
 - Peranan family: cadangan "tengok sahaja" sebagai default
 
@@ -147,3 +152,4 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 21 Dis 2026 | Kotak dipelbagaikan: bentuk, warna baris, gambar cuti, halftone |
 | 21 Dis 2026 | Gaya tab Tahun jadi asas semua skrin; kotak dibuang, bentuk nama hari kekal, gambar cuti pindah ke senarai |
 | 21 Dis 2026 | Baris tarikh diluruskan; warna dikurangkan kerana terlalu flashy. Bentuk nama hari, gambar cuti dan nama pendek pada tarikh dibuang |
+| 21 Dis 2026 | Rupa diterima. App sebenar dibina; butang Scan ditinggalkan sehingga fiturnya siap |

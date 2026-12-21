@@ -1,0 +1,17 @@
+{
+  "tahun": 2026,
+  "disemak": "2026-12-21",
+  "sumber": ["Disember sahaja"],
+  "cuti": [
+    {"tarikh":"2026-12-25","nama":"Krismas"}
+  ],
+  "sekolah": [
+    {"mula":"2026-12-05","tamat":"2026-12-31","nama":"Cuti sekolah akhir tahun"}
+  ],
+  "perayaan": [],
+  "gaji": [],
+  "pencen": [],
+  "awalBulanIslam": [
+    {"mula":"2026-12-11","tahun":1448,"bulan":7}
+  ]
+}

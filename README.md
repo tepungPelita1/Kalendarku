@@ -2,34 +2,47 @@
 
 Kalendar dinding Malaysia dalam phone. Tiada iklan.
 
-**Status:** draf rupa sahaja. App sebenar belum dibina.
+**Status:** app sudah dibina dan diuji di laptop. Belum dipasang pada phone.
 
 Rupa, fitur dan keputusan terkini ada dalam [`DESIGN.md`](DESIGN.md).
 
-## Tengok draf
+## Jalankan
 
-Buka [`draf/index.html`](draf/index.html) dalam browser, paling elok pada saiz phone. Font dimuatkan dari Google Fonts, jadi perlukan internet untuk rupa yang betul.
+Perlukan Node 22.
 
-Yang sudah ada dalam draf:
+```sh
+npm install
+npm run dev      # semasa mengubah kod
+npm run build    # hasilkan dist/, termasuk service worker untuk offline
+npm run preview  # tengok hasil build
+npm test         # ujian kiraan tarikh, cuti dan acara
+npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
+```
+
+## Yang sudah ada
 
 - Tarikh hari ini dan cuti seterusnya di atas
 - Cuti umum Johor, Disember 2026 hingga Disember 2027 (merah)
 - Cuti sekolah Kumpulan B (kuning)
 - Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan
 - Tarikh Islam, perayaan, cuti panjang, hari gaji dan pencen kerajaan, semua boleh ditutup
-- Butang + untuk tambah acara sendiri, boleh ulang setiap bulan atau tahun (disimpan dalam browser itu sahaja)
+- Butang + untuk tambah acara sendiri, boleh ulang setiap bulan atau tahun (disimpan dalam phone itu sahaja)
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
 - Paparan setahun
+- Boleh di-install dan jalan tanpa internet
 
-Acara kenduri dalam draf ialah contoh. Butang Scan belum berfungsi.
+## Tambah data tahun baru
+
+Salin `src/data/cuti-2027.json`, isi tarikh dari jadual rasmi, kemudian tambah fail itu dalam `src/ui/App.tsx` dan `tests/cuti.test.ts`. Ujian menolak tarikh yang mustahil atau salah tahun.
+
+Draf rupa asal ada dalam [`draf/index.html`](draf/index.html).
 
 ## Dirancang
 
-1. Kalendar yang boleh di-install (PWA) dan jalan tanpa internet
-2. Kongsi dengan family melalui kod jemputan
-3. Acara dan gambar pada tarikh
-4. Reminder
-5. Scan kad jemputan
+1. Kongsi dengan family melalui kod jemputan
+2. Gambar pada tarikh
+3. Reminder
+4. Scan kad jemputan
 
 ## Sumber tarikh
 
