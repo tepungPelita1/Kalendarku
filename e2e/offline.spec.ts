@@ -38,6 +38,29 @@ test('kalendar penuh masih keluar bila server mati', async ({ page }) => {
   expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error').length)).toBe(0)
 })
 
+test('scan kad jalan tanpa internet selepas kali pertama', async ({ page }) => {
+  test.setTimeout(40_000)
+  await page.goto(alamat)
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  const p = await page.context().newPage()
+  await p.setContent('<meta name="viewport" content="width=device-width"><body style="font:22px Georgia;text-align:center;padding:30px"><p>Kenduri Kesyukuran</p><p>13 Februari 2027</p><p>8.30 malam</p>')
+  const buffer = await p.screenshot()
+  await p.close()
+  const scan = async () => {
+    await page.getByRole('button', { name: 'Scan' }).click()
+    await page.getByLabel('Pilih gambar dari phone').setInputFiles({ name: 'kad.png', mimeType: 'image/png', buffer })
+    await expect(page.getByLabel('Tarikh')).toHaveValue('2027-02-13', { timeout: 15_000 })
+    await expect(page.getByLabel('Masa')).toHaveValue('20:30')
+    await expect(page.getByLabel('Nama')).toHaveValue('Kenduri Kesyukuran')
+  }
+  await scan()
+  server.closeAllConnections()
+  await new Promise((s) => server.close(s))
+  await page.reload()
+  await scan()
+})
+
 test('versi baru dipakai hanya bila app disorok dan tiada borang terbuka', async ({ page }) => {
   const nampak = (s: string) => page.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { value: s, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }, s)
   const menunggu = () => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting)

@@ -3,6 +3,7 @@ import { cutiPada, cutiSeterusnya } from '../lib/cuti'
 import { BULAN_ISLAM, ISLAM_PENDEK, islam } from '../lib/islam'
 import { butirHari, jalur, petak, senaraiBulan, type Sumber } from '../lib/kandungan'
 import { beza, BULAN, HARI, haribulan, hariDalamBulan, hariKe, panjang, pendek, ym, type Tarikh } from '../lib/tarikh'
+import { Foto } from './Gambar'
 import { Bentuk, Ikon } from './Lukisan'
 
 const GAMBAR = ['jan', 'feb', 'mac', 'apr', 'mei', 'jun', 'jul', 'ogo', 'sep', 'okt', 'nov', 'dis']
@@ -70,7 +71,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, ..
               </button>
               {buih === d && (
                 <div role="status" class="buih" style={{ left: `${-lajur * 100}%` }} ref={(e) => e?.scrollIntoView({ block: 'nearest' })}>
-                  {butir.map((b, i) => <div key={i} class="isi"><span class={'bulat ' + b.jenis} style={{ background: b.warna }} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div></div>)}
+                  {butir.map((b, i) => <div key={i} class="isi"><span class={'bulat ' + b.jenis} style={{ background: b.warna }} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div>{b.acara?.gambar && <Foto id={b.acara.gambar[0]} />}</div>)}
                   <svg class="ekor" viewBox="0 0 26 15" aria-hidden="true" style={{ left: `${lajur * 20 + 10}%` }}><path d="M2 0 13 13 24 0" /></svg>
                 </div>
               )}
@@ -83,7 +84,8 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, ..
         {senarai.map((s, i) => (
           <button key={s.hari + s.nama + i} onClick={() => buka(s.hari)}>
             <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '')}><span style={{ background: s.warna }}>{s.teks}</span></span>
-            <span><b>{s.nama}</b><small>{s.nota}</small></span>
+            <span class="butir"><b>{s.nama}</b><small>{s.nota}</small></span>
+            {s.gambar && <Foto id={s.gambar} />}
           </button>
         ))}
         {!data.tahun.has(tahun) ? <p>{belumAda(tahun)}</p> : !senarai.length && <p>Tiada cuti umum bulan ini.</p>}

@@ -28,12 +28,14 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Tarikh Islam, perayaan, cuti panjang, hari gaji dan pencen kerajaan, semua boleh ditutup
 - Butang + untuk tambah acara sendiri, boleh ulang setiap bulan atau tahun (disimpan dalam phone itu sahaja)
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
+- Gambar pada acara (disimpan dalam phone itu sahaja)
+- Scan QR atau gambar kad jemputan untuk mengisi acara
 - Paparan setahun
 - Boleh di-install dan jalan tanpa internet
 
 ## Pasang di server
 
-Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Container hanya mendengar di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada dua container: kalendar, dan `server/` yang membuka link dari QR kad (alamat dalaman ditolak). Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
 
 ## Tambah data tahun baru
 
@@ -44,9 +46,7 @@ Draf rupa asal ada dalam [`draf/index.html`](draf/index.html).
 ## Dirancang
 
 1. Kongsi dengan family melalui kod jemputan
-2. Gambar pada tarikh
-3. Reminder
-4. Scan kad jemputan
+2. Reminder
 
 ## Sumber tarikh
 

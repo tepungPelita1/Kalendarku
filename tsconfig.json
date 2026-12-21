@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx", "jsxImportSource": "preact", "types": ["vite/client", "node"],
-    "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true
+    "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "resolveJsonModule": true, "skipLibCheck": true, "noEmit": true, "allowJs": true
   },
-  "include": ["src", "tests", "e2e", "*.config.ts"]
+  "include": ["src", "server", "tests", "e2e", "*.config.ts"]
 }

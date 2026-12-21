@@ -1,5 +1,16 @@
 name: kalendarku
 services:
+  # Membuka link dari QR kad. Tiada port dibuka; hanya nginx di bawah yang memanggilnya.
+  pautan:
+    image: kalendarku-pautan:${VERSI:?}
+    container_name: kalendarku-pautan
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
   kalendarku:
     image: kalendarku:${VERSI:?}
     container_name: kalendarku

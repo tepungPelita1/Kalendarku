@@ -198,7 +198,7 @@ test('hari ini bertukar lepas tengah malam', async ({ page }) => {
 
 for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertindih atau terkeluar`, async ({ page }) => {
   await buka(page)
-  await page.addStyleTag({ content: `html{font-size:${saiz}!important}` })
+  await page.evaluate((s) => document.documentElement.style.setProperty('font-size', s, 'important'), saiz)
   const semak = () => page.evaluate(() => {
     const skop = document.querySelector('dialog') ?? document.body
     const kecil = [...skop.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => ({ n: b.ariaLabel || b.textContent, r: b.getBoundingClientRect() })).filter(({ r }) => r.width < 43.5 || r.height < 43.5).map((x) => `${x.n} ${x.r.width}x${x.r.height}`)
@@ -213,6 +213,10 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await maju(page, 9)
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tambah' }).click()
+  expect(await semak()).toEqual(bersih)
+  await page.getByRole('button', { name: 'Tutup', exact: true }).click()
+  await page.getByRole('button', { name: 'Scan' }).click()
+  await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()

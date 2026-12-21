@@ -12,7 +12,7 @@ npm run build
 wait $UJIAN
 npm run e2e -- --reporter=line
 
-tar czf - dist deploy/Dockerfile deploy/nginx.conf deploy/compose.yml |
+tar czf - dist server deploy/Dockerfile deploy/Dockerfile.pautan deploy/nginx.conf deploy/compose.yml |
   ssh "$SERVER" "mkdir -p ~/kalendarku/$VERSI && tar xzf - -C ~/kalendarku/$VERSI"
 ssh "$SERVER" VERSI="$VERSI" bash -s <<'JAUH'
 set -euo pipefail
@@ -20,10 +20,12 @@ export VERSI
 cd ~/kalendarku/"$VERSI"
 LAMA=$(docker inspect kalendarku --format '{{.Config.Image}}' 2>/dev/null | cut -d: -f2 || true)
 docker build -q -t "kalendarku:$VERSI" -f deploy/Dockerfile .
+docker build -q -t "kalendarku-pautan:$VERSI" -f deploy/Dockerfile.pautan .
 if ! docker compose -f deploy/compose.yml up -d --wait --wait-timeout 60; then
   docker logs --tail 20 kalendarku || true
-  [ -n "$LAMA" ] && VERSI=$LAMA docker compose -f deploy/compose.yml up -d --wait --wait-timeout 60 && echo "Gagal. Versi $LAMA dihidupkan semula."
+  [ -n "$LAMA" ] && VERSI=$LAMA docker compose -f ~/kalendarku/"$LAMA"/deploy/compose.yml up -d --remove-orphans --wait --wait-timeout 60 && echo "Gagal. Versi $LAMA dihidupkan semula."
   exit 1
 fi
+[ "$(curl -s -m 10 -H 'content-type: application/json' -d '{"url":"http://127.0.0.1/"}' http://127.0.0.1:3030/api/pautan)" = '{"ralat":"alamat"}' ] || echo "Amaran: pembuka link tak menjawab."
 curl -fsS http://127.0.0.1:3030/healthz && echo " versi $VERSI hidup"
 JAUH

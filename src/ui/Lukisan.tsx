@@ -12,6 +12,7 @@ const IKON = {
   tambah: 'M13 4v18M4 13h18',
   bulan: 'M3.5 5.5 22.6 5l.4 17.5-19.8.5zM3.8 10.7l18.8-.4M8.5 2.5v5M17.7 2.3v5',
   tahun: 'M3.5 3.8l7-.3.2 7-7.2.2zM15.7 3.5l7 .2-.2 7-6.8-.2zM3.3 15.7l7.3-.2-.1 7.2-7 .1zM15.6 15.5l7.2.2-.2 7-7-.1z',
+  imbas: 'M3.5 9V4.2l5-.2M17.5 4l5 .2V9M22.5 17v4.8l-5 .2M8.5 22l-5-.2V17M3.5 13.2l19-.3',
   tetapan: 'M3 7.5h8M18 7.3h5M3 18.4h4M14.5 18.6h8.5M17.7 7.4a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0M13.7 18.5a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0',
 }
 export const Ikon = ({ nama }: { nama: keyof typeof IKON }) => <svg class="ikon" viewBox="0 0 26 26" aria-hidden="true"><path d={IKON[nama]} /></svg>

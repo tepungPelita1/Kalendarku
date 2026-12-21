@@ -16,6 +16,6 @@ export const muatTetapan = (): Tetapan => {
 }
 export const simpanTetapan = (t: Tetapan) => letak(K.tetapan, t)
 
-const acaraSah = (a: Acara) => !!a && typeof a.id === 'string' && typeof a.nama === 'string' && sah(a.mula) && sah(a.tamat) && ['masa', 'tempat', 'nota', 'warna'].every((k) => typeof a[k as keyof Acara] === 'string') && ['', 'bulan', 'tahun'].includes(a.ulang)
+const acaraSah = (a: Acara) => !!a && typeof a.id === 'string' && typeof a.nama === 'string' && sah(a.mula) && sah(a.tamat) && ['masa', 'tempat', 'nota', 'warna'].every((k) => typeof a[k as keyof Acara] === 'string') && ['', 'bulan', 'tahun'].includes(a.ulang) && (a.gambar === undefined || (Array.isArray(a.gambar) && a.gambar.every((g) => typeof g === 'string')))
 export const muatAcara = (): Acara[] => { const x = ambil(K.acara); return Array.isArray(x) ? x.filter(acaraSah) : [] }
 export const simpanAcara = (a: Acara[]) => letak(K.acara, a)

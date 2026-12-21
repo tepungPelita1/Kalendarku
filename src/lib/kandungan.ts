@@ -6,15 +6,17 @@ import { HARI, haribulan, hariDalamBulan, hariKe, pendek, tempoh, ym, type Tarik
 
 export type Jenis = 'cuti' | 'acara' | 'lain' | 'sekolah' | 'panjang'
 export type Butir = { jenis: Jenis; label: string; nama: string; nota: string; warna?: string; acara?: Acara }
-export type Baris = { jenis: Jenis; hari: Tarikh; teks: string; nama: string; nota: string; warna?: string }
+export type Baris = { jenis: Jenis; hari: Tarikh; teks: string; nama: string; nota: string; warna?: string; gambar?: string }
 export type Sumber = { data: Data; acara: Acara[]; tetapan: Tetapan }
 
 const TERTAKLUK = 'tertakluk perubahan'
+/** Nama tempat sahaja; alamat penuh ada dalam butiran. */
+const singkat = (tempat: string) => tempat.split(',')[0]
 const gabung = (...x: (string | undefined | false)[]) => x.filter(Boolean).join(', ')
 
 export function butirHari(d: Tarikh, { data, acara, tetapan: t }: Sumber): Butir[] {
   const b: Butir[] = cutiPada(d, data).map((c) => ({ jenis: 'cuti', label: 'Cuti', nama: c.nama, nota: c.belumTetap ? `Cuti umum (${TERTAKLUK})` : 'Cuti umum' }))
-  for (const a of acaraPada(d, acara)) b.push({ jenis: 'acara', label: 'Acara', nama: a.nama, nota: gabung(bacaMasa(a.masa), a.tempat), warna: a.warna, acara: a })
+  for (const a of acaraPada(d, acara)) b.push({ jenis: 'acara', label: 'Acara', nama: a.nama, nota: gabung(bacaMasa(a.masa), singkat(a.tempat)), warna: a.warna, acara: a })
   if (t.perayaan) for (const p of data.perayaan) if (p.tarikh === d) b.push({ jenis: 'lain', label: 'Perayaan', nama: p.nama, nota: p.nota ?? '' })
   if (t.gaji && data.gaji.includes(d)) b.push({ jenis: 'lain', label: 'Gaji', nama: 'Hari gaji kerajaan', nota: '' })
   if (t.pencen && data.pencen.includes(d)) b.push({ jenis: 'lain', label: 'Pencen', nama: 'Hari pencen kerajaan', nota: '' })
@@ -26,18 +28,18 @@ export function butirHari(d: Tarikh, { data, acara, tetapan: t }: Sumber): Butir
 export function senaraiBulan(bulan: string, { data, acara, tetapan: t }: Sumber): Baris[] {
   const hari = hariDalamBulan(bulan), awal = hari[0], akhir = hari[hari.length - 1], b: Baris[] = []
   const ini = (d: Tarikh) => ym(d) === bulan
-  const satu = (jenis: Jenis, d: Tarikh, nama: string, nota?: string | false, warna?: string) =>
-    b.push({ jenis, hari: d, teks: String(haribulan(d)), nama, nota: gabung(HARI[hariKe(d)], nota), warna })
+  const satu = (jenis: Jenis, d: Tarikh, nama: string, nota?: string | false, warna?: string, gambar?: string) =>
+    b.push({ jenis, hari: d, teks: String(haribulan(d)), nama, nota: gabung(HARI[hariKe(d)], nota), warna, gambar })
   // Tempoh yang melepasi hujung bulan dipotong pada bulan ini, tetapi nota menunjukkan tempoh penuh
-  const julat = (jenis: Jenis, a: Tarikh, z: Tarikh, nama: string, nota: string, warna?: string) => {
+  const julat = (jenis: Jenis, a: Tarikh, z: Tarikh, nama: string, nota: string, warna?: string, gambar?: string) => {
     if (a > akhir || z < awal) return
     const m = a < awal ? awal : a, n = z > akhir ? akhir : z
-    b.push({ jenis, hari: m, teks: m === n ? String(haribulan(m)) : `${haribulan(m)}–${haribulan(n)}`, nama, nota, warna })
+    b.push({ jenis, hari: m, teks: m === n ? String(haribulan(m)) : `${haribulan(m)}–${haribulan(n)}`, nama, nota, warna, gambar })
   }
   for (const c of data.cuti) if (ini(c.tarikh)) satu('cuti', c.tarikh, c.nama, c.belumTetap && TERTAKLUK)
   for (const a of acara) {
-    if (!a.ulang && a.mula !== a.tamat) julat('acara', a.mula, a.tamat, a.nama, tempoh(a.mula, a.tamat), a.warna)
-    else for (const d of hari) if (acaraPada(d, [a]).length) satu('acara', d, a.nama, gabung(bacaMasa(a.masa), a.tempat), a.warna)
+    if (!a.ulang && a.mula !== a.tamat) julat('acara', a.mula, a.tamat, a.nama, tempoh(a.mula, a.tamat), a.warna, a.gambar?.[0])
+    else for (const d of hari) if (acaraPada(d, [a]).length) satu('acara', d, a.nama, gabung(bacaMasa(a.masa), singkat(a.tempat)), a.warna, a.gambar?.[0])
   }
   if (t.perayaan) for (const p of data.perayaan) if (ini(p.tarikh)) satu('lain', p.tarikh, p.nama, p.nota)
   if (t.gaji) for (const d of data.gaji) if (ini(d)) satu('lain', d, 'Hari gaji kerajaan')

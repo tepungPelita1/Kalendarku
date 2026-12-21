@@ -28,10 +28,12 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 | Tulisan lebih besar | Siap, dalam Tetapan |
 | Install dan guna tanpa internet | Siap, belum dicuba pada phone sebenar |
 | Letak di internet supaya boleh dibuka dari phone | Siap |
-| Kongsi dengan family melalui kod jemputan | Dirancang, fasa 3 |
-| Gambar pada tarikh | Dirancang, fasa 3 |
+| Gambar pada acara, sampai 10 setiap acara | Siap, simpan dalam phone itu sahaja |
+| Scan QR jemputan dengan kamera | Siap, belum dicuba dengan kamera phone sebenar |
+| Scan gambar kad: baca nama, tarikh, masa dan tempat | Siap, belum dicuba dengan kad sebenar |
+| Tekan tempat untuk buka Google Maps | Siap |
+| Kongsi dengan family melalui kod jemputan, termasuk gambar | Dirancang, fasa 3 |
 | Reminder | Dirancang, fasa 4 |
-| Scan kad jemputan | Dirancang, fasa 5 |
 
 **Tak buat:** iklan, hari lumba kuda, tarikh Tamil, tarikh Cina, perayaan Cina yang bukan cuti umum, nombor minggu, widget home screen.
 
@@ -69,7 +71,7 @@ Semua skrin guna bahan yang sama:
 │ 5-31  Cuti sekolah akhir tahun    │
 │ (25)  Krismas                     │
 ├───────────────────────────────────┤
-│ Bulan   Tahun    (+)     Tetapan  │
+│ Bulan  Tahun  (+)  Scan  Tetapan  │
 └───────────────────────────────────┘
 [21] hari ini   (25) cuti umum
 ```
@@ -89,7 +91,7 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Ada acara sendiri | Titik ikut warna acara |
 | Ada perayaan, gaji atau pencen | Titik kelabu |
 
-**Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan garisan pemisah.
+**Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan garisan pemisah. Acara yang ada gambar menunjukkan gambar pertamanya di kanan. Gambar tak diletak dalam grid, supaya tarikh kekal bersih.
 
 **Gerak tangan**
 - Tekan tarikh: buka butiran hari.
@@ -100,9 +102,16 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 
 - **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Anak panah menukar tahun. Butang "Senarai cuti panjang" di atas.
 - **Butiran hari:** cuti, acara, tarikh Islam, dan butang tambah pada tarikh itu. Hiasan tajuk ikut bulan tarikh itu.
-- **Tambah sendiri (+):** nama, tarikh, sampai tarikh, masa, ulang (sekali, setiap bulan, setiap tahun), tempat, nota dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
+- **Tambah sendiri (+):** nama, tarikh, sampai tarikh, masa, ulang (sekali, setiap bulan, setiap tahun), tempat, nota, gambar dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
 - **Tetapan:** buka atau tutup tarikh Islam, cuti sekolah, perayaan, cuti panjang, hari gaji, hari pencen dan tulisan lebih besar.
-- **Scan:** belum dilukis, jadi butangnya belum ada dalam app.
+- **Gambar:** dikecilkan sebelum disimpan (bawah 500 KB). Tekan gambar untuk besarkan, leret untuk gambar lain.
+- **Scan:** kamera terus hidup dan mencari QR. Di bawahnya ada "Ambil gambar kad" dan "Pilih gambar dari phone", contohnya kad dari WhatsApp.
+  - QR acara: isi borang terus.
+  - QR link: server buka link itu dan cari butiran. Link disimpan dalam nota.
+  - Gambar kad: tulisan dibaca dalam phone; gambar kad tak dihantar ke mana-mana. Kali pertama perlukan internet untuk muat turun pembaca (kira-kira 5 MB).
+  - QR DuitNow: diberitahu itu QR bayaran, bukan jemputan.
+  - Borang "Semak acara" keluar dengan kotak kuning yang menyebut apa yang tak jumpa. Tiada apa disimpan sebelum tekan Simpan. Tarikh yang tak jumpa dibiarkan kosong, bukan diteka.
+  - Nama pada tulisan hiasan mudah tersalah baca, jadi orang diminta menyemaknya.
 - **Tahun tanpa data:** kalendar masih keluar, dengan ayat "Data cuti 2028 belum ada."
 - **Butang kembali phone:** menutup helaian atau buih dahulu, bukan terus keluar dari app.
 
@@ -153,3 +162,4 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 21 Dis 2026 | Gaya tab Tahun jadi asas semua skrin; kotak dibuang, bentuk nama hari kekal, gambar cuti pindah ke senarai |
 | 21 Dis 2026 | Baris tarikh diluruskan; warna dikurangkan kerana terlalu flashy. Bentuk nama hari, gambar cuti dan nama pendek pada tarikh dibuang |
 | 21 Dis 2026 | Rupa diterima. App sebenar dibina; butang Scan ditinggalkan sehingga fiturnya siap |
+| 21 Dis 2026 | Gambar dan scan dibina dahulu, sebelum family. Simpan dalam phone masing-masing buat masa ini |
