@@ -1,9 +1,12 @@
 import type { AwalBulan } from './islam'
 import { beza, hariKe, sah, tambahHari, type Tarikh } from './tarikh'
 
-export type Cuti = { tarikh: Tarikh; nama: string; belumTetap?: boolean }
+/** Negeri yang ada bendera. "malaysia" untuk hari kebangsaan dan keputeraan Agong. */
+export const NEGERI = ['malaysia', 'johor', 'kedah', 'kelantan', 'melaka', 'sembilan', 'pahang', 'pinang', 'perak', 'perlis', 'sabah', 'sarawak', 'selangor', 'terengganu'] as const
+export type Negeri = (typeof NEGERI)[number]
+export type Cuti = { tarikh: Tarikh; nama: string; belumTetap?: boolean; negeri?: Negeri }
 export type CutiSekolah = { mula: Tarikh; tamat: Tarikh; nama: string }
-export type Perayaan = { tarikh: Tarikh; nama: string; nota?: string }
+export type Perayaan = { tarikh: Tarikh; nama: string; nota?: string; negeri?: Negeri }
 export type DataTahun = { tahun: number; disemak: Tarikh; sumber: string[]; cuti: Cuti[]; sekolah: CutiSekolah[]; perayaan: Perayaan[]; gaji: Tarikh[]; pencen: Tarikh[]; awalBulanIslam: AwalBulan[] }
 export type CutiPanjang = { mula: Tarikh; tamat: Tarikh; hari: number; ambil: Tarikh | null; nama: string }
 
@@ -14,7 +17,7 @@ export function baca(x: unknown): DataTahun {
   if (!d || typeof d !== 'object' || !Number.isInteger(d.tahun)) gagal('tahun')
   for (const k of ['cuti', 'sekolah', 'perayaan', 'gaji', 'pencen', 'awalBulanIslam'] as const) if (!Array.isArray(d[k])) gagal(k)
   const cek = (t: unknown) => { if (!sah(t) || +t.slice(0, 4) !== d.tahun) gagal(String(t)) }
-  for (const c of [...d.cuti, ...d.perayaan]) { cek(c?.tarikh); if (typeof c.nama !== 'string' || !c.nama) gagal('nama') }
+  for (const c of [...d.cuti, ...d.perayaan]) { cek(c?.tarikh); if (typeof c.nama !== 'string' || !c.nama) gagal('nama'); if (c.negeri !== undefined && !NEGERI.includes(c.negeri)) gagal('negeri') }
   for (const s of d.sekolah) { cek(s?.mula); cek(s.tamat); if (s.tamat < s.mula || !s.nama) gagal('sekolah') }
   for (const t of [...d.gaji, ...d.pencen]) cek(t)
   for (const a of d.awalBulanIslam) cek(a?.mula)

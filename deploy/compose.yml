@@ -11,12 +11,29 @@ services:
     mem_limit: 128m
     cpus: 0.5
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+    networks: [pautan]
+  # Acara dan gambar keluarga. Tiada port dan tiada internet; data dalam volume yang tak disentuh oleh deploy.
+  keluarga:
+    image: kalendarku-pautan:${VERSI:?}
+    container_name: kalendarku-keluarga
+    command: ["node", "--disable-warning=ExperimentalWarning", "/app/keluarga.mjs"]
+    healthcheck: { test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3002/healthz >/dev/null || exit 1"], interval: 30s, timeout: 5s, start_period: 5s, retries: 3 }
+    restart: unless-stopped
+    volumes: ["data:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+    networks: [keluarga]
   kalendarku:
     image: kalendarku:${VERSI:?}
     container_name: kalendarku
     restart: unless-stopped
     ports:
       - "127.0.0.1:3030:3000"
+    networks: [default, pautan, keluarga]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -24,3 +41,8 @@ services:
     mem_limit: 128m
     cpus: 0.5
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+networks:
+  pautan:
+  keluarga: { internal: true }
+volumes:
+  data: { name: kalendarku-data }

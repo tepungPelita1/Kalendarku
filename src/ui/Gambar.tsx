@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ambilGambar, HAD_GAMBAR, kecilkan, type GambarBaru } from '../lib/gambar'
+import { gambarKeluarga } from '../lib/keluarga'
 
 /** Satu gambar dari simpanan phone, atau gambar baru yang belum disimpan. */
 export function Foto({ id, blob, alt = '' }: { id: string; blob?: Blob; alt?: string }) {
   const [url, setUrl] = useState(''), [hilang, setHilang] = useState(false)
   useEffect(() => {
     let u = '', hidup = true
-    void (blob ? Promise.resolve(blob) : ambilGambar(id)).catch(() => undefined).then((b) => {
+    void (blob ? Promise.resolve(blob) : ambilGambar(id).catch(() => undefined).then((b) => b ?? gambarKeluarga(id))).catch(() => undefined).then((b) => {
       if (!hidup) return
       if (b) setUrl((u = URL.createObjectURL(b))); else setHilang(true)
     })
@@ -42,11 +43,16 @@ export function PilihGambar({ gambar, ubah }: { gambar: Pilihan[]; ubah(f: (g: P
     setSibuk(false)
     setMesej([gagal && `${gagal} gambar tak dapat dibaca.`, f.length > muat.length && `Had ${HAD_GAMBAR} gambar setiap acara.`].filter(Boolean).join(' '))
   }
+  const pilih = (kamera: boolean) => <input type="file" accept="image/*" capture={kamera ? 'environment' : undefined} multiple={!kamera} disabled={sibuk} onChange={(e) => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; if (f.length) void tambah(f) }} />
   return (
     <div class="pilih-gambar" role="group" aria-label="Gambar">
       <span>Gambar (kalau ada)</span>
       {gambar.length > 0 && <div class="petak-foto">{gambar.map((g, i) => <div key={g.id}><Foto {...g} alt={`Gambar ${i + 1}`} /><button type="button" aria-label={`Buang gambar ${i + 1}`} onClick={() => ubah((s) => s.filter((x) => x.id !== g.id))}><i>×</i></button></div>)}</div>}
-      {gambar.length < HAD_GAMBAR && <label class={'fail' + (sibuk ? ' sibuk' : '')}>{sibuk ? 'Sedang tambah…' : '+ Tambah gambar'}<input type="file" accept="image/*" multiple disabled={sibuk} onChange={(e) => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; if (f.length) void tambah(f) }} /></label>}
+      {sibuk && <p role="status">Sedang tambah…</p>}
+      {gambar.length < HAD_GAMBAR && <div class="dua-pilih">
+        <label class="fail">Ambil gambar{pilih(true)}</label>
+        <label class="fail">Pilih gambar{pilih(false)}</label>
+      </div>}
       {mesej && <p role="alert" class="ralat">{mesej}</p>}
     </div>
   )

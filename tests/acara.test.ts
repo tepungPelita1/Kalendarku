@@ -1,3 +1,4 @@
+import { peta } from '../src/lib/acara'
 import { beforeEach, expect, test } from 'vitest'
 import { acaraPada, bacaMasa, jatuh, semak, type Acara } from '../src/lib/acara'
 import { ASAL, muatAcara, muatTetapan, simpanAcara } from '../src/lib/simpanan'
@@ -33,4 +34,10 @@ test('simpanan rosak tak menjatuhkan app', () => {
   stor.set('kalendarku.tetapan', '{"islam":false,"gaji":"ya"}')
   expect(muatTetapan()).toEqual({ ...ASAL, islam: false })
   simpanAcara([asas]); expect(muatAcara()).toEqual([asas])
+})
+
+test('butang peta: link dari QR didahulukan, kalau tiada cari nama tempat', () => {
+  expect(peta('Dewan A & B', '')).toBe('https://www.google.com/maps/search/?api=1&query=Dewan%20A%20%26%20B')
+  expect(peta('Dewan', 'RSVP https://kad.my/x https://maps.app.goo.gl/abc terima kasih')).toBe('https://maps.app.goo.gl/abc')
+  expect(peta(' ', 'https://jahat.my/https://maps.app')).toBe('')
 })

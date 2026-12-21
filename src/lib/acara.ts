@@ -1,7 +1,7 @@
 import { haribulan, hariDalamBulan, sah, ym, type Tarikh } from './tarikh'
 
 export type Ulang = '' | 'bulan' | 'tahun'
-export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna: string; gambar?: string[] }
+export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna: string; gambar?: string[]; kongsi?: true; oleh?: string }
 /** Bermula dengan masa, supaya gambar lama tanpa acara boleh dikenal pasti (lihat gambar.ts). */
 export const idBaru = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 export const WARNA: [string, string][] = [['#0b8a45', 'Hijau'], ['#e8500c', 'Oren'], ['#1470d1', 'Biru'], ['#b0207c', 'Ungu merah']]
@@ -24,8 +24,13 @@ export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string }
   if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
   const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
   if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }
-  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna, gambar: x.gambar?.length ? x.gambar : undefined } }
+  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna, gambar: x.gambar?.length ? x.gambar : undefined, kongsi: x.kongsi || undefined, oleh: x.oleh } }
 }
+
+/** Alamat Google Maps untuk acara. Link peta dari QR kad lebih tepat daripada carian nama, jadi ia didahulukan. */
+export const peta = (tempat: string, nota: string) =>
+  nota.match(/https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.com\/|(?:www\.)?google\.com(?:\.my)?\/maps[/?])\S+/)?.[0] ??
+  (tempat.trim() && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(tempat.trim()))
 
 export const bacaMasa = (t: string) => {
   if (!t) return ''

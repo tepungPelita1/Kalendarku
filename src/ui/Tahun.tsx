@@ -1,12 +1,15 @@
+import type { RefObject } from 'preact'
 import { cutiPada } from '../lib/cuti'
 import { jalur, petak, type Sumber } from '../lib/kandungan'
 import { BULAN, HARI, haribulan, hariDalamBulan, tahunBulan, type Tarikh } from '../lib/tarikh'
 import { belumAda } from './Bulan'
+import { useLuncur } from './gerak'
 import { Bentuk, Ikon } from './Lukisan'
 
-type Props = Pick<Sumber, 'data' | 'tetapan'> & { tahun: number; awal: number; kini: Tarikh; setTahun(t: number): void; buka(b: string): void; bukaPanjang(): void }
+type Props = Pick<Sumber, 'data' | 'tetapan'> & { tahun: number; awal: number; kini: Tarikh; setTahun(t: number): void; buka(b: string): void; bukaPanjang(): void; halaman: RefObject<HTMLElement | null> }
 
-export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPanjang }: Props) {
+export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPanjang, halaman }: Props) {
+  const helai = useLuncur(tahun, () => halaman.current!)
   const satuHari = (d: Tarikh) => {
     // Di sini ada ruang untuk enam lajur, jadi minggu keenam kekal di kanan
     const p = petak(d), lajur = p.lajur === 0 && haribulan(d) > 28 ? 5 : p.lajur, j = tetapan.sekolah && jalur(d, data)
@@ -14,12 +17,12 @@ export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPa
     return <span key={d} class={kelas.filter(Boolean).join(' ')} style={{ gridRow: p.baris + 1, gridColumn: lajur + 2 }}><span>{haribulan(d)}</span></span>
   }
   return (
-    <main class="skrin tahun">
-      <div class="tukar">
-        <button aria-label="Tahun sebelum" disabled={tahun <= awal} onClick={() => setTahun(tahun - 1)}><Ikon nama="kiri" /></button>
+    <main class="skrin tahun" ref={halaman}>
+      <div class="geser">
+      <button class="panah" aria-label="Tahun sebelum" disabled={tahun <= awal} onClick={() => setTahun(tahun - 1)}><Ikon nama="kiri" /></button>
+      <button class="panah depan" aria-label="Tahun seterusnya" onClick={() => setTahun(tahun + 1)}><Ikon nama="kanan" /></button>
+      <div class="helai" key={tahun} ref={helai as RefObject<HTMLDivElement>}>
         <h1><span class="krayon">{tahun}</span><img src="/art/sep.png" alt="" /></h1>
-        <button aria-label="Tahun seterusnya" onClick={() => setTahun(tahun + 1)}><Ikon nama="kanan" /></button>
-      </div>
       {data.tahun.has(tahun) ? <>
         <div class="petunjuk"><span><i class="cuti" />Cuti umum</span>{tetapan.sekolah && <span><i class="sekolah" />Cuti sekolah</span>}</div>
         <button class="pil" onClick={bukaPanjang}>Senarai cuti panjang</button>
@@ -37,6 +40,8 @@ export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPa
             </button>
           )
         })}
+      </div>
+      </div>
       </div>
     </main>
   )

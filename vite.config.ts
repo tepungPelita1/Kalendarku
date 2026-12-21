@@ -32,4 +32,7 @@ const offline = (): Plugin => ({
   },
 })
 
-export default defineConfig({ plugins: [preact(), offline()], define: { __SCAN__: JSON.stringify(SCAN) }, preview: { headers: { 'Content-Security-Policy': CSP } } })
+// Semasa membangun dan ujian: DATA=<folder> HOST=127.0.0.1 node server/keluarga.mjs
+const PROKSI = { '/api/keluarga': 'http://127.0.0.1:3002' }
+
+export default defineConfig({ plugins: [preact(), offline()], server: { proxy: PROKSI }, define: { __SCAN__: JSON.stringify(SCAN) }, preview: { proxy: PROKSI, headers: { 'Content-Security-Policy': CSP } } })

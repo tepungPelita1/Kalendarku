@@ -45,5 +45,9 @@ test('buka kad, ikut link pendek, dan tolak redirect ke dalam', async () => {
 })
 test('HTML rosak tak menjatuhkan server', () => {
   expect(ringkas('<title>A &#99999999999; &tak; B').tajuk).toBe('A &tak; B')
-  const t = Date.now(); ringkas('<script>'.repeat(20_000) + '<meta '.repeat(20_000)); expect(Date.now() - t).toBeLessThan(3000)
+  // Paling besar yang diterima ialah 1.5 MB (HAD), dan tiada satu pun tag ditutup
+  for (const x of ['<script>', '<meta ', '<!--', '<title', '<', '<p ', '</script ', '<meta name="description" content="', '<svg><head><style>', '&#', ' ']) {
+    const t = Date.now(); ringkas(x.repeat(1.5e6 / x.length)); expect(Date.now() - t, x).toBeLessThan(1000)
+  }
+  expect(ringkas('<script>a<p>Isi</p><!-- x --><style>b</style>Dewan').teks).toBe('a\nIsi\nDewan')
 })

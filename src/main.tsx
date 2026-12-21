@@ -1,13 +1,13 @@
 import { render } from 'preact'
-import '@fontsource/mali/latin-500.css'
-import '@fontsource/mali/latin-600.css'
 import '@fontsource/mali/latin-700.css'
-import '@fontsource/playpen-sans/latin-500.css'
-import '@fontsource/playpen-sans/latin-600.css'
-import '@fontsource/playpen-sans/latin-700.css'
+import '@fontsource/rubik/latin-400.css'
+import '@fontsource/rubik/latin-500.css'
+import '@fontsource/rubik/latin-600.css'
 import { App } from './ui/App'
+import { pasangLantun } from './ui/gerak'
 import './ui/gaya.css'
 
+pasangLantun()
 render(<App />, document.getElementById('app')!)
 
 // Versi baru dipasang di belakang dan hanya dipakai bila app disorok, supaya skrin tak melompat semasa orang guna.

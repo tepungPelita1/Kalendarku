@@ -57,12 +57,53 @@ const nyah = (s) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (a, k) => {
   const n = /^#x/i.test(k) ? parseInt(k.slice(2), 16) : +k.slice(1)
   return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ''
 })
+// Laman orang lain boleh sengaja dirosakkan. Setiap langkah di bawah membaca HTML sekali jalan sahaja,
+// kerana regex yang mencari penutup tag bermula semula pada setiap tag dan menjadi sangat lambat bila penutupnya tiada.
+/** Ganti setiap tag yang bermula dengan `buka` sehingga `>` yang pertama. */
+const gantiTag = (html, buka, ganti) => {
+  let h = '', i = 0
+  for (let m; (m = buka.exec(html)); ) {
+    const z = html.indexOf('>', m.index)
+    if (z < 0) break
+    h += html.slice(i, m.index) + ganti
+    i = buka.lastIndex = z + 1
+  }
+  buka.lastIndex = 0
+  return h + html.slice(i)
+}
+/** Buang skrip, gaya, komen dan lain-lain bersama isinya. Yang tiada penutup dibiarkan. */
+const buangBlok = (html) => {
+  const buka = /<(?:(script|style|noscript|svg|head)\b|!--)/gi, tiada = new Set()
+  let h = '', i = 0
+  for (let m; (m = buka.exec(html)); ) {
+    const nama = m[1]?.toLowerCase() ?? '--'
+    if (tiada.has(nama)) continue
+    const tutup = nama === '--' ? /-->/g : new RegExp(`</${nama}\\s*>`, 'gi')
+    tutup.lastIndex = buka.lastIndex
+    if (!tutup.exec(html)) { tiada.add(nama); continue }
+    h += html.slice(i, m.index) + ' '
+    i = buka.lastIndex = tutup.lastIndex
+  }
+  return h + html.slice(i)
+}
+const semuaMeta = (html) => {
+  const t = [], buka = /<meta/gi
+  for (let m; (m = buka.exec(html)); ) {
+    const z = html.indexOf('>', m.index)
+    if (z < 0) break
+    if (z - m.index < 2500) t.push(html.slice(m.index, z + 1))
+    buka.lastIndex = z + 1
+  }
+  return t
+}
 /** Tajuk, ringkasan dan teks yang nampak, satu baris bagi setiap blok. */
 export function ringkas(html) {
-  const meta = (k) => { const t = html.match(new RegExp(`<meta[^>]{0,300}(?:property|name)=["']${k}["'][^>]{0,2000}>`, 'i'))?.[0]; const m = t?.match(/content=(?:"([^"]*)"|'([^']*)')/i); return m ? nyah(m[1] ?? m[2] ?? '') : '' }
-  const tajuk = (meta('og:title') || nyah(html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? '')).replace(/\s+/g, ' ').trim()
+  const tag = semuaMeta(html)
+  const meta = (k) => { const r = new RegExp(`(?:property|name)=["']${k}["']`, 'i'), m = tag.find((t) => r.test(t))?.match(/content=(?:"([^"]*)"|'([^']*)')/i); return m ? nyah(m[1] ?? m[2] ?? '') : '' }
+  const a = html.search(/<title/i), z = a < 0 ? -1 : html.indexOf('>', a)
+  const tajuk = (meta('og:title') || nyah(z < 0 ? '' : html.slice(z + 1).match(/^[^<]*/)[0])).replace(/\s+/g, ' ').trim()
   const mula = html.match(/"startDate"\s*:\s*"(\d{4}-\d\d-\d\d)(?:T(\d\d:\d\d))?/)
-  const badan = nyah(html.replace(/<(script|style|noscript|svg|head)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(?:br|\/?(?:p|div|h\d|li|tr|section|article|table|ul|ol))\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ' '))
+  const badan = nyah(gantiTag(gantiTag(buangBlok(html), /<(?:br|\/?(?:p|div|h\d|li|tr|section|article|table|ul|ol))\b/gi, '\n'), /</g, ' '))
   const teks = [mula && `${mula[1]} ${mula[2] ?? ''}`, tajuk, meta('og:description') || meta('description'), badan].filter(Boolean).join('\n').split('\n').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')
   return { tajuk: tajuk.slice(0, 200), teks: teks.slice(0, 6000) }
 }

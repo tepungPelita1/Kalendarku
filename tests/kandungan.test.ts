@@ -2,12 +2,12 @@ import { expect, test } from 'vitest'
 import d26 from '../src/data/cuti-2026.json'
 import d27 from '../src/data/cuti-2027.json'
 import type { Acara } from '../src/lib/acara'
-import { gabung } from '../src/lib/cuti'
+import { gabung, type DataTahun } from '../src/lib/cuti'
 import { butirHari, jalur, petak, senaraiBulan } from '../src/lib/kandungan'
 import { ASAL } from '../src/lib/simpanan'
 import { geserBulan, hariDalamBulan, hariKe } from '../src/lib/tarikh'
 
-const data = gabung([d26, d27])
+const data = gabung([d26, d27] as DataTahun[])
 const acara: Acara[] = [
   { id: '1', nama: 'Bercuti', mula: '2027-03-30', tamat: '2027-04-02', masa: '', tempat: 'Melaka', nota: '', ulang: '', warna: '#0b8a45' },
   { id: '2', nama: 'Bil', mula: '2027-01-31', tamat: '2027-01-31', masa: '', tempat: '', nota: '', ulang: 'bulan', warna: '#e8500c' },
@@ -44,4 +44,10 @@ test('hujung jalur cuti sekolah', () => {
   expect(jalur('2027-03-14', data)).toEqual({ atas: true, bawah: true })
   expect(jalur('2027-03-15', data)).toBeNull()
   expect(jalur('2027-05-31', data)).toEqual({ atas: false, bawah: true })
+})
+
+test('keputeraan negeri membawa bendera', () => {
+  expect(senaraiBulan('2027-03', x).filter((r) => r.negeri).map((r) => [r.teks, r.negeri])).toEqual([['4', 'terengganu'], ['23', 'johor'], ['30', 'sabah']])
+  expect(butirHari('2027-06-07', x)[0]).toMatchObject({ jenis: 'cuti', negeri: 'malaysia' })
+  expect(new Set([...data.cuti, ...data.perayaan].map((c) => c.negeri).filter(Boolean)).size).toBe(14) // 13 negeri dan Malaysia
 })

@@ -13,6 +13,7 @@ Perlukan Node 22.
 ```sh
 npm install
 npm run dev      # semasa mengubah kod
+DATA=./data-uji HOST=127.0.0.1 node server/keluarga.mjs  # server keluarga, kalau perlu
 npm run build    # hasilkan dist/, termasuk service worker untuk offline
 npm run preview  # tengok hasil build
 npm test         # ujian kiraan tarikh, cuti dan acara
@@ -26,16 +27,18 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Cuti sekolah Kumpulan B (kuning)
 - Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan
 - Tarikh Islam, perayaan, cuti panjang, hari gaji dan pencen kerajaan, semua boleh ditutup
-- Butang + untuk tambah acara sendiri, boleh ulang setiap bulan atau tahun (disimpan dalam phone itu sahaja)
+- Butang + untuk tambah acara sendiri, boleh ulang setiap bulan atau tahun
+- Hari keputeraan Sultan, Raja dan TYT dengan bendera negeri
+- Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
-- Gambar pada acara (disimpan dalam phone itu sahaja)
+- Gambar pada acara
 - Scan QR atau gambar kad jemputan untuk mengisi acara
 - Paparan setahun
 - Boleh di-install dan jalan tanpa internet
 
 ## Pasang di server
 
-Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada dua container: kalendar, dan `server/` yang membuka link dari QR kad (alamat dalaman ditolak). Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada tiga container: kalendar, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara keluarga dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy, dan **belum ada backup automatik**. Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
 
 ## Tambah data tahun baru
 
@@ -45,8 +48,8 @@ Draf rupa asal ada dalam [`draf/index.html`](draf/index.html).
 
 ## Dirancang
 
-1. Kongsi dengan family melalui kod jemputan
-2. Reminder
+1. Reminder
+2. Backup data keluarga
 
 ## Sumber tarikh
 

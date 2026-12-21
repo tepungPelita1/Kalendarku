@@ -8,7 +8,9 @@
   "sekolah": [
     {"mula":"2026-12-05","tamat":"2026-12-31","nama":"Cuti sekolah akhir tahun"}
   ],
-  "perayaan": [],
+  "perayaan": [
+    {"tarikh":"2026-12-11","nama":"Keputeraan Sultan Selangor","nota":"cuti di Selangor","negeri":"selangor"}
+  ],
   "gaji": [],
   "pencen": [],
   "awalBulanIslam": [
