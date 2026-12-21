@@ -3,7 +3,7 @@ import d26 from '../src/data/cuti-2026.json'
 import d27 from '../src/data/cuti-2027.json'
 import type { Acara } from '../src/lib/acara'
 import { gabung, type DataTahun } from '../src/lib/cuti'
-import { butirHari, jalur, kawasan, pemilik, petak, senaraiBulan } from '../src/lib/kandungan'
+import { butirHari, hariKhas, jalur, pemilik, petak, senaraiBulan } from '../src/lib/kandungan'
 import { ASAL } from '../src/lib/simpanan'
 import { geserBulan, hariDalamBulan, hariKe, ucapan } from '../src/lib/tarikh'
 
@@ -47,17 +47,17 @@ test('hujung jalur cuti sekolah', () => {
   expect(jalur('2027-05-31', data)).toEqual({ atas: false, bawah: true })
 })
 
-test('kawasan Ramadan dan Syawal', () => {
-  const k = (b: string) => kawasan(b, x), kira = (b: string) => [k(b).filter((p) => p.kelas === 'ramadan').length, k(b).filter((p) => p.kelas === 'syawal').length]
+test('hari Ramadan dan Syawal', () => {
+  const k = (b: string) => [...hariKhas(b, x)], kira = (b: string) => ['ramadan', 'syawal'].map((n) => k(b).filter(([, j]) => j === n).length)
   expect(['2027-01', '2027-02', '2027-03', '2027-04', '2027-05'].map(kira)).toEqual([[0, 0], [21, 0], [9, 22], [0, 7], [0, 0]])
-  expect(k('2027-02')[0]).toMatchObject({ d: '2027-02-08', kelas: 'ramadan' })
-  expect(k('2027-03').find((p) => p.d === '2027-03-10')).toMatchObject({ kelas: 'syawal', sudut: '' }) // rapat dengan Ramadan, tiada celah
-  expect(k('2027-03').find((p) => p.d === '2027-03-31')!.sudut).toBe('ka-b')
+  expect(k('2027-02')[0]).toEqual(['2027-02-08', 'ramadan'])
+  expect(hariKhas('2027-03', x).get('2027-03-10')).toBe('syawal')
+  expect(hariKhas('2027-03', { ...x, tetapan: { ...ASAL, islam: false } }).size).toBe(0)
   expect(senaraiBulan('2027-02', x).find((r) => r.jenis === 'ramadan')).toMatchObject({ teks: '8–28', nama: 'Bulan Ramadan 1448', nota: '8 Februari hingga 9 Mac (30 hari), tertakluk perubahan' })
   // Setiap Ramadan sampai 2034 mesti 29 atau 30 hari, termasuk 2030 yang ada dua
   let jumlah = 0
   const tamat = new Set<string>()
-  for (let b = '2027-01'; b < '2035-01'; b = geserBulan(b, 1)) for (const p of k(b)) if (p.kelas === 'ramadan') { jumlah++; tamat.add(p.d) }
+  for (let b = '2027-01'; b < '2035-01'; b = geserBulan(b, 1)) for (const [d, j] of k(b)) if (j === 'ramadan') { jumlah++; tamat.add(d) }
   expect(tamat.size).toBe(jumlah)
   expect(jumlah).toBeGreaterThanOrEqual(9 * 29)
   expect(jumlah).toBeLessThanOrEqual(9 * 30)

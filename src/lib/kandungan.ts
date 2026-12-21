@@ -66,16 +66,10 @@ export const petak = (d: Tarikh) => {
   return { baris: i % 7, lajur: Math.floor(i / 7) % 5 }
 }
 
-/** Petak berwarna untuk Ramadan dan Syawal. `sudut` ialah bucu yang tiada jiran, supaya kawasannya nampak bersambung. */
-export const kawasan = (bulan: string, { data, tetapan: t }: Pick<Sumber, 'data' | 'tetapan'>, letak: (d: Tarikh) => { baris: number; lajur: number } = petak) => {
-  if (!t.islam) return []
+/** Hari Ramadan dan Syawal dalam bulan ini; kosong kalau tarikh Islam ditutup. */
+export const hariKhas = (bulan: string, { data, tetapan: t }: Pick<Sumber, 'data' | 'tetapan'>) => {
   const hari = hariDalamBulan(bulan)
-  const p = bulanKhas(hari, data.islam).flatMap(({ kelas, mula, tamat }) => hari.filter((d) => d >= mula && d <= tamat).map((d) => ({ d, kelas, ...letak(d) })))
-  const ada = new Set(p.map((x) => x.baris + ',' + x.lajur))
-  return p.map((x) => {
-    const j = (b: number, l: number) => ada.has(x.baris + b + ',' + (x.lajur + l)), atas = j(-1, 0), bawah = j(1, 0), kiri = j(0, -1), kanan = j(0, 1)
-    return { ...x, sudut: [!atas && !kiri && 'ki-a', !atas && !kanan && 'ka-a', !bawah && !kiri && 'ki-b', !bawah && !kanan && 'ka-b'].filter(Boolean).join(' ') }
-  })
+  return new Map(t.islam ? bulanKhas(hari, data.islam).flatMap((k) => hari.filter((d) => d >= k.mula && d <= k.tamat).map((d) => [d, k.kelas] as const)) : [])
 }
 
 /** Hujung atas dan bawah jalur cuti sekolah pada hari itu; null kalau bukan cuti sekolah. */

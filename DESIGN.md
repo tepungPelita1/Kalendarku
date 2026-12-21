@@ -48,7 +48,7 @@ Semua skrin guna bahan yang sama:
 4. Cuti umum bulatan merah lukisan tangan.
 5. Cuti sekolah jalur kuning bersambung, bulat di hujung.
 6. Nama hari di kiri, hari turun ke bawah, minggu bergerak ke kanan.
-7. Empat warna sahaja: hitam, merah untuk cuti dan Ahad, kuning untuk cuti sekolah, biru untuk hari ini dan butang. Ungu lembut khas untuk Ramadan dan hijau lembut khas untuk Syawal. Warna lain hanya pada gambar bulan dan acara yang ditambah sendiri.
+7. Empat warna sahaja: hitam, merah untuk cuti dan Ahad, kuning untuk cuti sekolah, biru untuk hari ini dan butang. Hijau khas untuk Ramadan dan oren terang khas untuk Syawal. Warna lain hanya pada gambar bulan dan acara yang ditambah sendiri.
 
 ## Skrin Bulan
 
@@ -88,7 +88,7 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Ahad | Nombor merah |
 | Cuti umum | Nombor putih atas bulatan merah; nama ada dalam senarai |
 | Cuti sekolah | Jalur kuning turun ke bawah |
-| Ramadan dan Syawal | Kawasan ungu dan hijau yang bersambung, selebar petak, di belakang jalur kuning supaya kedua-duanya nampak. Dalam senarai ada bulan sabit dan ketupat. Dikira sendiri untuk setiap tahun; ditutup bersama suis Tarikh Islam |
+| Ramadan dan Syawal | Tarikh Islam jadi kapsul: hijau dengan tulisan putih untuk Ramadan, oren dengan tulisan hitam untuk Syawal. Petaknya sendiri tak diwarnakan, supaya tak bertindih dengan jalur kuning. Nama bulan Islam di bawah tajuk guna kapsul yang sama. Dalam Tahun, garisan pendek di bawah nombor. Dalam senarai ada bulan sabit dan ketupat. Dikira sendiri untuk setiap tahun; ditutup bersama suis Tarikh Islam |
 | Hari ini | Bulatan biru lukisan tangan, tak menyentuh tarikh Islam |
 | Ada acara sendiri | Titik ikut warna acara |
 | Ada perayaan, gaji atau pencen | Titik kelabu |

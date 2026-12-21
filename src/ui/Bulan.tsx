@@ -2,7 +2,7 @@ import type { RefObject } from 'preact'
 import { useRef } from 'preact/hooks'
 import { cutiPada, cutiSeterusnya } from '../lib/cuti'
 import { BULAN_ISLAM, ISLAM_PENDEK, islam } from '../lib/islam'
-import { butirHari, jalur, kawasan, petak, senaraiBulan, type Sumber } from '../lib/kandungan'
+import { butirHari, hariKhas, jalur, petak, senaraiBulan, type Sumber } from '../lib/kandungan'
 import { beza, BULAN, HARI, haribulan, hariDalamBulan, hariKe, hariPendek, panjang, pendek, ucapan, ym, type Tarikh } from '../lib/tarikh'
 import { Foto } from './Gambar'
 import { Bendera } from './Bendera'
@@ -24,7 +24,8 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, ha
   const tekan = useRef({ jam: 0, x: 0, y: 0, lama: false }).current
   const lepas = () => clearTimeout(tekan.jam)
   const saya = x.ahli?.find((a) => a.saya)?.nama, nx = cutiSeterusnya(kini, data), a = islam(hari[0], data.islam), z = islam(hari[hari.length - 1], data.islam)
-  const senarai = senaraiBulan(bulan, x)
+  const senarai = senaraiBulan(bulan, x), khas = hariKhas(bulan, x)
+  const namaIslam = (b: number) => <span class={b === 9 ? 'ramadan' : b === 10 ? 'syawal' : ''}>{BULAN_ISLAM[b - 1]}</span>
 
   const helai = useLuncur(bulan, () => halaman.current!), leret = useLeret(() => helai.current, pergi, () => !buih)
   const mulaTekan = (e: PointerEvent, d: Tarikh, ada: boolean) => {
@@ -50,13 +51,12 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, ha
       <button class="panah depan" aria-label="Bulan seterusnya" onClick={() => pergi(1)}><Ikon nama="kanan" /></button>
       <div class="helai" key={bulan} ref={helai as RefObject<HTMLDivElement>}>
       <h1><span class="nama"><Bentuk bulan={m} />{BULAN[m - 1]}</span> <span class="krayon">{tahun}</span></h1>
-      <div class="julat">{tetapan.islam && `${BULAN_ISLAM[a.bulan - 1]}${a.tahun !== z.tahun ? ' ' + a.tahun : ''}${a.bulan !== z.bulan ? ' – ' + BULAN_ISLAM[z.bulan - 1] : ''} ${z.tahun}`}</div>
+      <div class="julat">{tetapan.islam && <>{namaIslam(a.bulan)}{a.tahun !== z.tahun && ' ' + a.tahun}{a.bulan !== z.bulan && <> – {namaIslam(z.bulan)}</>} {z.tahun}</>}</div>
 
       <div class="grid">
         {HARI.map((n, i) => <div key={n} class={'nama-hari' + (i ? '' : ' ahad')} style={{ gridRow: i + 1 }}>{hariPendek(i)}</div>)}
-        {kawasan(bulan, x).map((k) => <i key={k.d} class={`kawasan ${k.kelas} ${k.sudut}`} style={{ gridRow: k.baris + 1, gridColumn: k.lajur + 2 }} />)}
         {hari.map((d) => {
-          const { baris, lajur } = petak(d), butir = butirHari(d, x), h = islam(d, data.islam), j = tetapan.sekolah && jalur(d, data), ini = d === kini
+          const { baris, lajur } = petak(d), butir = butirHari(d, x), h = islam(d, data.islam), j = tetapan.sekolah && jalur(d, data), ini = d === kini, k = khas.get(d)
           const cuti = cutiPada(d, data).length > 0, negeri = butir.find((b) => b.negeri)?.negeri, titik = butir.find((b) => b.jenis === 'acara') ?? (negeri ? undefined : butir.find((b) => b.jenis === 'lain'))
           return (
             <div key={d} class={'petak' + (buih === d ? ' ada-buih' : '')} style={{ gridRow: baris + 1, gridColumn: lajur + 2 }}>
@@ -68,7 +68,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, ha
                 onPointerUp={lepas} onPointerCancel={lepas} onContextMenu={(e) => e.preventDefault()}>
                 {j && <span class={'jalur' + (j.atas ? ' a' : '') + (j.bawah ? ' z' : '')} />}
                 <span class="nombor">{haribulan(d)}</span>
-                {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
+                {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '') + (k ? ' khas ' + k : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
                 {titik ? <span class="titik" style={{ background: titik.warna }} /> : negeri && <Bendera negeri={negeri} />}
               </button>
               {buih === d && (

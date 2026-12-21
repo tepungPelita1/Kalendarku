@@ -187,6 +187,9 @@ test('Ramadan dan Syawal berwarna, dan ikut suis tarikh Islam', async ({ page })
   await buka(page, '2027-03-12T10:00:00+08:00')
   await expect(page.locator('.grid .ramadan')).toHaveCount(9)
   await expect(page.locator('.grid .syawal')).toHaveCount(22)
+  await expect(page.locator('.julat')).toHaveText('Ramadan – Syawal 1448')
+  // Kapsul tak menyentuh bulatan di atasnya atau garisan di bawahnya
+  expect(await page.locator('.grid .khas').evaluateAll((e) => e.filter((x) => { const k = x.getBoundingClientRect(), n = x.parentElement!.querySelector('.nombor')!.getBoundingClientRect(), p = x.parentElement!.getBoundingClientRect(); return k.top < n.bottom - .5 || k.bottom > p.bottom - 1 || k.width > p.width || x.scrollWidth > x.clientWidth + 1 }).length)).toBe(0)
   await expect(page.locator('.senarai')).toContainText('Bulan Syawal 1448')
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()
   await expect(page.locator('.mini .ramadan')).toHaveCount(30)
@@ -194,7 +197,7 @@ test('Ramadan dan Syawal berwarna, dan ikut suis tarikh Islam', async ({ page })
   await page.getByRole('button', { name: 'Tetapan' }).click()
   await page.getByText('Tarikh Islam').click()
   await page.getByRole('button', { name: 'Tutup' }).click()
-  await expect(page.locator('.ramadan, .syawal')).toHaveCount(0)
+  await expect(page.locator('.pentas').locator('.ramadan, .syawal')).toHaveCount(0)
 })
 
 test('roda tarikh: hujung bulan, tarikh jauh, dan tempoh percutian kekal', async ({ page }) => {

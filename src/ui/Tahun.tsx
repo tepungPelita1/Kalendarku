@@ -1,6 +1,6 @@
 import type { RefObject } from 'preact'
 import { cutiPada } from '../lib/cuti'
-import { jalur, kawasan, petak, type Sumber } from '../lib/kandungan'
+import { hariKhas, jalur, petak, type Sumber } from '../lib/kandungan'
 import { BULAN, HARI, haribulan, hariDalamBulan, tahunBulan, type Tarikh } from '../lib/tarikh'
 import { belumAda } from './Bulan'
 import { useLuncur } from './gerak'
@@ -11,11 +11,10 @@ type Props = Pick<Sumber, 'data' | 'tetapan'> & { tahun: number; awal: number; k
 export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPanjang, halaman }: Props) {
   const helai = useLuncur(tahun, () => halaman.current!)
   // Di sini ada ruang untuk enam lajur, jadi minggu keenam kekal di kanan
-  const letak = (d: Tarikh) => { const p = petak(d); return p.lajur === 0 && haribulan(d) > 28 ? { ...p, lajur: 5 } : p }
-  const satuHari = (d: Tarikh) => {
-    const p = letak(d), j = tetapan.sekolah && jalur(d, data)
-    const kelas = [cutiPada(d, data).length ? 'cuti' : !p.baris && 'ahad', j && 'jalur', j && j.atas && 'a', j && j.bawah && 'z', d === kini && 'kini']
-    return <span key={d} class={kelas.filter(Boolean).join(' ')} style={{ gridRow: p.baris + 1, gridColumn: p.lajur + 2 }}><span>{haribulan(d)}</span></span>
+  const satuHari = (d: Tarikh, khas?: string) => {
+    const p = petak(d), lajur = p.lajur === 0 && haribulan(d) > 28 ? 5 : p.lajur, j = tetapan.sekolah && jalur(d, data)
+    const kelas = [cutiPada(d, data).length ? 'cuti' : !p.baris && 'ahad', j && 'jalur', j && j.atas && 'a', j && j.bawah && 'z', d === kini && 'kini', khas && 'khas ' + khas]
+    return <span key={d} class={kelas.filter(Boolean).join(' ')} style={{ gridRow: p.baris + 1, gridColumn: lajur + 2 }}><span>{haribulan(d)}</span></span>
   }
   return (
     <main class="skrin tahun" ref={halaman}>
@@ -30,14 +29,13 @@ export function Tahun({ tahun, awal, kini, data, tetapan, setTahun, buka, bukaPa
       </> : <p class="tiada">{belumAda(tahun)}</p>}
       <div class="dua-belas">
         {BULAN.map((nama, i) => {
-          const b = tahunBulan(tahun, i + 1)
+          const b = tahunBulan(tahun, i + 1), khas = hariKhas(b, { data, tetapan })
           return (
             <button key={b} aria-label={`${nama} ${tahun}`} onClick={() => buka(b)}>
               <span class="nama"><Bentuk bulan={i + 1} />{nama}</span>
               <span class="mini">
                 {HARI.map((h, j) => <span key={h} class={'huruf' + (j ? '' : ' ahad')} style={{ gridRow: j + 1, gridColumn: 1 }}>{h[0]}</span>)}
-                {kawasan(b, { data, tetapan }, letak).map((k) => <i key={k.d} class={`kawasan ${k.kelas} ${k.sudut}`} style={{ gridRow: k.baris + 1, gridColumn: k.lajur + 2 }} />)}
-                {hariDalamBulan(b).map(satuHari)}
+                {hariDalamBulan(b).map((d) => satuHari(d, khas.get(d)))}
               </span>
             </button>
           )
