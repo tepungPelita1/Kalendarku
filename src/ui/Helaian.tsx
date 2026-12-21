@@ -13,7 +13,7 @@ import { Bentuk, Ikon, Milik } from './Lukisan'
 import { RodaMasa, RodaTarikh } from './Roda'
 
 /** Helaian dari bawah. <dialog> mengunci fokus dan menutup dengan Esc. */
-export function Helaian({ buka, kunci, tajuk, bulan, tutup, children }: { buka: boolean; kunci: unknown; tajuk: string; bulan: number; tutup(): void; children: ComponentChildren }) {
+export function Helaian({ buka, kunci, tajuk, bulan, sisi, tutup, children }: { sisi?: ComponentChildren; buka: boolean; kunci: unknown; tajuk: string; bulan: number; tutup(): void; children: ComponentChildren }) {
   const r = useRef<HTMLDialogElement>(null), n = useRef(0), dulu = useRef(kunci), sambung = useRef(false)
   // Isi yang bertukar semasa helaian terbuka meluncur dari tepi; helaian itu sendiri tak ditutup dan dibuka semula
   if (dulu.current !== kunci) { dulu.current = kunci; n.current++; sambung.current = !!r.current?.open }
@@ -22,7 +22,7 @@ export function Helaian({ buka, kunci, tajuk, bulan, tutup, children }: { buka: 
   return (
     <dialog ref={r} class="helaian" tabIndex={-1} aria-label={tajuk} onCancel={(e) => { e.preventDefault(); tutup() }} onClick={(e) => { if (e.target === r.current) tutup() }}>
       <div class="dalam">
-        <div class="kepala"><h2><Bentuk bulan={bulan} />{tajuk}</h2><button onClick={tutup}>Tutup</button></div>
+        <div class="kepala"><h2><Bentuk bulan={bulan} />{tajuk}</h2>{sisi}<button class="tutup" onClick={tutup}>Tutup</button></div>
         <div key={n.current} class={'kandungan' + (sambung.current ? ' sambung' : '')}>{children}</div>
       </div>
     </dialog>
@@ -34,7 +34,7 @@ const Baris = ({ a, b, kelas, warna }: { a: string; b: ComponentChildren; kelas?
 const Link = ({ ke, children }: { ke: string; children: ComponentChildren }) => <a href={ke} target="_blank" rel="noopener noreferrer">{children}</a>
 const Peta = ({ tempat, nota }: { tempat: string; nota: string }) => { const ke = peta(tempat, nota); return ke ? <a class="kedua peta" href={ke} target="_blank" rel="noopener noreferrer"><Ikon nama="peta" />Buka di Google Maps</a> : null }
 /** Link dalam nota boleh ditekan. */
-const adaLink = (s: string) => s.split(/(https?:\/\/\S+)/).map((x, i) => (i % 2 ? <Link ke={x}>{x}</Link> : x))
+const adaLink = (s: string) => s.split(/(https?:\/\/[^\s<>()]+)/).map((x, i) => (i % 2 ? <Link ke={x}>{x}</Link> : x))
 
 const teks = (b: Butir) => {
   if (b.jenis === 'sekolah') return `Cuti, ${b.nota}`
@@ -54,7 +54,7 @@ export function Hari({ d, tambah, ubah, padam, lihat, ...x }: Sumber & { d: Tari
           {a.mula !== a.tamat && <Baris a="Tarikh" b={tempoh(a.mula, a.tamat)} />}
           {a.masa && <Baris a="Masa" b={bacaMasa(a.masa)} />}
           {a.tempat && <Baris a="Tempat" b={a.tempat} />}
-          {a.nota && <Baris a="Nota" b={adaLink(a.nota)} />}
+          {a.nota && <Baris a="Nota" b={adaLink(a.nota)} kelas="nota" />}
           {a.kongsi && <Baris a="Kongsi" b="Dengan keluarga" />}
           {a.ulang && <Baris a="Ulang" b={`Setiap ${a.ulang}`} />}
           <Peta tempat={a.tempat} nota={a.nota} />
@@ -84,7 +84,7 @@ export function Borang({ mula, asal, isi, keluarga, milik, simpan }: { mula: Tar
   const awal = asal ?? isi?.hasil, ulang = asal?.ulang ?? '', [ralat, setRalat] = useState('')
   const [gambar, setGambar] = useState<Pilihan[]>(() => isi?.gambar ?? asal?.gambar?.map((id) => ({ id })) ?? []), sibuk = useRef(false)
   const [bila, setBila] = useState({ mula: awal ? awal.mula ?? '' : mula, tamat: awal?.tamat && awal.tamat !== awal.mula ? awal.tamat : '', masa: awal?.masa ?? '' }), [roda, setRoda] = useState<Roda>('')
-  const [lagi, setLagi] = useState(!!(bila.tamat || awal?.nota)), [lokasi, setLokasi] = useState({ tempat: awal?.tempat ?? '', nota: awal?.nota ?? '' })
+  const [lagi, setLagi] = useState(!!(bila.tamat || asal?.nota)), [lokasi, setLokasi] = useState({ tempat: awal?.tempat ?? '', nota: awal?.nota ?? '' })
   const taip = (e: Event) => { const t = e.target as HTMLInputElement; if (t.name === 'tempat' || t.name === 'nota') setLokasi((l) => ({ ...l, [t.name]: t.value })) }
   const buka = (r: Exclude<Roda, ''>) => {
     if (roda === r) return setRoda('')
@@ -130,7 +130,7 @@ export function Borang({ mula, asal, isi, keluarga, milik, simpan }: { mula: Tar
           {ulang ? <p>Acara ini berulang setiap {ulang}.</p> : <Medan label="Sampai" teks={ringkasTarikh(bila.tamat)} buka={roda === 'tamat'} tekan={() => buka('tamat')} />}
         </div>
         {panel('tamat')}
-        <label>Nota<input name="nota" type="text" maxLength={500} autocomplete="off" defaultValue={awal?.nota ?? ''} /></label>
+        <label>Nota<textarea name="nota" rows={awal?.nota ? 5 : 2} maxLength={1000} autocomplete="off" defaultValue={awal?.nota ?? ''} /></label>
         <div role="radiogroup" aria-label="Warna" class="warna"><span>Warna</span>{WARNA.map(([w, n], i) => <label key={w}><input type="radio" name="warna" value={w} aria-label={n} defaultChecked={asal ? asal.warna === w : !i} /><span style={{ background: w }} /></label>)}</div>
       </details>
       {keluarga && !asal?.kongsi && <label class="tanda"><input type="checkbox" name="kongsi" defaultChecked={!asal} />Kongsi dengan keluarga</label>}

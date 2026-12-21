@@ -8,7 +8,7 @@ import type { Tarikh } from '../lib/tarikh'
 export type Isi = { hasil: Hasil; gambar: GambarBaru[]; mesej: string }
 
 const PERLU: [keyof Hasil, string][] = [['nama', 'aktiviti'], ['mula', 'tarikh'], ['masa', 'masa'], ['tempat', 'tempat']]
-const mesej = (h: Hasil, tambahan: string) => {
+export const mesej = (h: Hasil, tambahan: string) => {
   const tiada = PERLU.filter(([k]) => !h[k]).map(([, n]) => n)
   return [tambahan, tiada.length === PERLU.length ? 'Butiran acara tak dapat dibaca. Isi sendiri di bawah.' : `Semak dahulu sebelum simpan${h.nama ? ', terutama aktiviti' : ''}.${tiada.length ? ` Tak jumpa: ${tiada.join(', ')}.` : ''}`].filter(Boolean).join(' ')
 }

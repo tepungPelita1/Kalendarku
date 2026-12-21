@@ -1,5 +1,6 @@
 // Baca QR dan teks kad. Gambar dibaca dalam phone; hanya alamat link dihantar ke server untuk dibuka.
 import { bacaQR, cariDariTeks, tempatPeta, type Hasil, type IsiQR } from './kad'
+import { bacaMesej, notaMesej } from './mesej'
 import type { Tarikh } from './tarikh'
 
 type Pengesan = { detect(k: HTMLCanvasElement): Promise<{ rawValue: string; cornerPoints: { x: number; y: number }[] }[]> }
@@ -76,5 +77,15 @@ export async function kumpul(isi: IsiQR[], dariKad: Hasil, kini: Tarikh, isyarat
   const n = nota.join('\n').slice(0, 500)
   if (n) hasil.nota = n
   return { hasil, gagalPautan }
+}
+/** Mesej yang ditampal. Link hanya dibuka kalau ada butiran yang tiada dalam mesej itu sendiri. */
+export async function kumpulMesej(teks: string, kini: Tarikh, isyarat: AbortSignal): Promise<Imbasan & { relatif: boolean }> {
+  const { hasil: h, link, relatif } = bacaMesej(teks, kini), nota = notaMesej(teks)
+  if ((h.nama && h.mula && h.masa && h.tempat) || !link.length) return { hasil: { ...h, nota }, relatif }
+  const x = await kumpul(link.slice(0, 3).map((url) => ({ jenis: 'pautan', url })), {}, kini, isyarat)
+  // Tarikh penuh dalam link lebih pasti daripada "Sabtu ni"
+  const hasil = { ...x.hasil, ...h, nota }
+  if (relatif && x.hasil.mula) { hasil.mula = x.hasil.mula; hasil.tamat = x.hasil.tamat }
+  return { hasil, gagalPautan: x.gagalPautan, relatif: relatif && !x.hasil.mula }
 }
 export { bacaQR }

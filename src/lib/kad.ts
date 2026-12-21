@@ -37,9 +37,9 @@ function bacaTarikh(baris: string, kini: Tarikh): { mula: Tarikh; tamat?: Tarikh
 }
 
 // ---- Masa ----
-const WAKTU = '(pagi|tengah\\s*hari|t\\s*/\\s*hari|tghari|petang|malam|a\\.?m\\.?|p\\.?m\\.?)(?![a-z])'
+const WAKTU = '(pagi|pg|tengah\\s*hari|tgh\\s*hari|t\\s*/\\s*hari|tghari|petang|ptg|malam|mlm|a\\.?m\\.?|p\\.?m\\.?)(?![a-z])'
 const MASA = new RegExp(`(?:(\\d{1,2})(?:\\s*[.:]\\s*(\\d{2}))?\\s*(?:-|–|hingga|to)\\s*)?\\b(\\d{1,2})(?:\\s*[.:]\\s*(\\d{2}))?\\s*${WAKTU}`, 'i')
-const jam24 = (j: number, w: string) => (/^(pagi|a)/i.test(w) ? j % 12 : /^t/i.test(w) ? (j < 11 ? j + 12 : j) : /^malam/i.test(w) && j === 12 ? 0 : (j % 12) + 12)
+const jam24 = (j: number, w: string) => (/^(pagi|pg|a)/i.test(w) ? j % 12 : /^t/i.test(w) ? (j < 11 ? j + 12 : j) : /^ma?la?m/i.test(w) && j === 12 ? 0 : (j % 12) + 12)
 
 export function cariMasa(teks: string): string | undefined {
   const m = teks.match(MASA)
@@ -60,19 +60,30 @@ const ALAMAT = /\b(jalan|jln|lorong|taman|kampung|kg|lot|bandar|johor|\d{5})\b|^
 const PASANGAN = /^(.{3,50}?)\s*(?:&|\+|\bdan\b|\bdengan\b|\bbersama\b)\s*(.{3,50})$/i
 const TAJUK = /walimatul\s*urus|majlis\s+[^.,]{3,50}|kenduri\s+[^.,]{3,40}|hari\s+jadi|rumah\s+terbuka|akikah|aqiqah|wedding|birthday|reunion/i
 
+/** HURUF BESAR semua dijadikan Huruf Besar di awal sahaja. */
+export const rapikan = (s: string) => { const k = kemas(s), t = k === k.toUpperCase() && /\p{L}{4}/u.test(k) ? k.toLowerCase().replace(/(^|[\s(/-])\p{L}/gu, (x) => x.toUpperCase()) : k; return t.charAt(0).toUpperCase() + t.slice(1) }
+/** Nama sendiri tanpa nama bapa. */
+const pendekkan = (s: string) => rapikan(kemas(s).replace(/\s+(?:binti|bin|bte|bt|a\/l|a\/p)\.?\s.*$/i, ''))
+const kata = (s: string) => s.toLowerCase().split(/\s+/)
+
 function cariNama(baris: string[]): string | undefined {
   const satu: { i: number; a: string; b: string }[] = []
   baris.forEach((s, i) => {
-    if (NAMA_TEMPAT.test(s) || /\d/.test(s) || /menjemput|mempersilakan|tuan|puan|dato|kehadiran/i.test(s)) return
+    if (NAMA_TEMPAT.test(s) || /\d/.test(s) || /menjemput|mempersilakan|tuan|puan|dato|kehadiran|keluarga|\b(?:kami|anda|allah|rasa|doa|datang|sila|syukur)\b/i.test(s)) return
     const m = s.match(PASANGAN)
     if (m) satu.push({ i, a: m[1], b: m[2] })
     // Nama pengantin selalunya di baris berasingan dengan & di tengah
-    else if (/^\W*(&|dan|dengan|bersama)\W*$/i.test(s) && baris[i - 1] && baris[i + 1]) satu.push({ i, a: baris[i - 1], b: baris[i + 1] })
+    else if (/^\W*(&|dan|dengan|bersama)\W*$/i.test(s) && baris[i - 1] && baris[i + 1] && !/keluarga/i.test(baris[i - 1] + baris[i + 1])) satu.push({ i, a: baris[i - 1], b: baris[i + 1] })
   })
   // Pasangan sebelum "menjemput" biasanya ibu bapa, jadi utamakan yang selepasnya
   const jemput = Math.max(-1, ...baris.map((s, i) => (/menjemput|mempersilakan|putera|puteri|anakanda|invite/i.test(s) ? i : -1)))
   const p = satu.find((x) => x.i > jemput) ?? satu[satu.length - 1]
-  if (p) return `Kenduri ${kemas(p.a)} & ${kemas(p.b)}`
+  if (p) {
+    const a = pendekkan(p.a), b = pendekkan(p.b)
+    // Tajuk selalunya menyebut nama panggilan; pilih itu kalau ia memang orang yang sama
+    const r = satu.map((x) => [pendekkan(x.a), pendekkan(x.b)]).find(([c, d]) => kata(c).every((k) => kata(a).includes(k)) && kata(d).every((k) => kata(b).includes(k))) ?? [a, b]
+    return `Kenduri ${r[0]} & ${r[1]}`
+  }
   const t = baris.map((s) => s.match(TAJUK)?.[0]).find(Boolean)
   return t && kemas(t)
 }

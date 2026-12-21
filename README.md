@@ -27,7 +27,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Cuti sekolah Kumpulan B (kuning)
 - Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan
 - Tarikh Islam, perayaan, cuti panjang, hari gaji dan pencen kerajaan, semua boleh ditutup
-- Butang + untuk tambah acara sendiri
+- Butang + untuk tambah acara sendiri, atau tampal mesej jemputan WhatsApp untuk isi borang
 - Ramadan dan Syawal diwarnakan khas
 - Hari keputeraan Sultan, Raja dan TYT dengan bendera negeri
 - Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan

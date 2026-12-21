@@ -16,12 +16,13 @@ import { Imbas, type Isi } from './Imbas'
 import { Keluarga } from './Keluarga'
 import { Ikon, Krayon } from './Lukisan'
 import { Tahun } from './Tahun'
+import { Tampal } from './Tampal'
 
 const DATA = gabung([d26, d27] as DataTahun[])
 const AWAL = '2026-12' // data 2026 hanya ada Disember
 const TAHUN_AWAL = 2027
 
-type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; asal?: Acara; isi?: Isi } | { jenis: 'imbas' } | { jenis: 'tetapan'; kod?: string } | { jenis: 'panjang' }
+type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; asal?: Acara; isi?: Isi } | { jenis: 'tampal' } | { jenis: 'imbas' } | { jenis: 'tetapan'; kod?: string } | { jenis: 'panjang' }
 
 /** Tarikh Malaysia, bertukar sendiri lepas tengah malam atau bila app dibuka semula. */
 function useHariIni() {
@@ -140,7 +141,7 @@ export function App() {
     return true
   }
   const tukar = (k: keyof T) => { const t = { ...tetapan, [k]: !tetapan[k] }; simpanTetapan(t); setTetapan(t) }
-  const tajuk = (s: Skrin) => (s.jenis === 'hari' ? panjang(s.d) : s.jenis === 'borang' ? (s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : 'Tambah sendiri') : s.jenis === 'imbas' ? 'Scan jemputan' : s.jenis === 'tetapan' ? 'Tetapan' : 'Cuti panjang')
+  const tajuk = (s: Skrin) => (s.jenis === 'hari' ? panjang(s.d) : s.jenis === 'borang' ? (s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : 'Tambah') : s.jenis === 'tampal' ? 'Tampal mesej' : s.jenis === 'imbas' ? 'Scan jemputan' : s.jenis === 'tetapan' ? 'Tetapan' : 'Cuti panjang')
 
   return <>
     <Krayon />
@@ -156,9 +157,11 @@ export function App() {
     </nav>
     {buih && <button class="tirai" aria-label="Tutup acara" onClick={() => setBuih(null)} />}
     {papar && (
-      <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} bulan={+('d' in papar ? papar.d : bulan).slice(5, 7)} tutup={() => setSkrin(null)}>
+      <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} bulan={+('d' in papar ? papar.d : bulan).slice(5, 7)} tutup={() => setSkrin(null)}
+        sisi={papar.jenis === 'borang' && !papar.asal && !papar.isi && <button class="tampal" aria-label="Tampal mesej jemputan" onClick={() => setSkrin({ jenis: 'tampal' })}><Ikon nama="tampal" />Tampal</button>}>
         {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => setSkrin({ jenis: 'borang', d: papar.d })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
         {papar.jenis === 'borang' && <Borang mula={papar.d} asal={papar.asal} isi={papar.isi} keluarga={!!keluarga.k} milik={papar.asal && pemilik(papar.asal, keluarga.k?.ahli)} simpan={simpan} />}
+        {papar.jenis === 'tampal' && <Tampal kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
         {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
         {papar.jenis === 'tetapan' && <><Keluarga k={keluarga.k} hasil={keluarga.hasil} kod={papar.kod} ubah={keluarga.muat} /><Tetapan t={tetapan} tukar={tukar} /></>}
         {papar.jenis === 'panjang' && <Panjang data={DATA} tahun={tahun ?? TAHUN_AWAL} />}

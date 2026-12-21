@@ -29,7 +29,7 @@ export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string }
 
 /** Alamat Google Maps untuk acara. Link peta dari QR kad lebih tepat daripada carian nama, jadi ia didahulukan. */
 export const peta = (tempat: string, nota: string) =>
-  nota.match(/https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.com\/|(?:www\.)?google\.com(?:\.my)?\/maps[/?])\S+/)?.[0] ??
+  nota.match(/https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.com\/|(?:www\.)?google\.com(?:\.my)?\/maps[/?]|share\.google\/)[^\s<>()]+/)?.[0] ??
   (tempat.trim() && 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(tempat.trim()))
 
 export const bacaMasa = (t: string) => {

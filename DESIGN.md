@@ -32,6 +32,7 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 | Gambar pada acara, sampai 10 setiap acara | Siap |
 | Scan QR jemputan dengan kamera | Siap, belum dicuba dengan kamera phone sebenar |
 | Scan gambar kad: baca nama, tarikh, masa dan tempat | Siap, belum dicuba dengan kad sebenar |
+| Tampal mesej jemputan WhatsApp untuk isi borang | Siap |
 | Butang "Buka di Google Maps" selepas scan jumpa tempat, dan pada butiran acara | Siap |
 | Kongsi dengan keluarga melalui kod jemputan, termasuk gambar | Siap |
 | Reminder | Dirancang, fasa 4 |
@@ -118,7 +119,7 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 
 - **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Anak panah menukar tahun. Butang "Senarai cuti panjang" di atas.
 - **Butiran hari:** cuti, acara, tarikh Islam, dan butang tambah pada tarikh itu. Hiasan tajuk ikut bulan tarikh itu.
-- **Tambah sendiri (+):** aktiviti, tarikh, sampai tarikh, masa, tempat, nota, gambar dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Pilihan ulang sudah dibuang dari borang kerana jarang diguna; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
+- **Tambah (+):** aktiviti, tarikh, sampai tarikh, masa, tempat, nota, gambar dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Pilihan ulang sudah dibuang dari borang kerana jarang diguna; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
 - **Tetapan:** bahagian keluarga di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
 - **Keluarga (dalam Tetapan):**
   - Seorang tekan "Buat kod jemputan" dan isi nama. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
@@ -129,6 +130,10 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
   - Bila keluar atau dibuang, acara yang sudah ada kekal dalam phone itu.
 - **Borang Tambah:** nampak terus hanya Aktiviti, Tarikh, Masa, Tempat dan Gambar. Sampai, Nota dan Warna di bawah "Butiran lain", yang terbuka sendiri kalau sudah berisi. Yang wajib ditanda * merah; yang lain tiada tanda.
+- **Tampal mesej:** butang "Tampal" di sebelah tajuk Tambah. Mesej WhatsApp yang disalin dibaca dalam phone, dan borang Tambah dibuka dengan aktiviti, tarikh, masa dan tempat yang sudah terisi. Mesej asal disimpan dalam Nota.
+  - Faham format jemputan biasa (nama dipisah & atau emoji hati, alamat beberapa baris) dan ayat santai seperti "esok" dan "Sabtu ni".
+  - Link dalam mesej hanya dibuka kalau ada butiran yang tiada dalam mesej itu.
+  - "Pukul 8" tanpa pagi atau malam dibiarkan kosong, bukan diteka. Kalau tiada butiran langsung, ia memberitahu dan tak membuka borang.
 - **Roda tarikh dan masa:** tiga lajur yang dipusing dengan jari, ditekan, atau anak panah papan kekunci. Baris kuning ialah pilihan. Bila tarikh mula berubah, tarikh Sampai ikut supaya tempohnya kekal. Minit setiap 5.
 - **Gambar:** dalam borang acara ada "Ambil gambar" (buka kamera terus) dan "Pilih gambar" (dari phone). Dikecilkan sebelum disimpan (bawah 500 KB). Tekan gambar untuk besarkan, leret untuk gambar lain.
 - **Scan:** kamera terus hidup dan mencari QR. Di bawahnya ada "Ambil gambar kad" dan "Pilih gambar dari phone", contohnya kad dari WhatsApp.
