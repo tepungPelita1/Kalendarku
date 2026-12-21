@@ -22,7 +22,7 @@ export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string }
   if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
   const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
   if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }
-  return { acara: { id: x.id || crypto.randomUUID(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna } }
+  return { acara: { id: x.id || Date.now().toString(36) + Math.random().toString(36).slice(2), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna } }
 }
 
 export const bacaMasa = (t: string) => {

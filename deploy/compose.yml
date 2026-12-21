@@ -1,0 +1,16 @@
+name: kalendarku
+services:
+  kalendarku:
+    image: kalendarku:${VERSI:?}
+    container_name: kalendarku
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3030:3000"
+      - "${IP_TAILSCALE:?}:3030:3000"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
