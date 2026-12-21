@@ -2,7 +2,7 @@
 
 Kalendar dinding Malaysia dalam phone. Tiada iklan.
 
-**Status:** app sudah dibina dan diuji di laptop. Belum dipasang pada phone.
+**Status:** app sudah hidup di server sendiri. Belum dicuba pada phone sebenar.
 
 Rupa, fitur dan keputusan terkini ada dalam [`DESIGN.md`](DESIGN.md).
 

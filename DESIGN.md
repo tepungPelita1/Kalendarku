@@ -3,7 +3,7 @@
 Satu tempat untuk rupa dan fitur Kalendarku. Bila ada keputusan baru, fail ini yang dikemas kini.
 
 **Kemas kini terakhir:** 21 Disember 2026
-**Peringkat:** app sudah hidup di server sendiri. Tinggal sambungan ke internet.
+**Peringkat:** app sudah hidup di internet, di server sendiri. Belum dicuba pada phone sebenar.
 **Tengok draf:** buka [`draf/index.html`](draf/index.html) dalam browser, saiz phone.
 
 ## Tujuan
@@ -27,7 +27,7 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 | Paparan setahun | Siap |
 | Tulisan lebih besar | Siap, dalam Tetapan |
 | Install dan guna tanpa internet | Siap, belum dicuba pada phone sebenar |
-| Letak di internet supaya boleh dibuka dari phone | Server siap, sambungan belum dibuka |
+| Letak di internet supaya boleh dibuka dari phone | Siap |
 | Kongsi dengan family melalui kod jemputan | Dirancang, fasa 3 |
 | Gambar pada tarikh | Dirancang, fasa 3 |
 | Reminder | Dirancang, fasa 4 |
