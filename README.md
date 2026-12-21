@@ -31,6 +31,10 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Paparan setahun
 - Boleh di-install dan jalan tanpa internet
 
+## Pasang di server
+
+Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Container hanya mendengar di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+
 ## Tambah data tahun baru
 
 Salin `src/data/cuti-2027.json`, isi tarikh dari jadual rasmi, kemudian tambah fail itu dalam `src/ui/App.tsx` dan `tests/cuti.test.ts`. Ujian menolak tarikh yang mustahil atau salah tahun.
