@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalendarku versi phone</title>
+<meta name="claude:search" content="Draf app kalendar dinding Malaysia untuk phone. Tunjuk tarikh hari ini, cuti seterusnya, kalendar bulan dengan tarikh Islam dan Cina, senarai cuti dan paparan setahun. Gaya potongan kertas berwarna terang atas latar putih dan titik halftone. Nama lain: kalendar kuda.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Playpen+Sans:wght@500;600;700&display=swap">
+<style>
+html,body{height:100%;margin:0;background:#ffffff;color-scheme:light}
+#app{height:100%;max-width:480px;margin:0 auto}
+#app>div{height:100%!important;width:100%!important}
+*{box-sizing:border-box}
+a{color:#1f5c99}a:hover{color:#c0141c}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #2563a8;outline-offset:1px;border-radius:12px}
+.tarikh{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .45s}.tarikh:active{transform:scale(1.14)}
+@media (prefers-reduced-motion:reduce){.tarikh{transition:none}.tarikh:active{transform:none}}
+button:disabled{opacity:.3;cursor:default}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="skrin">
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #2b252a; font-family: Mali, 'Comic Sans MS', sans-serif; font-weight: 500; display: flex; flex-direction: column">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute"><filter id="krayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"></feDisplacementMap><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 4" result="g"></feColorMatrix><feComposite in="d" in2="g" operator="in"></feComposite></filter></svg>
+
+<sc-if value="{{ bulan }}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 22px 20px 28px; box-sizing: border-box" onTouchStart="{{ sentuh }}" onTouchEnd="{{ lepas }}">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #2b252a">
+<div style="flex: 1 1 auto; min-width: 0; padding-bottom: 14px">
+<div style="font-size: 17px; line-height: 1.3; font-weight: 600">{{ kiniHari }}</div>
+<div style="font-family: 'Playpen Sans', Mali, sans-serif; font-size: 27px; line-height: 1.25; font-weight: 700; color: #c0141c">{{ kiniTarikh }}</div>
+<div style="font-size: 16px; line-height: 1.4; margin-top: 6px">{{ cutiLagi }}</div>
+</div>
+<div style="position: relative; flex: none; width: 124px; height: 82px">
+<img src="art/suria.png" alt="" style="position: absolute; right: 0; bottom: 0; width: 124px; height: 63px">
+<img src="{{ gambar }}" alt="" style="position: absolute; right: 6px; bottom: -2px; width: 112px; height: 80px; object-fit: contain; object-position: center bottom">
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px">
+<h1 style="margin: 0 0 0 8px; font-size: 30px; line-height: 1.15; font-weight: 700; color: #1f1b1f"><span style="position: relative; z-index: 0; display: block"><svg width="68" height="51" viewBox="0 0 80 60" aria-hidden="true" style="position: absolute; left: -10px; top: -11px; z-index: -1; overflow: visible"><path d="{{ rupa.d }}" fill="{{ rupa.f }}" stroke="{{ rupa.s }}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ namaBulan }}</span><span style="display: block; margin-top: 7px; font-size: 21px; line-height: 1.2"><span style="color: #e0246e">{{ t1 }}</span><span style="color: #1470d1">{{ t2 }}</span><span style="color: #c48400">{{ t3 }}</span><span style="color: #e8500c">{{ t4 }}</span></span></h1>
+<div style="flex: none; display: flex; align-items: center; margin-right: -10px">
+<button aria-label="Bulan sebelum" disabled="{{ takUndur }}" onClick="{{ undur }}" style="flex: none; width: 44px; height: 48px; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#2563a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5 7.5 13.3l9.3 8.2"></path></svg></button>
+<sc-if value="{{ bulanLain }}" hint-placeholder-val="{{ false }}"><button onClick="{{ balik }}" style="height: 44px; padding: 0 2px; font-size: 15px; font-weight: 700; color: #1f5c99">Hari ini</button></sc-if>
+<button aria-label="Bulan seterusnya" disabled="{{ takMaju }}" onClick="{{ maju }}" style="flex: none; width: 44px; height: 48px; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#2563a8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4.5l9 8.8-9.3 8.2"></path></svg></button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 24px -4px 0; padding-bottom: 10px; font-size: 14px; font-weight: 600; text-align: center">
+<div style="color: #c8141c">Ahd</div><div>Isn</div><div>Sel</div><div>Rab</div><div>Kha</div><div>Jum</div><div>Sab</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 14px; margin: 0 -4px">
+<sc-for list="{{ kotak }}" as="k" hint-placeholder-count="35">
+<sc-if value="{{ k.ada }}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; z-index: {{ k.z }}">
+<button class="tarikh" aria-label="{{ k.label }}" onClick="{{ k.buka }}" onPointerDown="{{ k.tekan }}" onPointerMove="{{ k.gerak }}" onPointerUp="{{ k.angkat }}" onPointerCancel="{{ k.angkat }}" onContextMenu="{{ k.menu }}" style="position: relative; width: 100%; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; border-radius: 14px; background: {{ k.alas }}">
+<span style="width: 100%; height: 36px; margin: 2px 0; display: grid; place-items: center; border-radius: {{ k.sudut }}; box-shadow: {{ k.sambung }}; background: {{ k.jalur }}"><span style="width: 40px; height: 40px; display: grid; place-items: center; font-family: 'Playpen Sans', Mali, sans-serif; font-size: 22px; line-height: 1; font-weight: 600; color: {{ k.warna }}; background: {{ k.latar }}">{{ k.n }}</span></span>
+<span style="font-family: 'Playpen Sans', Mali, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; color: #1f5c99">{{ k.h }}</span>
+<sc-if value="{{ k.c }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; line-height: 17px; color: #a02c22">{{ k.c }}</span></sc-if>
+<sc-if value="{{ k.acara }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 2px; left: 50%; margin-left: 13px; width: 9px; height: 9px; border-radius: 50%; background: #0b8a45"></span></sc-if>
+<sc-if value="{{ k.lumba }}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 13 13" fill="none" stroke="#8a4b32" stroke-width="2.6" stroke-linecap="round" aria-hidden="true" style="position: absolute; top: 0; right: 2px"><path d="M3 11.5C-.5 6 2.5 1.5 6.5 1.5S13.5 6 10 11.5"></path></svg></sc-if>
+</button>
+<sc-if value="{{ k.buih }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; bottom: calc(100% + 12px); left: {{ k.kiri }}; width: 500%; box-sizing: border-box; padding: 14px 16px; background: #ffffff; border: 2.5px solid #2b252a; border-radius: 20px 18px 22px 17px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ k.isi }}" as="e" hint-placeholder-count="1"><div style="display: flex; gap: 10px"><span style="flex: none; width: 12px; height: 12px; margin-top: 6px; border-radius: 50%; background: {{ e.w }}"></span><div style="min-width: 0"><div style="font-size: 18px; line-height: 1.3; font-weight: 700">{{ e.nama }}</div><div style="font-size: 15px; line-height: 1.4">{{ e.nota }}</div></div></div></sc-for>
+<svg width="26" height="15" viewBox="0 0 26 15" aria-hidden="true" style="position: absolute; top: calc(100% - 1px); left: {{ k.ekor }}; margin-left: -13px"><path d="M2 0 13 13 24 0" fill="#ffffff" stroke="#2b252a" stroke-width="2.5" stroke-linejoin="round"></path></svg>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ k.tiada }}" hint-placeholder-val="{{ false }}"><div></div></sc-if>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; margin-top: 30px; border-top: 2px solid #2b252a">
+<sc-for list="{{ senarai }}" as="s" hint-placeholder-count="2">
+<button onClick="{{ s.buka }}" style="display: flex; align-items: center; gap: 16px; min-height: 74px; padding: 10px 2px; box-sizing: border-box; border-bottom: 1.5px solid #bfbfbf; text-align: left">
+<span style="flex: none; width: 50px; height: 38px; border-radius: 18px; white-space: nowrap; display: grid; place-items: center; font-family: 'Playpen Sans', Mali, sans-serif; font-size: {{ s.saiz }}; font-weight: 700; color: {{ s.warna }}; background: {{ s.latar }}">{{ s.n }}</span>
+<span style="display: flex; flex-direction: column"><span style="font-size: 18px; line-height: 1.3; font-weight: 600">{{ s.nama }}</span><span style="font-size: 15px; line-height: 1.4; margin-top: 2px">{{ s.nota }}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{ kosong }}" hint-placeholder-val="{{ false }}"><div style="font-size: 17px; padding: 10px 0">Tiada cuti umum bulan ini.</div></sc-if>
+<sc-if value="{{ adaLumba }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 16px; font-size: 15px; min-height: 58px; padding: 0 2px; border-bottom: 1.5px solid #bfbfbf"><span style="width: 46px; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 13 13" fill="none" stroke="#8a4b32" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 11.5C-.5 6 2.5 1.5 6.5 1.5S13.5 6 10 11.5"></path></svg></span>Hari lumba kuda</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ setahun }}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 24px 22px 32px; box-sizing: border-box">
+<div style="display: flex; justify-content: center; align-items: flex-end; gap: 18px">
+<h1 style="margin: 0; font-size: 60px; line-height: 1.1; font-weight: 700; filter: url(#krayon)"><span style="color: #e0246e">2</span><span style="color: #1470d1">0</span><span style="color: #c48400">2</span><span style="color: #e8500c">7</span></h1>
+<img src="art/sep.png" alt="" style="width: 84px; height: 78px; object-fit: contain; object-position: center bottom">
+</div>
+<div style="display: flex; justify-content: center; gap: 24px; margin-top: 18px; font-size: 15px; font-weight: 600"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #c9302c"></span>Cuti umum</span><sc-if value="{{ sek }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 28px; height: 18px; border-radius: 9px; background: #ffe15a"></span>Cuti sekolah</span></sc-if></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; row-gap: 34px; margin-top: 28px">
+<sc-for list="{{ bulan12 }}" as="b" hint-placeholder-count="12">
+<button aria-label="{{ b.label }}" onClick="{{ b.buka }}" style="display: flex; flex-direction: column; text-align: left; align-self: start">
+<span style="position: relative; z-index: 0; font-size: 20px; line-height: 1.2; font-weight: 700; padding: 6px 0 6px 10px"><svg width="56" height="42" viewBox="0 0 80 60" aria-hidden="true" style="position: absolute; left: -2px; top: -3px; z-index: -1; overflow: visible"><path d="{{ b.rupa.d }}" fill="{{ b.rupa.f }}" stroke="{{ b.rupa.s }}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{ b.nama }}</span>
+<span style="width: 100%; height: 2px; background: #2b252a; border-radius: 50%"></span>
+<span style="width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-top: 8px">
+<sc-for list="{{ b.hari }}" as="h" hint-placeholder-count="31"><span style="height: 27px; display: grid; place-items: center; font-family: 'Playpen Sans', Mali, sans-serif; font-size: 13px; line-height: 1; font-weight: 500; color: {{ h.warna }}; background: {{ h.latar }}">{{ h.n }}</span></sc-for>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<nav aria-label="Menu" style="flex: none; height: 78px; box-sizing: border-box; padding: 8px 8px 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 2px solid #2b252a; background: #ffffff; font-size: 14px; font-weight: 600">
+<button onClick="{{ keBulan }}" aria-pressed="{{ bulan }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ wBulan }}"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 23.6 6l.4 17.5-19.8.5zM4.800 11.7l18.800-.4M9.500 3.500v5M18.700 3.300v5"></path></svg>Bulan</button>
+<button onClick="{{ keTahun }}" aria-pressed="{{ setahun }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: {{ wTahun }}"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 4.800l7-.3.2 7-7.200.2zM16.700 4.500l7 .2-.2 7-6.800-.2zM4.300 16.700l7.300-.2-.1 7.200-7 .1zM16.600 16.500l7.200.2-.2 7-7-.1z"></path></svg>Tahun</button>
+<button onClick="{{ bukaScan }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500 4.300 4.300 9.500 4M18.500 4l5.300.4.2 5.200M24 18.500l-.3 5.200-5.200.3M9.500 24l-5.300-.3L4 18.500M7.500 14.200l13-.4"></path></svg>Scan</button>
+<button onClick="{{ bukaTambah }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M14.200 5 13.800 23M5 14.300l18-.5"></path></svg>Tambah</button>
+<button onClick="{{ bukaPapar }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><svg width="28" height="28" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 7.5h8M18 7.3h5M3 18.4h4M14.5 18.6h8.5"></path><circle cx="14.5" cy="7.4" r="3.2"></circle><circle cx="10.5" cy="18.5" r="3.2"></circle></svg>Tetapan</button>
+</nav>
+
+<sc-if value="{{ adaBuih }}" hint-placeholder-val="{{ false }}"><button aria-label="Tutup acara" onClick="{{ tutupBuih }}" style="position: absolute; inset: 0; z-index: 4; width: 100%; background: rgba(43, 37, 42, .28)"></button></sc-if>
+<sc-if value="{{ helaian }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(43, 37, 42, .38)">
+<button aria-label="Tutup" onClick="{{ tutup }}" style="flex: 1 1 auto; width: 100%"></button>
+<div role="dialog" aria-label="{{ hTajuk }}" style="background: #ffffff; border-top: 3px solid #2b252a; border-radius: 26px 22px 0 0; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><h2 style="margin: 0; font-size: 19.5px; line-height: 1.3; padding-top: 9px; font-weight: 700; color: #c0141c">{{ hTajuk }}</h2><button onClick="{{ tutup }}" style="flex: none; height: 44px; padding: 0 6px; font-size: 17px; font-weight: 700; color: #1f5c99">Tutup</button></div>
+<sc-for list="{{ hBaris }}" as="r" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 18px; line-height: 1.35"><span>{{ r.a }}</span><span style="font-weight: 700; color: {{ r.w }}">{{ r.b }}</span></div></sc-for>
+<sc-for list="{{ hSuis }}" as="u" hint-placeholder-count="5"><button role="switch" aria-checked="{{ u.on }}" onClick="{{ u.tukar }}" style="min-height: 50px; display: flex; justify-content: space-between; align-items: center; text-align: left; font-size: 18px; font-weight: 600"><span>{{ u.nama }}</span><span style="flex: none; width: 54px; height: 30px; box-sizing: border-box; border: 2.5px solid #2b252a; border-radius: 16px; padding: 2px; display: flex; justify-content: {{ u.sisi }}; background: {{ u.bg }}"><span style="width: 21px; height: 21px; border-radius: 50%; background: #ffffff; border: 2px solid #2b252a; box-sizing: border-box"></span></span></button></sc-for>
+<sc-if value="{{ hTeks }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 18px; line-height: 1.45">{{ hTeks }}</p></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</template>
+<script>
+{
+class DCLogic { constructor() { this.props = {}; } setState(s) { Object.assign(this.state, s); lukis(); } }
+
+const DEF = {"mula":"2026-12","paparan":"bulan","islam":true,"cina":false,"sekolah":true,"perayaan":false,"lumba":false};
+const kini = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const KINI = kini < '2026-12-01' ? '2026-12-01' : kini > '2027-12-25' ? '2027-12-25' : kini;
+const BLN = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const HARI = ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const GAMBAR = ['art/jan.png','art/feb.png','art/mac.png','art/apr.png','art/mei.png','art/jun.png','art/jul.png','art/ogo.png','art/sep.png','art/okt.png','art/nov.png','art/dis.png'];
+const MERAH = 'url(art/cuti.png) center / 38px 38px no-repeat';
+const BIRU = 'url(art/hariini.png) center / 42px 42px no-repeat';
+const KUNING = '#ffe15a';
+// Cuti umum Johor. 2027: jadual JPM (FMM GI/15/2026); cuti ganti ikut nota 1 jadual itu. true = tertakluk perubahan
+const CUTI = [
+  ['2026-12-25','Krismas'],
+  ['2027-01-22','Thaipusam'],
+  ['2027-02-06','Tahun Baru Cina'],['2027-02-07','Tahun Baru Cina, hari kedua'],['2027-02-08','Awal Ramadan',true],['2027-02-09','Cuti ganti Tahun Baru Cina',true],
+  ['2027-03-10','Hari Raya Aidilfitri',true],['2027-03-11','Hari Raya Aidilfitri, hari kedua',true],['2027-03-23','Keputeraan Sultan Johor'],
+  ['2027-05-01','Hari Pekerja'],['2027-05-17','Hari Raya Aidiladha',true],['2027-05-20','Hari Wesak'],
+  ['2027-06-06','Awal Muharam'],['2027-06-07','Hari Keputeraan Agong'],['2027-06-08','Cuti ganti Awal Muharam'],
+  ['2027-07-11','Hari Hol Almarhum Sultan Iskandar'],['2027-07-12','Cuti ganti Hari Hol'],
+  ['2027-08-15','Maulidur Rasul'],['2027-08-16','Cuti ganti Maulidur Rasul'],['2027-08-31','Hari Kebangsaan'],
+  ['2027-09-16','Hari Malaysia'],['2027-10-28','Deepavali',true],
+  ['2027-12-25','Krismas']
+];
+// Kumpulan B (Johor dan kebanyakan negeri), ikut Kalendar Akademik KPM: mula, tamat, nama
+const SEKOLAH = [['2026-12-05','2026-12-31','Cuti sekolah akhir tahun'],['2027-02-05','2027-02-12','Cuti sekolah Tahun Baru Cina'],['2027-03-06','2027-03-14','Cuti sekolah penggal 1'],
+  ['2027-05-18','2027-05-21','Cuti sekolah Aidiladha dan Wesak'],['2027-05-22','2027-06-06','Cuti sekolah pertengahan tahun'],['2027-08-28','2027-09-05','Cuti sekolah penggal 2'],
+  ['2027-10-27','2027-10-29','Cuti sekolah Deepavali'],['2027-12-04','2027-12-31','Cuti sekolah akhir tahun']];
+const RAYAKAN = [['2027-10-08','Pesta Chong Yang','Double Ninth Festival'],['2027-10-09','Hari Jadi TYT Sarawak','cuti di Sarawak sahaja'],['2027-10-31','Halloween','']];
+// Acara family contoh: tarikh, nama, masa, tempat
+const ACARA = [['2026-12-26','Kenduri kahwin (contoh)','11 pagi hingga 4 petang','Dewan Komuniti']];
+const TAHAN = 600; // ms tekan lama
+const LUMBA = [1,2,3,10,15,16,17,22,23,24,29,30].map((d) => '2027-10-' + String(d).padStart(2, '0'));
+// Bentuk potongan kertas, satu setiap bulan
+const BENTUK = [{"d":"M18 58V26a20 20 0 0 1 40 0V58z","f":"#b57bf0","s":"none"},{"d":"M40 30Q69.7 25.5 68.7 38.9Q62 50.4 40 30zM40 30Q58.7 53.4 46.7 59.3Q33.3 59.2 40 30zM40 30Q29.1 57.9 18 50.4Q11.3 38.8 40 30zM40 30Q10.3 34.5 11.3 21.1Q18 9.6 40 30zM40 30Q21.3 6.6 33.3 0.7Q46.7 0.8 40 30zM40 30Q50.9 2.1 62 9.6Q68.7 21.2 40 30zM30 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0z","f":"#ff9a1f","s":"none"},{"d":"M10 14a7.5 7.5 0 0 1 15 0a7.5 7.5 0 0 1 15 0a7.5 7.5 0 0 1 15 0a7.5 7.5 0 0 1 15 0v32a7.5 7.5 0 0 1-15 0a7.5 7.5 0 0 1-15 0a7.5 7.5 0 0 1-15 0a7.5 7.5 0 0 1-15 0z","f":"#ffc400","s":"none"},{"d":"M56 6A27 27 0 1 0 60 50A22 22 0 0 1 56 6z","f":"#45b3fa","s":"none"},{"d":"M8 50C10 20 34 18 40 34S24 56 30 36S58 0 72 18","f":"none","s":"#ffc400"},{"d":"M70.4 36.2L50 36.7L57.1 55.8L42.3 41.8L33.8 60.4L33.3 40L14.2 47.1L28.2 32.3L9.6 23.8L30 23.3L22.9 4.2L37.7 18.2L46.2 -0.4L46.7 20L65.8 12.9L51.8 27.7z","f":"#22c7b8","s":"none"},{"d":"M14 12H66a10 10 0 0 1 10 10V40a10 10 0 0 1-10 10H14A10 10 0 0 1 4 40V22A10 10 0 0 1 14 12z","f":"#8fd12e","s":"none"},{"d":"M6 12H74C74 40 60 52 40 52S6 40 6 12z","f":"#ff7ab5","s":"none"},{"d":"M4 30C18 6 62 6 76 30C62 54 18 54 4 30z","f":"#45b3fa","s":"none"},{"d":"M74.5 30L62.2 35.2L69.9 45L56.3 44.1L57.3 56L46 49.3L40 60L34 49.3L22.8 56L23.7 44.1L10.1 45L17.8 35.2L5.5 30L17.8 24.8L10.1 15L23.7 15.9L22.7 4L34 10.7L40 0L46 10.7L57.3 4L56.3 15.9L69.9 15L62.2 24.8z","f":"#ff9a1f","s":"none"},{"d":"M8 40C12 12 24 12 26 38C30 12 42 12 44 38C48 12 60 12 64 40","f":"none","s":"#b57bf0"},{"d":"M40 30Q69.1 19.4 71 30Q69.1 40.6 40 30zM40 30Q68.1 43.1 61.9 51.9Q53.1 58.1 40 30zM40 30Q50.6 59.1 40 61Q29.4 59.1 40 30zM40 30Q26.9 58.1 18.1 51.9Q11.9 43.1 40 30zM40 30Q10.9 40.6 9 30Q10.9 19.4 40 30zM40 30Q11.9 16.9 18.1 8.1Q26.9 1.9 40 30zM40 30Q29.4 0.9 40 -1Q50.6 0.9 40 30zM40 30Q53.1 1.9 61.9 8.1Q68.1 16.9 40 30zM30 30a10 10 0 1 0 20 0a10 10 0 1 0-20 0z","f":"#ffd21f","s":"none"}];
+const HM = [["2026-11-11",6,1448],["2026-12-11",7,1448],["2027-01-09",8,1448],["2027-02-08",9,1448],["2027-03-10",10,1448],["2027-04-08",11,1448],["2027-05-08",12,1448],["2027-06-06",1,1449],["2027-07-06",2,1449],["2027-08-04",3,1449],["2027-09-02",4,1449],["2027-10-02",5,1449],["2027-10-31",6,1449],["2027-11-30",7,1449],["2027-12-29",8,1449]];
+const CM = [["2026-11-09",10],["2026-12-09",11],["2027-01-08",12],["2027-02-07",1],["2027-03-08",2],["2027-04-07",3],["2027-05-06",4],["2027-06-05",5],["2027-07-04",6],["2027-08-02",7],["2027-09-01",8],["2027-09-30",9],["2027-10-29",10],["2027-11-28",11],["2027-12-28",12]];
+const HN = ['Muharam','Safar','Rabiulawal','Rabiulakhir','Jamadilawal','Jamadilakhir','Rejab','Syaaban','Ramadan','Syawal','Zulkaedah','Zulhijah'];
+const HP = ['Muh','Saf','R.Aw','R.Ak','J.Aw','J.Ak','Rej','Sya','Ram','Syw','Zkh','Zhj'];
+const CA = ['','一','二','三','四','五','六','七','八','九','十'];
+const CB = ['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const mula5 = (c) => Math.min(Math.max(c - 2, 0), 2);
+const ms = (s) => Date.parse(s + 'T00:00:00Z');
+const beza = (a, b) => Math.round((ms(b) - ms(a)) / 864e5);
+const wd = (s) => new Date(ms(s)).getUTCDay();
+const cari = (jadual, s) => { let r = null; for (const x of jadual) if (x[0] <= s) r = x; return [beza(r[0], s) + 1, r[1], r[2]]; };
+const cHari = (n) => n <= 10 ? '初' + CA[n] : n < 20 ? '十' + CA[n - 10] : n === 20 ? '二十' : n < 30 ? '廿' + CA[n - 20] : '三十';
+const cutiSek = (d) => d && SEKOLAH.find((x) => x[0] <= d && d <= x[1]);
+const tempoh = (x) => (x[0].slice(5, 7) === x[1].slice(5, 7) ? +x[0].slice(8) : +x[0].slice(8) + ' ' + BLN[+x[0].slice(5, 7) - 1]) + ' hingga ' + +x[1].slice(8) + ' ' + BLN[+x[1].slice(5, 7) - 1] + ' (' + (beza(x[0], x[1]) + 1) + ' hari)';
+const panjang = (s) => HARI[wd(s)] + ', ' + (+s.slice(8)) + ' ' + BLN[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+const hariBulan = (ym) => {
+  const [y, m] = ym.split('-').map(Number);
+  const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [...Array(wd(ym + '-01')).fill(null), ...Array.from({ length: n }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0'))];
+};
+const geser = (ym, k) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + k, 1)).toISOString().slice(0, 7); };
+class Component extends DCLogic {
+  state = { ym: KINI.slice(0, 7), papar: DEF.paparan, sheet: null, buih: null, pilih: {} };
+  on(k) { return this.state.pilih[k] ?? this.props[k] ?? DEF[k]; }
+  pergi(k) { const ym = geser(this.state.ym, k); if (ym >= '2026-12' && ym <= '2027-12') this.setState({ ym, buih: null }); }
+  componentWillUnmount() { clearTimeout(this.jam); }
+  isiHari(d) {
+    const o = CUTI.filter((x) => x[0] === d).map((x) => ({ nama: x[1], nota: 'Cuti umum' + (x[2] ? ' (tertakluk perubahan)' : ''), w: '#c9302c' }));
+    o.push(...ACARA.filter((x) => x[0] === d).map((x) => ({ nama: x[1], nota: x[2] + ', ' + x[3], w: '#0b8a45' })));
+    if (this.on('perayaan')) o.push(...RAYAKAN.filter((x) => x[0] === d).map((x) => ({ nama: x[1], nota: x[2] || 'Perayaan', w: '#1470d1' })));
+    const q = this.on('sekolah') && cutiSek(d);
+    if (q) o.push({ nama: q[2], nota: tempoh(q), w: '#ffc400' });
+    return o;
+  }
+  tekan(d, e) {
+    clearTimeout(this.jam); this.lama = false; this.px = e.clientX; this.py = e.clientY;
+    if (this.isiHari(d).length) this.jam = setTimeout(() => { this.lama = true; this.setState({ buih: d }); }, TAHAN);
+  }
+  helai() {
+    const s = this.state.sheet, kosong = { hTajuk: '', hBaris: [], hSuis: [], hTeks: '' };
+    if (!s) return kosong;
+    const belum = 'Skrin ini belum dilukis. Kita reka selepas rupa kalendar dipersetujui.';
+    if (s === 'scan') return { ...kosong, hTajuk: 'Scan kad jemputan', hTeks: belum };
+    if (s === 'tambah') return { ...kosong, hTajuk: 'Tambah acara', hTeks: belum };
+    if (s === 'papar') return { ...kosong, hTajuk: 'Nak tunjuk apa?', hSuis: [['islam','Tarikh Islam'],['cina','Tarikh Cina'],['sekolah','Cuti sekolah'],['perayaan','Perayaan lain'],['lumba','Hari lumba kuda']].map(([k, nama]) => {
+      const on = this.on(k);
+      return { nama, on, sisi: on ? 'flex-end' : 'flex-start', bg: on ? '#1470d1' : '#e4e4e4', tukar: () => this.setState({ pilih: { ...this.state.pilih, [k]: !on } }) };
+    }) };
+    const h = cari(HM, s), c = cari(CM, s), b = [];
+    for (const x of CUTI) if (x[0] === s) b.push({ a: 'Cuti', b: x[1] + (x[2] ? ' (tertakluk perubahan)' : ''), w: '#c8141c' });
+    for (const x of ACARA) if (x[0] === s) b.push({ a: 'Acara', b: x[1], w: '#23704a' }, { a: 'Masa', b: x[2], w: '#2b252a' }, { a: 'Tempat', b: x[3], w: '#2b252a' });
+    for (const x of RAYAKAN) if (x[0] === s) b.push({ a: 'Perayaan', b: x[1], w: '#2b252a' });
+    if (cutiSek(s)) b.push({ a: 'Sekolah', b: 'Cuti, ' + tempoh(cutiSek(s)), w: '#2b252a' });
+    if (LUMBA.includes(s)) b.push({ a: 'Lumba', b: 'Hari lumba kuda', w: '#2b252a' });
+    b.push({ a: 'Islam', b: h[0] + ' ' + HN[h[1] - 1] + ' ' + h[2], w: '#1f5c99' }, { a: 'Cina', b: CB[c[1]] + cHari(c[0]), w: '#a02c22' });
+    return { ...kosong, hTajuk: panjang(s), hBaris: b };
+  }
+  renderVals() {
+    const { ym, papar } = this.state, [y, m] = ym.split('-').map(Number);
+    const isl = this.on('islam'), cin = this.on('cina'), sek = this.on('sekolah'), ray = this.on('perayaan'), lum = this.on('lumba');
+    const cutiPada = (d) => CUTI.find((x) => x[0] === d);
+    const buka = (d) => () => this.setState({ sheet: d });
+    const warna = (d, c) => c ? '#ffffff' : wd(d) === 0 ? '#c8141c' : '#2b252a';
+    const hb = hariBulan(ym), sambung = (i, k) => (i % 7 === (k < 0 ? 0 : 6)) || !cutiSek(hb[i + k]) ? '18px' : '0';
+    const kotak = hb.map((d, i) => {
+      if (!d) return { ada: false, tiada: true };
+      const c = cutiPada(d), h = cari(HM, d), n = cari(CM, d), kini = d === KINI;
+      return {
+        ada: true, tiada: false, n: +d.slice(8),
+        buka: () => { if (this.lama) this.lama = false; else this.setState({ sheet: d }); },
+        tekan: (e) => this.tekan(d, e), angkat: () => clearTimeout(this.jam), menu: (e) => e.preventDefault(),
+        gerak: (e) => { if (Math.hypot(e.clientX - this.px, e.clientY - this.py) > 10) clearTimeout(this.jam); },
+        acara: ACARA.some((x) => x[0] === d), buih: this.state.buih === d, isi: this.state.buih === d ? this.isiHari(d) : [],
+        z: this.state.buih === d ? 5 : 'auto', alas: this.state.buih === d ? '#ffffff' : 'none',
+        kiri: (mula5(i % 7) - i % 7) * 100 + '%', ekor: (i % 7 - mula5(i % 7) + .5) * 20 + '%',
+        label: panjang(d) + (c ? ', cuti ' + c[1] : '') + ACARA.filter((x) => x[0] === d).map((x) => ', ' + x[1]).join('') + (kini ? ', hari ini' : ''),
+        warna: warna(d, c), latar: c ? MERAH : kini ? BIRU : 'none',
+        jalur: sek && cutiSek(d) ? KUNING : 'none',
+        sambung: sek && cutiSek(d) && sambung(i, 1) === '0' ? '1px 0 0 ' + KUNING : 'none',
+        sudut: sambung(i, -1) + ' ' + sambung(i, 1) + ' ' + sambung(i, 1) + ' ' + sambung(i, -1),
+        h: isl ? (h[0] === 1 ? '1 ' + HP[h[1] - 1] : h[0]) : '',
+        c: cin ? (n[0] === 1 ? CB[n[1]] : cHari(n[0])) : '',
+        lumba: lum && LUMBA.includes(d)
+      };
+    });
+    const ini = (x) => x[0].startsWith(ym);
+    let senarai = CUTI.filter(ini).map((x) => ({ d: x[0], nama: x[1], nota: HARI[wd(x[0])] + (x[2] ? ' (tertakluk perubahan)' : ''), warna: '#ffffff', latar: 'url(art/cuti.png) center / 40px 40px no-repeat' }));
+    senarai.push(...ACARA.filter(ini).map((x) => ({ d: x[0], nama: x[1], nota: HARI[wd(x[0])] + ', ' + x[2], warna: '#ffffff', latar: 'radial-gradient(circle, #0b8a45 19px, transparent 20px)' })));
+    if (ray) senarai.push(...RAYAKAN.filter(ini).map((x) => ({ d: x[0], nama: x[1], nota: HARI[wd(x[0])] + (x[2] ? ', ' + x[2] : ''), warna: '#2b252a', latar: 'none' })));
+    if (sek) senarai.push(...SEKOLAH.filter((x) => x[0].slice(0, 7) <= ym && ym <= x[1].slice(0, 7)).map((x) => {
+      const hari = hb.filter((d) => cutiSek(d) === x), a = hari[0], z = hari[hari.length - 1];
+      return { d: a, teks: +a.slice(8) + '–' + +z.slice(8), nama: x[2], nota: tempoh(x), warna: '#2b252a', latar: KUNING, saiz: '15px' };
+    }));
+    senarai = senarai.sort((a, b) => a.d < b.d ? -1 : 1).map((s) => ({ saiz: '19px', ...s, n: s.teks || +s.d.slice(8), buka: buka(s.d) }));
+    const nx = CUTI.find((x) => x[0] >= KINI), T = String(y), sisa = beza(KINI, nx[0]);
+    return {
+      ...this.helai(), bulan: papar === 'bulan', setahun: papar === 'tahun',
+kiniHari: HARI[wd(KINI)], kiniTarikh: +KINI.slice(8) + ' ' + BLN[+KINI.slice(5, 7) - 1], cutiLagi: sisa ? sisa + ' hari lagi cuti ' + nx[1] : 'Hari ini cuti ' + nx[1],
+      namaBulan: BLN[m - 1], t1: T[0], t2: T[1], t3: T[2], t4: T[3], gambar: GAMBAR[m - 1], rupa: BENTUK[m - 1],
+      sek, kotak, senarai, kosong: !senarai.length, adaLumba: lum && LUMBA.some((d) => d.startsWith(ym)),
+      takUndur: ym <= '2026-12', takMaju: ym >= '2027-12', undur: () => this.pergi(-1), maju: () => this.pergi(1),
+      bulanLain: ym !== KINI.slice(0, 7), balik: () => this.setState({ ym: KINI.slice(0, 7) }),
+      sentuh: (e) => { const t = e.changedTouches[0]; this.x0 = t.clientX; this.y0 = t.clientY; },
+      lepas: (e) => { const t = e.changedTouches[0], dx = t.clientX - this.x0, dy = t.clientY - this.y0; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) this.pergi(dx < 0 ? 1 : -1); },
+      bulan12: papar !== 'tahun' ? [] : BLN.map((nama, i) => {
+        const k = '2027-' + String(i + 1).padStart(2, '0');
+        return { nama, rupa: BENTUK[i], label: nama + ' 2027', buka: () => this.setState({ ym: k, papar: 'bulan' }),
+          hari: hariBulan(k).map((d) => { if (!d) return { n: '', warna: '#2b252a', latar: 'none' }; const c = cutiPada(d); return { n: +d.slice(8), warna: warna(d, c), latar: [c && 'url(art/cuti.png) center / 23px 23px no-repeat', sek && cutiSek(d) && 'linear-gradient(' + KUNING + ', ' + KUNING + ') center / 100% 21px no-repeat'].filter(Boolean).join(', ') || 'none' }; }) };
+      }),
+      keBulan: () => this.setState({ papar: 'bulan' }), keTahun: () => this.setState({ papar: 'tahun', buih: null }),
+      wBulan: papar === 'bulan' ? '#1f5c99' : '#2b252a', wTahun: papar === 'tahun' ? '#1f5c99' : '#2b252a',
+      helaian: !!this.state.sheet, adaBuih: !!this.state.buih, tutupBuih: () => this.setState({ buih: null }), tutup: () => this.setState({ sheet: null }),
+      bukaPapar: buka('papar'), bukaScan: buka('scan'), bukaTambah: buka('tambah')
+    };
+  }
+}
+
+// Mini renderer for the {{ }}, sc-if and sc-for syntax used in the canvas draft
+const T = document.getElementById('skrin').innerHTML, app = document.getElementById('app');
+let fn = [];
+const get = (p, s) => p === 'true' ? true : p === 'false' ? false : p.split('.').reduce((o, k) => o == null ? o : o[k], s);
+const esc = (x) => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const isi = (t, s) => t
+  .replace(/ on(\w+)="\{\{ (.*?) \}\}"/gi, (_, e, p) => ' data-' + e.toLowerCase() + '="' + (fn.push(get(p, s)) - 1) + '"')
+  .replace(/ disabled="\{\{ (.*?) \}\}"/g, (_, p) => get(p, s) ? ' disabled' : '')
+  .replace(/\{\{ (.*?) \}\}/g, (_, p) => esc(get(p, s)));
+const tutupTag = (t, tag, i) => { const re = new RegExp('<(/?)' + tag + '\\b', 'g'); re.lastIndex = i; let d = 0, m; while ((m = re.exec(t))) { d += m[1] ? -1 : 1; if (!d) return m.index; } };
+function ren(t, s) {
+  let o = '', i = 0;
+  for (;;) {
+    const m = /<sc-(if|for)\b([^>]*)>/.exec(t.slice(i));
+    if (!m) return o + isi(t.slice(i), s);
+    const a = i + m.index, tag = 'sc-' + m[1], b = a + m[0].length, e = tutupTag(t, tag, a), dalam = t.slice(b, e);
+    o += isi(t.slice(i, a), s);
+    const v = get(/(?:value|list)="\{\{ (.*?) \}\}"/.exec(m[2])[1], s);
+    if (m[1] === 'if') { if (v) o += ren(dalam, s); }
+    else { const as = /as="(\w+)"/.exec(m[2])[1]; for (const x of v) o += ren(dalam, { ...s, [as]: x }); }
+    i = e + tag.length + 3;
+  }
+}
+const c = new Component();
+let dulu = '';
+function lukis() {
+  const gulung = app.querySelector('[style*="overflow-y"]')?.scrollTop || 0, kunci = c.state.papar + c.state.ym;
+  fn = [];
+  app.innerHTML = ren(T, c.renderVals());
+  if (kunci === dulu) app.querySelector('[style*="overflow-y"]').scrollTop = gulung;
+  dulu = kunci;
+}
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-click]'); if (b && !b.disabled) fn[b.dataset.click](e); });
+for (const n of ['touchstart', 'touchend', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'contextmenu']) app.addEventListener(n, (e) => { const b = e.target.closest('[data-' + n + ']'); if (b) fn[b.dataset[n]](e); }, { passive: n !== 'contextmenu' });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && (c.state.sheet || c.state.buih)) c.setState({ sheet: null, buih: null }); });
+lukis();
+}
+</script>
+</body>
+</html>

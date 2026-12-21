@@ -1,0 +1,10 @@
+# Nota dalaman, kekal di laptop sahaja
+CLAUDE.md
+kalendar-ayah-design.md
+docs/
+
+node_modules/
+dist/
+.env*
+*.db
+*.log
