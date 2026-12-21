@@ -15,6 +15,8 @@ const tahan = async (page: Page, t: string, gerak = 0) => {
   await page.waitForTimeout(750)
   await page.mouse.up()
 }
+/** Menutup helaian mengundur sejarah browser secara async. Tunggu ia selesai dahulu, kalau tidak reload dibatalkan. */
+const muatSemula = async (page: Page) => { await expect.poll(() => page.evaluate(() => history.state)).toBeNull(); await page.reload() }
 let ralat: string[] = []
 test.beforeEach(({ page }) => { ralat = []; page.on('pageerror', (e) => ralat.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') ralat.push(m.text()) }) })
 test.afterEach(() => expect(ralat).toEqual([]))
@@ -74,9 +76,11 @@ test('tekan sekali buka butiran, dan butang kembali menutupnya', async ({ page }
   await page.goBack()
   await expect(d).toHaveCount(0)
   await tarikh(page, 'Jumaat, 25 Disember 2026').click()
+  await expect(d).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(d).toHaveCount(0)
-  await page.getByRole('button', { name: 'Tahun', exact: true }).click()
+  await page.getByRole('button', { name: 'Tahun', exact: true }).click() // serta-merta selepas tutup
+  await expect.poll(() => page.evaluate(() => history.state)).toEqual({ lapis: 1 })
   await page.goBack()
   await expect(page.locator('.bulan')).toBeVisible()
 })
@@ -109,7 +113,7 @@ test('cuti sekolah boleh ditutup dan pilihan diingat', async ({ page }) => {
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await expect(page.locator('.jalur')).toHaveCount(0)
   await expect(page.locator('.senarai')).toContainText('Hari gaji kerajaan')
-  await page.reload()
+  await muatSemula(page)
   await maju(page, 3)
   await expect(page.locator('.jalur')).toHaveCount(0)
   await expect(page.locator('.senarai')).not.toContainText('6 hingga 14 Mac')
@@ -132,7 +136,7 @@ test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
   await page.locator('.warna label').nth(1).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.reload()
+  await muatSemula(page)
   await expect(tarikh(page, 'Khamis, 24 Disember 2026')).toHaveAccessibleName(/Bercuti <b>Melaka<\/b>/)
   await expect(page.locator('.cop.acara')).toHaveText('23–24')
 
@@ -155,7 +159,7 @@ test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
   await page.getByRole('button', { name: 'Padam Bayar bil' }).click()
   await page.getByRole('button', { name: 'Betul padam semua ulangan Bayar bil?' }).click()
   await expect(page.locator('.cop.acara')).toHaveCount(0)
-  await page.reload()
+  await muatSemula(page)
   await expect(page.locator('.cop.acara')).toHaveCount(0)
 })
 

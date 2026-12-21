@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact'
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { bacaMasa, semak, WARNA, type Acara, type Ulang } from '../lib/acara'
 import { BULAN_ISLAM, islam } from '../lib/islam'
 import { butirHari, type Butir, type Sumber } from '../lib/kandungan'
@@ -10,7 +10,7 @@ import { Bentuk } from './Lukisan'
 /** Helaian dari bawah. <dialog> mengunci fokus dan menutup dengan Esc. */
 export function Helaian({ tajuk, bulan, tutup, children }: { tajuk: string; bulan: number; tutup(): void; children: ComponentChildren }) {
   const r = useRef<HTMLDialogElement>(null)
-  useEffect(() => { r.current?.showModal() }, [])
+  useLayoutEffect(() => { r.current?.showModal() }, [])
   return (
     <dialog ref={r} class="helaian" aria-label={tajuk} onCancel={(e) => { e.preventDefault(); tutup() }} onClick={(e) => { if (e.target === r.current) tutup() }}>
       <div class="dalam">

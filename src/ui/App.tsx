@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import d26 from '../data/cuti-2026.json'
 import d27 from '../data/cuti-2027.json'
 import type { Acara } from '../lib/acara'
@@ -30,17 +30,20 @@ function useHariIni() {
 
 /** Butang kembali phone menutup lapisan paling atas dahulu, bukan terus keluar dari app. */
 function useKembali(lapis: number, tutup: () => void) {
-  const r = useRef({ ada: 0, abai: 0, tutup }).current
+  const r = useRef({ ada: 0, mau: 0, undur: false, tutup }).current
   r.tutup = tutup
+  // history.go() selesai kemudian, jadi jangan tambah atau undur lagi sebelum popstate-nya tiba
+  const segerak = () => {
+    if (r.undur) return
+    while (r.ada < r.mau) { r.ada++; history.pushState({ lapis: r.ada }, '') }
+    if (r.ada > r.mau) { r.undur = true; history.go(r.mau - r.ada); r.ada = r.mau }
+  }
   useEffect(() => {
-    const f = () => { if (r.abai) r.abai--; else if (r.ada) { r.ada--; r.tutup() } }
+    const f = () => { if (r.undur) { r.undur = false; segerak() } else if (r.ada) { r.ada--; r.tutup() } }
     addEventListener('popstate', f)
     return () => removeEventListener('popstate', f)
   }, [])
-  useEffect(() => {
-    while (r.ada < lapis) { history.pushState(null, ''); r.ada++ }
-    if (r.ada > lapis) { r.abai++; history.go(lapis - r.ada); r.ada = lapis }
-  }, [lapis])
+  useLayoutEffect(() => { r.mau = lapis; segerak() }, [lapis])
 }
 
 export function App() {
