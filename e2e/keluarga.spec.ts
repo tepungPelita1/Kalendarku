@@ -10,7 +10,7 @@ const tetapan = (page: Page) => page.getByRole('button', { name: 'Tetapan' }).cl
 const tutup = async (page: Page) => { await page.getByRole('button', { name: 'Tutup', exact: true }).click(); await expect(page.getByRole('dialog')).toHaveCount(0) }
 const tambah = async (page: Page, nama: string, gambar?: Buffer) => {
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
-  await page.getByLabel('Nama').fill(nama)
+  await page.getByLabel('Aktiviti').fill(nama)
   if (gambar) { await expect(page.getByLabel('Ambil gambar')).toHaveAttribute('capture', 'environment'); await page.getByLabel('Ambil gambar').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: gambar }); await expect(page.getByRole('img', { name: 'Gambar 1' })).toBeVisible() }
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -43,11 +43,24 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await expect(b.locator('.senarai')).toContainText('Kenduri Along')
   await expect(b.locator('.senarai')).not.toContainText('Acara peribadi lama')
   await expect(b.locator('.senarai img.foto')).toBeVisible()
+  await expect(b.locator('.sapa')).toHaveText(/^Selamat (pagi|tengah hari|petang|malam), Mak$/)
+  await expect(a.locator('.sapa')).toHaveText(/, Abang$/)
+  await expect(b.locator('.senarai .milik')).toContainText('Aktiviti Abang')
+  await expect(a.locator('.senarai .milik')).toContainText('Aktiviti anda')
+  await expect(a.locator('.senarai button', { hasText: 'Acara peribadi lama' }).locator('.milik')).toHaveCount(0)
+  await b.screenshot({ path: 'test-results/milik.png' })
 
   await tambah(b, 'Hari jadi Mak')
   await expect(async () => { await segar(a); await expect(a.locator('.senarai')).toContainText('Hari jadi Mak', { timeout: 500 }) }).toPass()
   await a.locator('.senarai button', { hasText: 'Hari jadi Mak' }).click()
-  await expect(a.getByRole('dialog')).toContainText('Dengan keluarga, ditambah oleh Mak')
+  await expect(a.getByRole('dialog')).toContainText('Aktiviti Mak')
+  await a.getByRole('button', { name: 'Ubah Hari jadi Mak' }).click()
+  await expect(a.getByText('Ini aktiviti Mak. Perubahan nampak')).toBeVisible()
+  await a.getByLabel('Tempat').fill('Rumah')
+  await a.getByRole('button', { name: 'Simpan' }).click()
+  await expect(async () => { await segar(b); await expect(b.locator('.senarai')).toContainText('Rumah', { timeout: 500 }) }).toPass()
+  await expect(b.locator('.senarai button', { hasText: 'Hari jadi Mak' }).locator('.milik')).toContainText('Aktiviti anda') // pemilik tak bertukar
+  await a.locator('.senarai button', { hasText: 'Hari jadi Mak' }).click()
   await a.getByRole('button', { name: 'Padam Hari jadi Mak' }).click()
   await a.getByRole('button', { name: 'Betul padam Hari jadi Mak?' }).click()
   await expect(async () => { await segar(b); await expect(b.locator('.senarai')).not.toContainText('Hari jadi Mak', { timeout: 500 }) }).toPass()
@@ -61,6 +74,7 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await segar(b)
   await tetapan(b)
   await expect(b.getByText('bukan lagi ahli keluarga')).toBeVisible()
+  await expect(b.locator('.sapa')).toHaveCount(0)
   await tutup(b)
   await tambah(a, 'Rahsia')
   await segar(b)

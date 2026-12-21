@@ -4,6 +4,7 @@ import d27 from '../data/cuti-2027.json'
 import type { Acara } from '../lib/acara'
 import { gabung, type DataTahun } from '../lib/cuti'
 import { kemasGambar, padamGambar, simpanGambar, type GambarBaru } from '../lib/gambar'
+import { pemilik } from '../lib/kandungan'
 import { beza, segerak, tandaBelum, type Hasil } from '../lib/keluarga'
 import { muatAcara, muatKeluarga, muatTetapan, simpanAcara, simpanTetapan, type Tetapan as T } from '../lib/simpanan'
 import { geserBulan, hariIni, panjang, ym, type Tarikh } from '../lib/tarikh'
@@ -97,7 +98,7 @@ export function App() {
   const [foto, setFoto] = useState<{ a: Acara; i: number } | null>(null)
   const keluarga = useKeluarga(() => setAcara((s) => { const b = muatAcara(); return JSON.stringify(b) === JSON.stringify(s) ? s : b }))
   const papar = useLambat(skrin), halaman = useLuncur(tahun ? 'tahun' : 'bulan')
-  const x = useMemo(() => ({ data: DATA, acara, tetapan }), [acara, tetapan])
+  const x = useMemo(() => ({ data: DATA, acara, tetapan, ahli: keluarga.k?.ahli }), [acara, tetapan, keluarga.k])
 
   const semalam = useRef(kini)
   useEffect(() => {
@@ -157,7 +158,7 @@ export function App() {
     {papar && (
       <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} bulan={+('d' in papar ? papar.d : bulan).slice(5, 7)} tutup={() => setSkrin(null)}>
         {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => setSkrin({ jenis: 'borang', d: papar.d })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
-        {papar.jenis === 'borang' && <Borang mula={papar.d} asal={papar.asal} isi={papar.isi} keluarga={!!keluarga.k} simpan={simpan} />}
+        {papar.jenis === 'borang' && <Borang mula={papar.d} asal={papar.asal} isi={papar.isi} keluarga={!!keluarga.k} milik={papar.asal && pemilik(papar.asal, keluarga.k?.ahli)} simpan={simpan} />}
         {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
         {papar.jenis === 'tetapan' && <><Keluarga k={keluarga.k} hasil={keluarga.hasil} kod={papar.kod} ubah={keluarga.muat} /><Tetapan t={tetapan} tukar={tukar} /></>}
         {papar.jenis === 'panjang' && <Panjang data={DATA} tahun={tahun ?? TAHUN_AWAL} />}

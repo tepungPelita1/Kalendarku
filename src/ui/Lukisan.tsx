@@ -18,6 +18,23 @@ const IKON = {
 }
 export const Ikon = ({ nama }: { nama: keyof typeof IKON }) => <svg class="ikon" viewBox="0 0 26 26" aria-hidden="true"><path d={IKON[nama]} /></svg>
 
+/** Bulan sabit untuk Ramadan, ketupat untuk Syawal. */
+export const Hiasan = ({ jenis }: { jenis: 'ramadan' | 'syawal' }) => (
+  <svg class="hiasan" viewBox="0 0 48 48" aria-hidden="true">
+    {jenis === 'ramadan' ? <>
+      <path fill="#ffd21f" d="M30.5 7.2C18.6 4.4 6.8 12.6 6.6 24.8 6.4 37.4 18.8 45 30 41.2c2.6-.9 4.700-2.300 6.300-4.200C24.700 38.600 17.300 31.800 17.600 23.200c.2-7.200 5.400-13.300 12.900-16z" />
+      <path fill="#6f55b8" d="M35.200 14.200l2.300 5.100 5.500.7-4.100 3.800 1.100 5.500-4.800-2.800-4.900 2.700 1.200-5.500-4-3.900 5.500-.6z" />
+    </> : <>
+      <path fill="none" stroke="#1d7a3f" stroke-width="2.400" stroke-linecap="round" d="M24 9.500C23.600 6.500 25.200 4.200 27.800 3M20.500 37.500C19.800 41 17.500 43.500 14.800 45M27.500 37.500C28.200 41 30.500 43.500 33.200 45" />
+      <path fill="#3fa55c" d="M24.200 8.500 40.300 23.800 23.900 39.600 7.800 24.200z" />
+      <path fill="#ffe066" d="M24.200 8.500l5.350 5.100-5.400 5.200-5.350-5.100zM34.900 18.700l5.400 5.100-5.450 5.300-5.400-5.200zM24.100 18.900l5.350 5.100-5.450 5.300-5.400-5.200zM13.300 18.900l5.350 5.200-5.450 5.300-5.400-5.200zM23.950 29.300l5.400 5.100-5.450 5.200-5.400-5.200z" />
+    </>}
+  </svg>
+)
+
+/** Tanda siapa punya aktiviti, dalam warna aktiviti itu. */
+export const Milik = ({ nama, warna }: { nama?: string; warna?: string }) => nama ? <span class="milik"><i aria-hidden="true" style={{ background: warna }}>{[...nama][0].toUpperCase()}</i><span>Aktiviti {nama}</span></span> : null
+
 /** Penapis yang menjadikan angka tahun macam krayon. Dirujuk oleh .krayon dalam gaya.css. */
 export const Krayon = () => (
   <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>

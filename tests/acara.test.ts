@@ -21,7 +21,7 @@ test('acara beberapa hari dan susunan masa', () => {
   expect(acaraPada('2027-01-01', [b, a]).map((x) => x.id)).toEqual(['1', '2'])
 })
 test('semakan borang', () => {
-  expect(semak({ ...asas, nama: '  ' })).toEqual({ ralat: 'Isi nama dahulu.' })
+  expect(semak({ ...asas, nama: '  ' })).toEqual({ ralat: 'Isi aktiviti dahulu.' })
   expect(semak({ ...asas, tamat: '2027-01-01' })).toHaveProperty('ralat')
   expect(semak({ ...asas, nama: ' Kenduri ', tamat: '', id: undefined })).toMatchObject({ acara: { nama: 'Kenduri', tamat: '2027-01-31' } })
   expect(semak({ ...asas, ulang: 'bulan', tamat: '2027-02-05' })).toMatchObject({ acara: { tamat: '2027-01-31' } })

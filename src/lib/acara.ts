@@ -20,7 +20,7 @@ export const acaraPada = (d: Tarikh, semua: Acara[]) => semua.filter((a) => jatu
 /** Pulangkan mesej ralat, atau acara yang sudah dikemas. */
 export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string } | { acara: Acara } {
   const nama = x.nama.trim()
-  if (!nama) return { ralat: 'Isi nama dahulu.' }
+  if (!nama) return { ralat: 'Isi aktiviti dahulu.' }
   if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
   const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
   if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }

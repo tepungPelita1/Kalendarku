@@ -23,9 +23,9 @@ denganKamera('halakan kamera pada QR mengisi borang', 'acara', 'BEGIN:VEVENT\nSU
   await page.goto('/')
   await page.getByRole('button', { name: 'Scan' }).click()
   await expect(page.getByRole('dialog', { name: 'Semak acara' })).toBeVisible({ timeout: 12_000 })
-  await expect(page.getByLabel('Nama')).toHaveValue('Kenduri Aina')
-  await expect(page.getByLabel('Tarikh')).toHaveValue('2027-02-13')
-  await expect(page.getByLabel('Masa')).toHaveValue('11:00')
+  await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Aina')
+  await expect(page.getByRole('button', { name: /^Tarikh: / })).toHaveText('Sab, 13 Feb 2027')
+  await expect(page.getByRole('button', { name: /^Masa: / })).toHaveText('11 pagi')
   await expect(page.getByLabel('Tempat')).toHaveValue('Dewan Melati')
 })
 
@@ -35,7 +35,7 @@ denganKamera('DuitNow ditolak dengan penjelasan, dan kamera dimatikan bila ditut
   await page.getByRole('button', { name: 'Scan' }).click()
   await expect(page.getByRole('alert')).toContainText('QR bayaran', { timeout: 12_000 })
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
-  expect(await page.evaluate(() => (window as unknown as { arus: MediaStream }).arus.getTracks().every((t) => t.readyState === 'ended'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => (window as unknown as { arus: MediaStream }).arus.getTracks().every((t) => t.readyState === 'ended')), { timeout: 1000 }).toBe(true)
 })
 
 test('tanpa kebenaran kamera, gambar masih boleh dipilih', async ({ page }) => {

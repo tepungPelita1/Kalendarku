@@ -48,7 +48,7 @@ Semua skrin guna bahan yang sama:
 4. Cuti umum bulatan merah lukisan tangan.
 5. Cuti sekolah jalur kuning bersambung, bulat di hujung.
 6. Nama hari di kiri, hari turun ke bawah, minggu bergerak ke kanan.
-7. Empat warna sahaja: hitam, merah untuk cuti dan Ahad, kuning untuk cuti sekolah, biru untuk hari ini dan butang. Warna lain hanya pada gambar bulan dan acara yang ditambah sendiri.
+7. Empat warna sahaja: hitam, merah untuk cuti dan Ahad, kuning untuk cuti sekolah, biru untuk hari ini dan butang. Ungu lembut khas untuk Ramadan dan hijau lembut khas untuk Syawal. Warna lain hanya pada gambar bulan dan acara yang ditambah sendiri.
 
 ## Skrin Bulan
 
@@ -81,14 +81,15 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 
 | Bahagian | Rupa |
 |---|---|
-| Baris | Semua sama tinggi, dengan garisan kelabu nipis |
+| Baris | Semua sama tinggi. Garisan kelabu nipis lalu di atas semua warna, lurus hujung ke hujung; baris terakhir tiada garisan |
 | Nama hari | Tulisan hitam, sebaris dengan nombor tarikh |
 | Tarikh | Nombor besar, tarikh Islam kecil di bawahnya |
 | Awal bulan Islam | Tulisan tebal, contohnya `1 Rej` |
 | Ahad | Nombor merah |
 | Cuti umum | Nombor putih atas bulatan merah; nama ada dalam senarai |
 | Cuti sekolah | Jalur kuning turun ke bawah |
-| Hari ini | Bulatan biru lukisan tangan |
+| Ramadan dan Syawal | Kawasan ungu dan hijau yang bersambung, selebar petak, di belakang jalur kuning supaya kedua-duanya nampak. Dalam senarai ada bulan sabit dan ketupat. Dikira sendiri untuk setiap tahun; ditutup bersama suis Tarikh Islam |
+| Hari ini | Bulatan biru lukisan tangan, tak menyentuh tarikh Islam |
 | Ada acara sendiri | Titik ikut warna acara |
 | Ada perayaan, gaji atau pencen | Titik kelabu |
 | Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara sendiri, titik acara didahulukan |
@@ -117,15 +118,18 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 
 - **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Anak panah menukar tahun. Butang "Senarai cuti panjang" di atas.
 - **Butiran hari:** cuti, acara, tarikh Islam, dan butang tambah pada tarikh itu. Hiasan tajuk ikut bulan tarikh itu.
-- **Tambah sendiri (+):** nama, tarikh, sampai tarikh, masa, ulang (sekali, setiap bulan, setiap tahun), tempat, nota, gambar dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
+- **Tambah sendiri (+):** aktiviti, tarikh, sampai tarikh, masa, tempat, nota, gambar dan warna. Acara sendiri boleh diubah dan dipadam; padam perlu tekan dua kali. Pilihan ulang sudah dibuang dari borang kerana jarang diguna; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
 - **Tetapan:** bahagian keluarga di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
 - **Keluarga (dalam Tetapan):**
   - Seorang tekan "Buat kod jemputan" dan isi nama. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
-  - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi. Butiran acara menyebut siapa yang menambahnya.
+  - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi. Setiap acara yang dikongsi ada tanda pemiliknya, contohnya "Aktiviti Mak", atau "Aktiviti anda", dalam senarai, buih, butiran hari dan borang ubah. Pemilik ialah orang yang mula-mula menambah, dan tak bertukar walaupun orang lain mengubahnya. Acara peribadi tiada tanda.
+  - Selepas masuk keluarga, skrin Bulan menyapa dengan nama di bawah tarikh, sebelum kiraan cuti: "Selamat pagi, Mak", ikut waktu Malaysia.
   - Orang yang membuat kod ialah admin: boleh tukar kod, buang ahli dan jadikan orang lain admin. Kod tamat selepas 7 hari, dan ditukar sendiri bila ada ahli dibuang.
   - Acara lama tak dikongsi tanpa ditanya. Setiap acara baru ada pilihan "Kongsi dengan keluarga", ditanda secara default bila sudah masuk.
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
   - Bila keluar atau dibuang, acara yang sudah ada kekal dalam phone itu.
+- **Borang Tambah:** nampak terus hanya Aktiviti, Tarikh, Masa, Tempat dan Gambar. Sampai, Nota dan Warna di bawah "Butiran lain", yang terbuka sendiri kalau sudah berisi. Yang wajib ditanda * merah; yang lain tiada tanda.
+- **Roda tarikh dan masa:** tiga lajur yang dipusing dengan jari, ditekan, atau anak panah papan kekunci. Baris kuning ialah pilihan. Bila tarikh mula berubah, tarikh Sampai ikut supaya tempohnya kekal. Minit setiap 5.
 - **Gambar:** dalam borang acara ada "Ambil gambar" (buka kamera terus) dan "Pilih gambar" (dari phone). Dikecilkan sebelum disimpan (bawah 500 KB). Tekan gambar untuk besarkan, leret untuk gambar lain.
 - **Scan:** kamera terus hidup dan mencari QR. Di bawahnya ada "Ambil gambar kad" dan "Pilih gambar dari phone", contohnya kad dari WhatsApp.
   - QR acara: isi borang terus.

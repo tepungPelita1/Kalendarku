@@ -40,9 +40,9 @@ test('helaian meluncur naik dan turun, dan app terus boleh ditekan', async ({ pa
   await page.evaluate(() => { const b = [...document.querySelectorAll('nav button')].at(-1) as HTMLElement; b.click() })
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
-  await page.getByLabel('Nama').fill('Uji')
+  await page.getByLabel('Aktiviti').fill('Uji')
   await page.waitForTimeout(400)
-  await expect(page.getByLabel('Nama')).toHaveValue('Uji')
+  await expect(page.getByLabel('Aktiviti')).toHaveValue('Uji')
 })
 
 test('halaman ikut jari, dan balik kalau tak cukup jauh', async ({ page }) => {

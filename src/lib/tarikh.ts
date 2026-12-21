@@ -26,6 +26,11 @@ export const hariDalamBulan = (b: string): Tarikh[] => {
   return Array.from({ length: new Date(Date.UTC(t, m, 0)).getUTCDate() }, (_, i) => `${b}-${dua(i + 1)}`)
 }
 
+/** Ahad jadi Ahd, macam dalam grid. */
+export const hariPendek = (i: number) => (i ? HARI[i].slice(0, 3) : 'Ahd')
 export const pendek = (d: Tarikh) => `${haribulan(d)} ${BULAN[+d.slice(5, 7) - 1]}`
 export const panjang = (d: Tarikh) => `${HARI[hariKe(d)]}, ${pendek(d)} ${d.slice(0, 4)}`
 export const tempoh = (a: Tarikh, z: Tarikh) => `${ym(a) === ym(z) ? haribulan(a) : pendek(a)} hingga ${pendek(z)} (${beza(a, z) + 1} hari)`
+
+const jamMalaysia = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur' })
+export const ucapan = (t = new Date()) => { const j = +jamMalaysia.format(t); return 'Selamat ' + (j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam') }

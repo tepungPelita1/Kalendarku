@@ -37,11 +37,11 @@ const borang = (page: Page) => page.getByRole('dialog', { name: 'Semak acara' })
 test('gambar kad kahwin tanpa QR mengisi borang, dan kad disimpan', async ({ page }) => {
   await scan(page, await kad(page, TEKS))
   await expect(borang(page)).toBeVisible({ timeout: 18_000 })
-  await expect(page.getByLabel('Nama')).toHaveValue('Kenduri Nurul Aina & Muhammad Hafiz')
-  await expect(page.getByLabel('Tarikh')).toHaveValue('2027-02-13')
-  await expect(page.getByLabel('Masa')).toHaveValue('11:00')
+  await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Nurul Aina & Muhammad Hafiz')
+  await expect(page.getByRole('button', { name: /^Tarikh: / })).toHaveText('Sab, 13 Feb 2027')
+  await expect(page.getByRole('button', { name: /^Masa: / })).toHaveText('11 pagi')
   await expect(page.getByLabel('Tempat')).toHaveValue(/Dewan Seri Melati.*Skudai/)
-  await expect(page.locator('.semak')).toHaveText('Semak dahulu sebelum simpan, terutama nama.')
+  await expect(page.locator('.semak')).toHaveText('Semak dahulu sebelum simpan, terutama aktiviti.')
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Dewan%20Seri/)
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Februari 2027')
@@ -58,8 +58,8 @@ test('kad dengan QR peta dan DuitNow: tempat dari peta, selebihnya dari tulisan'
   expect(diminta).toBe('https://maps.app.goo.gl/abc')
   await expect(page.getByLabel('Tempat')).toHaveValue('Dewan Mutiara')
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', 'https://maps.app.goo.gl/abc') // pin tepat dari QR
-  await expect(page.getByLabel('Tarikh')).toHaveValue('2027-02-13')
-  await expect(page.getByLabel('Nama')).toHaveValue('Kenduri Nurul Aina & Muhammad Hafiz')
+  await expect(page.getByRole('button', { name: /^Tarikh: / })).toHaveText('Sab, 13 Feb 2027')
+  await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Nurul Aina & Muhammad Hafiz')
 })
 
 test('link tak dapat dibuka: borang tetap keluar dengan link dalam nota', async ({ page }) => {
@@ -69,8 +69,8 @@ test('link tak dapat dibuka: borang tetap keluar dengan link dalam nota', async 
   await expect(borang(page)).toBeVisible({ timeout: 18_000 })
   await expect(page.locator('.semak')).toContainText('Isi sendiri di bawah')
   await expect(page.getByLabel('Nota')).toHaveValue('https://kad.example/aina')
-  await expect(page.getByLabel('Tarikh')).toHaveValue('') // jangan teka hari ini
-  await page.getByLabel('Nama').fill('Kenduri')
+  await expect(page.getByRole('button', { name: 'Tarikh: belum dipilih' })).toBeVisible() // jangan teka hari ini
+  await page.getByLabel('Aktiviti').fill('Kenduri')
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('alert')).toHaveText('Pilih tarikh.')
   ralat = ralat.filter((x) => !/ERR_FAILED/.test(x))
@@ -87,7 +87,7 @@ test('gambar pada tarikh: tambah, besarkan, buang dan padam', async ({ page }) =
   const foto = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: Buffer.from(besar, 'base64') }))
   const simpanan = () => page.evaluate(() => new Promise<number[]>((s) => { const q = indexedDB.open('kalendarku', 1); q.onsuccess = () => { const g = q.result.transaction('gambar').objectStore('gambar').getAll(); g.onsuccess = () => { q.result.close(); s(g.result.map((b: Blob) => b.size)) } } }))
   await page.getByRole('button', { name: 'Tambah' }).click()
-  await page.getByLabel('Nama').fill('Cuti Melaka')
+  await page.getByLabel('Aktiviti').fill('Cuti Melaka')
   await page.getByLabel('Pilih gambar', { exact: true }).setInputFiles([...foto(2), { name: 'rosak.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bukan gambar') }])
   await expect(page.locator('.petak-foto img')).toHaveCount(2)
   await expect(page.getByRole('alert')).toHaveText('1 gambar tak dapat dibaca.')
