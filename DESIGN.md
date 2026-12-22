@@ -144,7 +144,7 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - **Dari** dan **Sampai** sebagai dua lembar, supaya hari dan tarikh kedua-duanya nampak. Butang − dan + menambah atau mengurangkan hari. Tekan lembar untuk memilih tarikh pada kalendar kecil. Bila Dari berubah, Sampai ikut supaya tempohnya kekal.
   - **Siapa ikut?** satu butang bagi setiap ahli. Hanya ada kalau sudah masuk keluarga.
   - **Masa**, **Tempat** dan **Rujukan** sebagai tiga jubin. Setiap satu membuka halaman kecil dengan satu butang **Siap** di atas, supaya ia tak tersorok di belakang papan kekunci. Yang sudah diisi jadi baris penuh yang menunjukkan isinya. Rujukan mengandungi gambar dan nota.
-  - **Tempat** memberi cadangan semasa menaip, dengan alamat di bawah setiap nama, dan masih jumpa kalau ejaan tersilap. Nama sendiri seperti "Rumah Tok" tetap boleh disimpan. Carian melalui server sendiri ke Photon (data OpenStreetMap); hanya teks carian dihantar.
+  - **Tempat** ditaip sendiri, dengan butang "Buka di Google Maps" untuk menyemak lokasi sebelum disimpan.
   - Butang Simpan sentiasa nampak di bawah.
 - **Tampal mesej:** mesej WhatsApp yang disalin dibaca dalam phone, dan borang yang sama terus terisi. Boleh juga ditampal terus dalam kotak Aktiviti.
   - Nota hanya menyimpan butiran penting yang tiada tempat lain dalam borang: RSVP, nombor telefon, pakaian, tema, barang yang perlu dibawa, dan paling banyak dua link. Mesej asal tak disalin.
@@ -228,6 +228,7 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 22 Dis 2026 | Mesej yang ditampal tak disalin ke Nota; hanya butiran penting disimpan |
 | 22 Dis 2026 | Rupa kalendar asal dikembalikan untuk Bulan dan Tahun: latar putih, tajuk Mali, bulatan lukisan tangan. Fungsi, borang, warna ahli dan susunan minggu daripada reka semula dikekalkan |
 | 22 Dis 2026 | Bahagian atas skrin Bulan dikecilkan jadi satu baris: nama, gambar bulan dan Tetapan. Tarikh besar dibuang kerana hari ini sudah dibulatkan dalam grid |
-| 22 Dis 2026 | Masa, Tempat dan Rujukan jadi jubin dengan halaman sendiri dan butang Siap. Tempat ada cadangan semasa menaip |
+| 22 Dis 2026 | Masa, Tempat dan Rujukan jadi jubin dengan halaman sendiri dan butang Siap. |
 | 22 Dis 2026 | Reben ahli diganti dengan satu titik sehari, dan petunjuk warna di bawah grid dibuang, kerana grid nampak semak |
 | 22 Dis 2026 | Titik diganti dengan pelekat ikut jenis aktiviti, dan tali untuk acara beberapa hari. Kad acara jadi tiket: pelekat dan nama di atas, garisan koyak, kemudian tarikh mula dan tamat yang disambung tali |
+| 22 Dis 2026 | Cadangan tempat semasa menaip dibuang: servis percuma Photon tak dijamin hidup dan hanya untuk carian sekali-sekala |

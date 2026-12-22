@@ -121,7 +121,6 @@ test('cuti sekolah boleh ditutup dan pilihan diingat', async ({ page }) => {
 })
 
 test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
-  await page.route('**/api/tempat', (r) => r.fulfill({ json: [] }))
   await buka(page)
   await tarikh(page, 'Rabu, 23 Disember 2026').click()
   await page.getByRole('button', { name: 'Tambah pada tarikh ini' }).click()
@@ -254,35 +253,18 @@ for (const width of [320, 360]) test(`roda ikut jari dan berhenti tepat, lebar $
   await c.close()
 })
 
-test('cadangan tempat semasa menaip, dan butang kembali menutup halaman kecil sahaja', async ({ page }) => {
-  const minta: string[] = []
-  let jawab: object = { json: [{ nama: 'Dewan Sivik', alamat: 'Petaling Jaya, Selangor' }, { nama: 'Dewan Sivik MBPJ', alamat: 'Jalan Yong Shook Lin, Petaling Jaya, Selangor' }] }
-  await page.route('**/api/tempat', (r) => { minta.push(r.request().postDataJSON().cari); return r.fulfill(jawab) })
+test('butang kembali dan Enter menutup halaman kecil sahaja', async ({ page }) => {
   await buka(page)
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
   await page.getByLabel('Aktiviti').fill('Kenduri')
   await medan(page, 'Tempat').click()
   const kotak = page.getByLabel('Nama tempat')
   await expect(kotak).toBeFocused()
-  await kotak.pressSequentially('dewan sivk') // satu carian sahaja selepas berhenti menaip
-  await page.clock.runFor(600)
-  await expect(page.locator('.cadangan button')).toHaveCount(2)
-  expect(minta).toEqual(['dewan sivk'])
-  await page.screenshot({ path: 'test-results/tempat.png' })
-  await page.getByRole('button', { name: /^Dewan Sivik Petaling Jaya/ }).click()
-  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Dewan Sivik, Petaling Jaya, Selangor')
-
-  await medan(page, 'Tempat').click()
-  await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Dewan%20Sivik%2C%20Petaling%20Jaya/)
-  await expect(page.locator('.cadangan')).toHaveCount(0)
-  jawab = { json: [] }
   await kotak.fill('Rumah Tok')
-  await page.clock.runFor(600)
-  await expect(page.locator('.cadangan')).toContainText('Tak jumpa')
   await page.goBack()
   await expect(page.getByRole('dialog', { name: 'Tempat' })).toHaveCount(0)
   await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri')
-  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Rumah Tok') // nama sendiri tetap disimpan
+  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Rumah Tok')
   await medan(page, 'Masa').click() // buka dan undur tanpa memilih: masa kekal kosong
   await page.goBack()
   await expect(medan(page, 'Masa')).toHaveAccessibleName('Masa: belum diisi')

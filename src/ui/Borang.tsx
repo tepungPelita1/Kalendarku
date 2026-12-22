@@ -7,7 +7,7 @@ import { kumpulMesej } from '../lib/imbas'
 import { bacaMesej } from '../lib/mesej'
 import type { Ahli } from '../lib/simpanan'
 import { beza, hariKe, hariPendek, pendek, tambahHari, type Tarikh } from '../lib/tarikh'
-import { CariTempat } from './CariTempat'
+import { MedanTempat } from './Tempat'
 import { PilihGambar, type Pilihan } from './Gambar'
 import { mesej, type Isi } from './Imbas'
 import { Ikon, Lembar, type NamaIkon } from './Lukisan'
@@ -16,12 +16,12 @@ import { RodaMasa } from './Roda'
 
 const sebut = (d: Tarikh) => (d ? `${hariPendek(hariKe(d))}, ${pendek(d)} ${d.slice(0, 4)}` : 'belum dipilih')
 /** Halaman kecil di atas borang untuk satu butiran, dengan satu butang Siap yang sentiasa nampak di atas papan kekunci. */
-function Halaman({ buka, tajuk, kelas = '', segar, siap, tutup, children }: { buka: boolean; tajuk: string; kelas?: string; segar?: boolean; siap(): void; tutup(): void; children: ComponentChildren }) {
+function Halaman({ buka, tajuk, segar, siap, tutup, children }: { buka: boolean; tajuk: string; segar?: boolean; siap(): void; tutup(): void; children: ComponentChildren }) {
   const r = useRef<HTMLDialogElement>(null), [n, setN] = useState(0)
   // Roda hanya boleh diletak pada kedudukannya selepas dialog nampak, jadi isi `segar` dibina selepas showModal
   useLayoutEffect(() => { if (buka) { r.current?.showModal(); setN((n) => n + 1) } else r.current?.close() }, [buka])
   return (
-    <dialog ref={r} class={'helaian halaman ' + kelas} tabIndex={-1} aria-label={tajuk} onCancel={(e) => { e.preventDefault(); tutup() }} onClick={(e) => { if (e.target === r.current) tutup() }}>
+    <dialog ref={r} class="helaian halaman" tabIndex={-1} aria-label={tajuk} onCancel={(e) => { e.preventDefault(); tutup() }} onClick={(e) => { if (e.target === r.current) tutup() }}>
       <div class="dalam">
         <div class="kepala"><h2>{tajuk}</h2><button type="button" class="siap" onClick={siap}><Ikon nama="siap" />Siap</button></div>
         <div class="kandungan" key={segar ? n : 0}>{(!segar || n > 0) && children}</div>
@@ -156,8 +156,8 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, si
         <RodaMasa nilai={x.masa || '10:00'} ubah={(masa) => letak({ masa })} />
         {x.masa && <button type="button" class="kedua padam" onClick={() => { letak({ masa: '' }); tutup() }}>Buang masa</button>}
       </Halaman>
-      <Halaman buka={buka === 'tempat'} tajuk="Tempat" kelas="tinggi" tutup={tutup} siap={tutup}>
-        <CariTempat nilai={x.tempat} nota={x.nota} medan={medanTempat} ubah={(tempat) => letak({ tempat })} pilih={(tempat) => { letak({ tempat }); tutup() }} />
+      <Halaman buka={buka === 'tempat'} tajuk="Tempat" tutup={tutup} siap={tutup}>
+        <MedanTempat nilai={x.tempat} nota={x.nota} medan={medanTempat} ubah={(tempat) => letak({ tempat })} />
       </Halaman>
       <Halaman buka={buka === 'rujukan'} tajuk="Rujukan" tutup={tutup} siap={tutup}>
         <PilihGambar gambar={gambar} ubah={setGambar} />
