@@ -1,15 +1,16 @@
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { bacaMasa, type Acara } from '../lib/acara'
-import { latar } from '../lib/ahli'
+import { bacaMasa, peta, type Acara } from '../lib/acara'
 import { BULAN_ISLAM, islam } from '../lib/islam'
 import { butirHari, type Sumber } from '../lib/kandungan'
+import { pelekatButir } from '../lib/pelekat'
 import type { Tetapan as T } from '../lib/simpanan'
-import { beza, BULAN, haribulan, pendek, type Tarikh } from '../lib/tarikh'
+import { beza, BULAN, HARI, haribulan, hariKe, hujungMinggu, pendek, type Tarikh } from '../lib/tarikh'
 import { Bendera } from './Bendera'
-import { Peta } from './Borang'
+import { Peta } from './CariTempat'
 import { Foto } from './Gambar'
-import { Bulat, Ikon, Lembar, Orang } from './Lukisan'
+import { Ikon, Orang } from './Lukisan'
+import { Pelekat, TaliDatar } from './Pelekat'
 
 /** Helaian dari bawah. <dialog> mengunci fokus dan menutup dengan Esc. */
 export function Helaian({ buka, kunci, tajuk, tutup, children }: { buka: boolean; kunci: unknown; tajuk: string; tutup(): void; children: ComponentChildren }) {
@@ -33,26 +34,27 @@ const Baris = ({ a, b, kelas }: { a: string; b: ComponentChildren; kelas?: strin
 /** Link dalam nota boleh ditekan. */
 const adaLink = (s: string) => s.split(/(https?:\/\/[^\s<>()]+)/).map((x, i) => (i % 2 ? <a href={x} target="_blank" rel="noopener noreferrer">{x}</a> : x))
 
+const Hujung = ({ d }: { d: Tarikh }) => <span class={'hujung' + (hujungMinggu(d) ? ' cuti-minggu' : '')}>{HARI[hariKe(d)]}<b>{haribulan(d)}</b>{BULAN[+d.slice(5, 7) - 1]}</span>
+const muda = (w: string) => `color-mix(in srgb, ${w} 13%, #fff)`
+
 export function Hari({ d, tambah, ubah, padam, lihat, ...x }: Sumber & { d: Tarikh; lihat(a: Acara, i: number): void; tambah(): void; ubah(a: Acara): void; padam(a: Acara): boolean }) {
   const [pasti, setPasti] = useState(''), [gagal, setGagal] = useState(false), h = islam(d, x.data.islam)
   return <>
     <p class="tarikh-islam">{h.hari} {BULAN_ISLAM[h.bulan - 1]} {h.tahun}</p>
     {butirHari(d, x).map((b, i) => {
       const a = b.acara
-      if (!a) return <div key={i} class={'butir-hari ' + b.jenis}><Bulat /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div>{b.negeri && <Bendera negeri={b.negeri} />}</div>
+      if (!a) return <div key={i} class={'butir-hari ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div>{b.negeri && <Bendera negeri={b.negeri} />}</div>
       const tambahan = a.kongsi && a.oleh && !b.siapa?.includes(a.oleh) && `Ditambah oleh ${a.oleh}`
       return (
-        <section key={a.id} class="acara">
-          <i class="tepi" style={{ background: latar(b.warna!) }} />
-          <h3>{a.nama}</h3>
-          <Orang siapa={b.siapa} ahli={x.ahli} />
-          {a.mula !== a.tamat && <div class="dua-kad kecil"><Lembar d={a.mula} /><Ikon nama="kanan" /><Lembar d={a.tamat} /><span>{beza(a.mula, a.tamat) + 1} hari</span></div>}
+        <section key={a.id} class="acara" style={{ background: b.warna!.length > 1 ? `linear-gradient(115deg, ${b.warna!.map(muda).join(', ')})` : muda(b.warna![0]) }}>
+          <div class="muka"><Pelekat {...pelekatButir(b)} /><div><h3>{a.nama}</h3><Orang siapa={b.siapa} ahli={x.ahli} /></div></div>
+          <i class="koyakan" />
+          {a.mula !== a.tamat && <div class="jalan"><Hujung d={a.mula} /><span class="berapa-hari"><b>{beza(a.mula, a.tamat) + 1} hari</b><TaliDatar warna={b.warna!} /></span><Hujung d={a.tamat} /></div>}
           {a.masa && <p class="fakta"><Ikon nama="jam" />{bacaMasa(a.masa)}</p>}
-          {a.tempat && <p class="fakta"><Ikon nama="peta" />{a.tempat}</p>}
+          {peta(a.tempat, a.nota) && <div class="fakta"><Ikon nama="peta" /><span>{a.tempat || 'Lokasi'}</span><Peta ringkas tempat={a.tempat} nota={a.nota} /></div>}
           {a.nota && <p class="fakta"><Ikon nama="rujukan" /><span class="nota">{adaLink(a.nota)}</span></p>}
           {(a.ulang || tambahan) && <small>{[a.ulang && `Setiap ${a.ulang}`, tambahan].filter(Boolean).join('. ')}</small>}
           {a.gambar && <div class="petak-foto">{a.gambar.map((g, i) => <button key={g} aria-label={`Besarkan gambar ${i + 1}`} onClick={() => lihat(a, i)}><Foto id={g} /></button>)}</div>}
-          <Peta tempat={a.tempat} nota={a.nota} />
           <div class="pilih">
             <button aria-label={`Ubah ${a.nama}`} onClick={() => ubah(a)}><Ikon nama="pena" />Ubah</button>
             <button class="padam" aria-label={pasti === a.id ? undefined : `Padam ${a.nama}`} onClick={() => { if (pasti !== a.id) setPasti(a.id); else if (!padam(a)) setGagal(true) }}><Ikon nama="tong" />{pasti === a.id ? `Betul padam ${a.ulang ? 'semua ulangan ' : ''}${a.nama}?` : 'Padam'}</button>

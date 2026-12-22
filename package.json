@@ -11,6 +11,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/mali": "^5.3.1",
     "@fontsource/rubik": "^5.3.1",
     "@tesseract.js-data/msa": "^1.0.0",
     "jsqr": "^1.4.0",

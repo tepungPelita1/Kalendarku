@@ -11,7 +11,7 @@ const tutup = async (page: Page) => { await page.getByRole('button', { name: 'Tu
 const tambah = async (page: Page, nama: string, gambar?: Buffer) => {
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
   await page.getByLabel('Aktiviti').fill(nama)
-  if (gambar) { await page.getByRole('button', { name: /^Rujukan: / }).click(); await expect(page.getByLabel('Ambil gambar')).toHaveAttribute('capture', 'environment'); await page.getByLabel('Ambil gambar').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: gambar }); await expect(page.getByRole('img', { name: 'Gambar 1' })).toBeVisible() }
+  if (gambar) { await page.getByRole('button', { name: /^Rujukan: / }).click(); await expect(page.getByLabel('Ambil gambar')).toHaveAttribute('capture', 'environment'); await page.getByLabel('Ambil gambar').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: gambar }); await expect(page.getByRole('img', { name: 'Gambar 1' })).toBeVisible(); await page.getByRole('button', { name: 'Siap' }).click() }
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
@@ -64,6 +64,7 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await a.getByRole('button', { name: 'Abang', exact: true }).click()
   await a.getByRole('button', { name: /^Tempat: / }).click()
   await a.getByLabel('Nama tempat').fill('Rumah')
+  await a.getByRole('button', { name: 'Siap' }).click()
   await a.getByRole('button', { name: 'Simpan' }).click()
   await expect(async () => { await segar(b); await expect(b.locator('.senarai')).toContainText('Rumah', { timeout: 500 }) }).toPass()
   await expect(b.locator('.senarai button', { hasText: 'Hari jadi Mak' }).locator('.orang > span')).toHaveText(['Abang', 'Mak'])

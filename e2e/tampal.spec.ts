@@ -37,6 +37,7 @@ test('mesej yang disalin mengisi borang Tambah, kemudian disimpan', async ({ bro
   await expect(page.getByLabel('Nama tempat')).toHaveValue('The Garden 9, Jalan Contoh Taiping')
   await page.getByRole('button', { name: /^Tempat: / }).click()
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', 'https://maps.google.com/?q=4.5,100.5')
+  await page.getByRole('button', { name: 'Siap' }).click()
   await expect(page.locator('.semak')).toHaveText('Sudah diisi. Semak dahulu sebelum simpan.')
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/tampal-3.png' })

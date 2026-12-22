@@ -1,12 +1,12 @@
 /* Saiz guna rem supaya ikut saiz tulisan phone. Bahagian sempit (grid, menu) dihadkan dengan vw supaya tak bertindih.
    Warna dan ukuran: DESIGN.md */
-:root { --hitam: #231f20; --kelabu: #575157; --garis: #e3dfe1; --merah: #c8141c; --merah-muda: #fff0ee; --matahari: #ffd12b; --kuning: #ffe680; --biru: #1257b0; --ramadan: #0a7d42; --syawal: #ff9d1c; --huruf: Rubik, system-ui, sans-serif; --licin: cubic-bezier(.22, 1, .36, 1); --lantun: cubic-bezier(.34, 1.56, .64, 1); color-scheme: light }
+:root { --hitam: #2b252a; --kelabu: #575157; --garis: #e3dfe1; --merah: #c8141c; --matahari: #ffd12b; --kuning: #ffeb8f; --biru: #1257b0; --ramadan: #0a7d42; --syawal: #ff9d1c; --huruf: Rubik, system-ui, sans-serif; --tajuk: Mali, Rubik, sans-serif; --licin: cubic-bezier(.22, 1, .36, 1); --lantun: cubic-bezier(.34, 1.56, .64, 1); color-scheme: light }
 * { box-sizing: border-box }
 html, body { height: 100%; margin: 0; background: #fff; overscroll-behavior: none }
 body { color: var(--hitam); font: 400 1.0625rem/1.4 var(--huruf) }
 /* Angka sama lebar hanya dalam lajur; dalam ayat ia merenggangkan kurungan */
 .grid, .mini, .cop, .lajur, .lembar b, .grid-pilih { font-variant-numeric: tabular-nums }
-#app { position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto }
+#app { position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; padding-top: env(safe-area-inset-top) }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale .2s var(--lantun) }
 button:not(.tarikh, .tirai):active { scale: .96; transition-duration: .06s }
 button:disabled { opacity: .3; cursor: default }
@@ -18,7 +18,10 @@ small { display: block; text-wrap: pretty; font-size: 1rem; color: var(--kelabu)
 .cuti-minggu { color: var(--merah) }
 .ikon { flex: none; width: 1.625rem; max-width: 40px; aspect-ratio: 1; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round }
 .bendera { display: block; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgb(35 31 32 / .25) }
-.bulat { flex: none; width: 14px; height: 14px; margin-top: .36rem; border-radius: 50%; background: #8a838a }
+/* Pelekat aktiviti, dengan tepi putih macam digunting */
+.pelekat { flex: none; display: block; width: 1.75rem; aspect-ratio: 1; overflow: visible; stroke-linejoin: round; stroke-linecap: round }
+.tepi-putih { fill: #fff; stroke: #fff; stroke-width: 4.5 }
+.garis-putih { fill: none; stroke: #fff; stroke-width: 1.8 }
 .cuti > .bulat { background: var(--merah) }
 .sekolah > .bulat { background: #f5bd00 }
 .orang { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
@@ -32,97 +35,103 @@ small { display: block; text-wrap: pretty; font-size: 1rem; color: var(--kelabu)
 .lembar.merah b { color: var(--merah) }
 .kaki-lembar { padding-bottom: calc(.07 * var(--l)); font-size: calc(.15 * var(--l)); line-height: 1.2; font-weight: 500 }
 
-/* Skrin Bulan */
+/* Skrin Bulan. Rupa kalendar dinding: latar putih, garisan hitam, tajuk atas potongan kertas, bulatan lukisan tangan */
+.krayon { filter: url(#krayon) }
+.nama { position: relative; z-index: 0 }
+.bentuk { position: absolute; z-index: -1; overflow: visible; fill: #ffd21f }
+.bentuk .garis { fill: none; stroke: #ffd21f; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round }
 .pentas { position: relative; flex: 1; min-height: 0; overflow: hidden }
-.skrin { height: 100%; background: #fff; overflow-y: auto; scrollbar-width: none; padding-bottom: 28px }
-.atas { position: relative; z-index: 0; display: flex; align-items: center; gap: 18px; padding: calc(12px + env(safe-area-inset-top)) 16px 20px; background: var(--matahari) }
-/* Titik cetakan, sama dengan matahari pada gambar potongan kertas */
-.atas::before { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: radial-gradient(circle, #ffa21f 32%, transparent 36%) 0 0 / 9px 9px; mask-image: linear-gradient(transparent, #000) }
-.lagi-cuti { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-right: 34px }
-.lagi-cuti p { overflow-wrap: anywhere; line-height: 1.3; font-weight: 500 }
-.lagi-cuti strong { display: block; font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -.01em }
-.sapa b { font-weight: 700 }
-.balik { align-self: flex-start; min-height: 44px; margin-block: -4px 0; padding: 0 16px; border-radius: 22px; background: var(--hitam); color: #fff; font-size: 1rem; font-weight: 600 }
-.gear { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 6px; width: 48px; height: 48px; display: grid; place-items: center }
-.geser { position: relative; overflow-x: clip }
-.panah { position: absolute; z-index: 2; top: 7px; left: 2px; width: 48px; height: 56px; display: grid; place-items: center; color: var(--biru) }
-.panah:disabled { opacity: 1; color: #c9c3c6 }
-.panah.depan { left: auto; right: 2px }
+.skrin { height: 100%; background: #fff; overflow-y: auto; scrollbar-width: none; padding: 6px 12px 28px }
+.atas { display: flex; align-items: center; gap: 8px; min-height: 54px; margin: 0 6px; border-bottom: 2.5px solid var(--hitam) }
+.sapaan { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; line-height: 1.25; overflow-wrap: anywhere }
+.sapa b { font-weight: 600; color: var(--biru) }
+.balik { min-height: 44px; font-weight: 600; color: var(--biru); text-decoration: underline; text-underline-offset: 4px }
+.gambar { position: relative; flex: none; align-self: flex-end; width: 78px; height: 52px }
+.gambar img { position: absolute; right: 0; bottom: 0; width: 78px; height: 40px }
+.gambar img + img { right: 4px; bottom: -2px; width: 70px; height: 51px; object-fit: contain; object-position: center bottom }
+.gear { flex: none; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; color: var(--biru) }
+.geser { position: relative; margin: 8px -12px 0; padding: 0 12px; overflow-x: clip }
+.panah { position: absolute; z-index: 2; top: 0; left: 0; width: 56px; height: 52px; display: grid; place-items: center; color: var(--biru); background: #fff }
+.panah:disabled { opacity: 1; color: #c3d1e0 }
+.panah.depan { left: auto; right: 0 }
 .panah .ikon { stroke-width: 4 }
 .helai { touch-action: pan-y }
-.helai.pergi { position: absolute; left: 0; right: 0 }
+.helai.pergi { position: absolute; left: 12px; right: 12px }
 .skrin.pergi { position: absolute; inset: 0 }
-.tajuk { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 70px; padding: 4px 46px }
-.tajuk > div { min-width: 0 }
-.gambar { flex: none; width: min(58px, 16vw); height: 58px; object-fit: contain }
-h1 { font-size: min(1.5rem, 6.5vw); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
-.julat { margin-top: 2px; font-size: min(1rem, 4.2vw); line-height: 1.45; white-space: nowrap; color: var(--kelabu) }
+.geser h1 { display: flex; align-items: center; justify-content: center; column-gap: 8px; min-height: 52px; font: 700 1rem/1.15 var(--tajuk); white-space: nowrap }
+.bulan h1 .nama { font-size: min(1.8125rem, 7.8vw); padding-left: 8px }
+.bulan h1 .krayon { font-size: min(2.25rem, 9.6vw) }
+.bulan h1 .bentuk { width: 68px; height: 51px; left: -8px; top: -9px }
+.julat { margin: 2px 6px 0; min-height: 6px; padding-bottom: 6px; border-bottom: 2px solid var(--hitam); text-align: center; font-size: min(1rem, 4.4vw); line-height: 1.35; font-weight: 500; color: var(--kelabu) }
 
-.grid { --u: min(1rem, 5vw); position: relative; display: grid; grid-template-columns: calc(2.875 * var(--u)) repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(7, calc(3.875 * var(--u))); padding: 0 10px 0 16px }
-/* Sabtu dan Ahad duduk atas satu jalur merah muda dari hujung ke hujung */
-.hujung { grid-area: 6 / 1 / 8 / -1; margin: 0 -10px 0 -16px; background: var(--merah-muda) }
-.nama-hari { grid-column: 1 / -1; position: relative; z-index: 1; pointer-events: none; padding-top: calc(.1875 * var(--u)); border-top: 1px solid rgb(35 31 32 / .1); font: 500 calc(1.0625 * var(--u))/calc(2.25 * var(--u)) var(--huruf) }
-.nama-hari.cuti-minggu { font-weight: 700 }
+.grid { --u: min(1rem, 5vw); position: relative; display: grid; grid-template-columns: calc(3 * var(--u)) repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(7, calc(3.875 * var(--u))); margin: 4px 6px 0 }
+/* Garisan baris lalu di atas semua warna, supaya setiap baris nampak lurus dari hujung ke hujung */
+.nama-hari { grid-column: 1 / -1; position: relative; z-index: 1; pointer-events: none; padding-top: calc(.25 * var(--u)); border-bottom: 1px solid rgb(43 37 42 / .13); font: 500 calc(1.0625 * var(--u))/calc(2.125 * var(--u)) var(--huruf) }
+.nama-hari:nth-child(7) { border-bottom: 0 }
+.nama-hari.cuti-minggu { font-weight: 600 }
 /* Ramadan dan Syawal: warna duduk pada tarikh Islam sahaja, jadi tak berebut petak dengan jalur cuti sekolah */
 .ramadan { --khas: var(--ramadan); --atas: #fff }
 .syawal { --khas: var(--syawal); --atas: var(--hitam) }
 :is(.islam, .cop, .petunjuk i, .julat span):is(.ramadan, .syawal) { background: var(--khas); color: var(--atas) }
-.julat :is(.ramadan, .syawal) { padding: 1px 6px; border-radius: 12px; font-size: .9em; font-weight: 600 }
+.julat :is(.ramadan, .syawal) { padding: 2px 10px; border-radius: 12px; font-weight: 600 }
 .petak { position: relative }
 .ada-buih { z-index: 5 }
 .tarikh { position: relative; display: block; width: 100%; height: 100%; border-radius: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .2s var(--lantun) }
 .ada-buih .tarikh { background: #fff }
 .tarikh:active { transform: scale(1.14) }
-/* Nombor ke kiri sedikit, supaya reben ada lorong sendiri di kanan */
-.tarikh > span { position: absolute; left: calc(50% - 7px); translate: -50% }
-.tarikh .jalur { top: 0; bottom: 0; width: min(2.625 * var(--u), 100% - 15px); background: var(--kuning) }
+.tarikh > span { position: absolute; left: 50%; translate: -50% }
+.tarikh .jalur { top: 0; bottom: 0; width: min(2.75 * var(--u), 100% - 4px); background: var(--kuning) }
 .tarikh .a { border-top-left-radius: 14px; border-top-right-radius: 14px }
 .tarikh .z { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px }
-.nombor { top: calc(.1875 * var(--u) + 1px); width: calc(2.25 * var(--u)); height: calc(2.25 * var(--u)); border-radius: 50%; text-align: center; font: 600 calc(1.5 * var(--u))/calc(2.25 * var(--u)) var(--huruf) }
+.nombor { top: calc(.0625 * var(--u)); width: calc(2.5 * var(--u)); height: calc(2.5 * var(--u)); text-align: center; font: 600 calc(1.4375 * var(--u))/calc(2.5 * var(--u)) var(--huruf); background: center / calc(2.5 * var(--u)) no-repeat }
 .tarikh.cuti { color: #fff }
-.cuti .nombor { background: var(--merah) }
-.kini .nombor { border-radius: calc(.625 * var(--u)); background: var(--biru); color: #fff; font-weight: 700 }
-.cuti.kini .nombor { border-radius: 50%; background: var(--merah); box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--biru) }
-.islam { top: calc(2.5625 * var(--u)); white-space: nowrap; font: 400 calc(.875 * var(--u))/calc(1.125 * var(--u)) var(--huruf); color: var(--kelabu) }
+.kini .nombor { background-image: url(/art/hariini.png) }
+.cuti .nombor { background-image: url(/art/cuti.png) }
+.cuti.kini .nombor { background-image: url(/art/cuti.png), url(/art/hariini.png); background-size: calc(2 * var(--u)), calc(2.6 * var(--u)) }
+.islam { top: calc(2.5625 * var(--u)); white-space: nowrap; font: 400 calc(.8125 * var(--u))/calc(1.125 * var(--u)) var(--huruf); color: var(--kelabu) }
 .satu { font-weight: 600 }
-.islam.khas { width: calc(2.125 * var(--u)); border-radius: 99px; text-align: center; font-weight: 600 }
-.islam.khas.satu { width: min(2.625 * var(--u), 100% - 15px); font-size: calc(.8125 * var(--u)) }
-.tarikh .bendera { position: absolute; left: calc(50% - 7px + .75 * var(--u)); top: calc(.25 * var(--u)); width: var(--u) }
-.tarikh .titik { left: auto; right: 2px; top: calc(.375 * var(--u)); width: 8px; height: 8px; translate: none; border-radius: 50%; background: #6b656b }
-.tarikh .reben { left: min(50% - 6px + 1.3125 * var(--u), 100% - 12px); top: 0; bottom: 0; translate: none; display: flex; gap: 1px }
-.reben i { width: min(7px, calc((min(13px, 3.6vw) - 1px * (var(--n) - 1)) / var(--n))); margin-block: 7px; border-radius: 4px }
-.reben .a { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0 }
-.reben .z { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0 }
-.petunjuk-ahli { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; padding: 14px 16px 0; font-weight: 500 }
-.petunjuk-ahli span { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere }
-.petunjuk-ahli i { flex: none; width: 7px; height: 22px; border-radius: 4px }
+.islam.khas { width: calc(2.125 * var(--u)); border-radius: 99px; text-align: center; font-size: calc(.875 * var(--u)); font-weight: 600 }
+.islam.khas.satu { width: min(2.75 * var(--u), 100% - 4px); font-size: calc(.8125 * var(--u)) }
+/* Tali turun dari pelekat ke hari terakhir. Acara kedua digantung di bawahnya */
+.tarikh > :is(.pelekat, .tali, .tanda) { --x: calc(1.375 * var(--u)); position: absolute; left: calc(50% + var(--x)); translate: -50% }
+.tarikh > .kiri { --x: calc(-1.375 * var(--u)) }
+.tarikh > .pelekat { top: calc(.0625 * var(--u)); width: calc(1.1875 * var(--u)); rotate: 8deg }
+.tarikh > .pelekat.kiri { rotate: -8deg }
+.tarikh > .tanda { top: calc(.1875 * var(--u)); width: var(--u) }
+.tarikh > .bawah { top: calc(1.5 * var(--u)) }
+.tarikh > .hujung-tali { top: calc(2.5 * var(--u)) }
+.tarikh .tanda > * { width: 100% }
+.tali { top: 0; width: calc(.75 * var(--u)); height: 100%; overflow: visible }
+.tali.kiri { scale: -1 1 }
+.tali path, .tali-datar path { fill: none; stroke-width: 3 }
+.tali .tepi-putih, .tali-datar .tepi-putih { stroke-width: 5.5 }
+.reben path { stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round }
 
-.tirai { position: absolute; inset: 0; z-index: 4; width: 100%; background: rgb(35 31 32 / .4) }
-.buih { font-variant-numeric: normal; position: absolute; bottom: calc(100% + 12px); width: 500%; padding: 16px; background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgb(35 31 32 / .35); display: flex; flex-direction: column; gap: 14px; scroll-margin: 16px; cursor: default }
-.isi { display: flex; gap: 12px }
+.tirai { position: absolute; inset: 0; z-index: 4; width: 100%; background: rgb(43 37 42 / .28) }
+.buih { font-variant-numeric: normal; position: absolute; bottom: calc(100% + 12px); width: 500%; padding: 14px 16px; background: #fff; border: 2.5px solid var(--hitam); border-radius: 20px 18px 22px 17px; display: flex; flex-direction: column; gap: 12px; scroll-margin: 16px; cursor: default }
+.isi { display: flex; gap: 10px }
 .isi > div { flex: 1; min-width: 0; overflow-wrap: anywhere }
-.isi b { font-size: 1.1875rem; line-height: 1.3; font-weight: 600 }
-.ekor { position: absolute; top: calc(100% - 1px); width: 26px; height: 15px; margin-left: -13px; fill: #fff }
+.isi b { font-size: 1.125rem; line-height: 1.3; font-weight: 600 }
+.ekor { position: absolute; top: calc(100% - 1px); width: 26px; height: 15px; margin-left: -13px; fill: #fff; stroke: var(--hitam); stroke-width: 2.5; stroke-linejoin: round }
 
-.senarai { display: flex; flex-direction: column; margin: 14px 16px 0 }
-.senarai > button { display: flex; align-items: center; gap: 14px; min-height: 80px; padding: 12px 0; border-bottom: 1px solid var(--garis); text-align: left }
-.senarai > button:last-child { border-bottom: 0 }
+.senarai { display: flex; flex-direction: column; margin: 18px 6px 0; border-top: 2px solid var(--hitam) }
+.senarai > button { display: flex; align-items: center; gap: 16px; min-height: 74px; padding: 10px 2px; border-bottom: 1.5px solid #bfbfbf; text-align: left }
 .senarai .butir { flex: 1; min-width: 0; overflow-wrap: anywhere }
-.senarai b { display: block; font-size: 1.1875rem; line-height: 1.3; font-weight: 600 }
-.senarai small { margin-top: 1px }
-.senarai p { padding: 16px 0; font-size: 1.125rem }
-.senarai .bendera { width: 52px; border-radius: 4px }
-.senarai .hiasan { flex: none; width: 44px }
-.cop { flex: none; width: 3.5rem; height: 3.25rem; display: grid; place-items: center; border-radius: 14px; background: #f1eef0; font: 700 1.5rem/1 var(--huruf); white-space: nowrap }
-.cop.cuti { color: #fff; background: var(--merah) }
+.senarai b { display: block; font-size: 1.125rem; line-height: 1.3 }
+.senarai small { margin-top: 2px }
+.senarai p { padding: 12px 0; font-size: 1.0625rem }
+.senarai .bendera { width: 56px; border-radius: 4px }
+.senarai .hiasan { flex: none; width: 44px; margin: 0 6px }
+.cop { flex: none; width: 3.25rem; height: 2.5rem; display: grid; place-items: center; font: 600 1.1875rem/1 var(--huruf); white-space: nowrap; border-radius: 18px }
+.cop.cuti { color: #fff; background: url(/art/cuti.png) center / 2.5rem no-repeat }
 .cop.sekolah { background: var(--kuning) }
-.cop.panjang { background: var(--merah-muda); color: var(--merah) }
-.cop.acara { color: #fff }
-.cop.tempoh { font-size: 1rem; letter-spacing: -.02em }
+.cop.acara { height: auto; gap: 4px; font-size: 1.0625rem }
+.cop .pelekat { width: 1.875rem; rotate: -6deg }
+.cop.tempoh { font-size: .9375rem }
 
-nav { flex: none; display: grid; grid-template-columns: 1fr minmax(0, 1.7fr) 1fr; align-items: center; gap: 6px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--garis); background: #fff; font-size: min(1rem, 4.6vw); font-weight: 600 }
+nav { flex: none; display: grid; grid-template-columns: 1fr minmax(0, 1.7fr) 1fr; align-items: center; gap: 6px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 2px solid var(--hitam); background: #fff; font-size: min(1rem, 4.6vw); font-weight: 600 }
 nav button { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px }
-nav button:not(.tambah) { color: var(--kelabu) }
+nav button:not(.tambah) { color: var(--hitam) }
 nav [aria-pressed=true]:not(.tambah) { color: var(--biru) }
 nav .tambah { flex-direction: row; gap: 8px; border-radius: 29px; background: var(--biru); color: #fff; font-size: min(1.25rem, 5.6vw) }
 nav .tambah .ikon { width: min(1.5rem, 24px); stroke-width: 4 }
@@ -155,24 +164,25 @@ nav .tambah .ikon { width: min(1.5rem, 24px); stroke-width: 4 }
 .semak { padding: 12px 14px; border-radius: 14px; background: var(--kuning); font-weight: 500 }
 
 /* Skrin Tahun */
-.tahun .atas { justify-content: center; min-height: calc(88px + env(safe-area-inset-top)); padding-block: calc(10px + env(safe-area-inset-top)) 10px }
-.tahun h1 { font-size: min(3.25rem, 15vw); line-height: 1.1 }
-.tahun .panah { top: calc(16px + env(safe-area-inset-top)); color: var(--hitam) }
-.tahun .panah:disabled { color: rgb(35 31 32 / .28) }
-.petunjuk { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 22px; margin: 18px 16px 0; font-size: 1rem; font-weight: 500 }
+.tahun { padding: 16px 20px 32px }
+.tahun .geser { margin: 0 -20px; padding: 0 20px }
+.tahun .helai.pergi { left: 20px; right: 20px }
+.tahun .panah { top: 8px }
+.tahun h1 { align-items: flex-end; font-size: min(3.5rem, 15vw); line-height: 1.1 }
+.tahun h1 img { width: 76px; height: 70px; object-fit: contain }
+.petunjuk { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 24px; margin-top: 14px; font-size: 1rem; font-weight: 500 }
 .petunjuk span { display: flex; align-items: center; gap: 8px }
 .petunjuk i { width: 18px; height: 18px; border-radius: 9px }
-.petunjuk .cuti { background: var(--merah) }
+.petunjuk .cuti { background: #c9302c }
 .petunjuk :is(.sekolah, .ramadan, .syawal) { width: 28px }
 .petunjuk .sekolah { background: var(--kuning) }
-.pil { display: block; margin: 16px auto 0; min-height: 48px; padding: 0 22px; border-radius: 24px; background: #e8f0fb; color: var(--biru); font-weight: 600 }
-.tiada { margin: 18px 16px 0; text-align: center; font-size: 1.125rem }
-.dua-belas { --u: min(1rem, 4.6vw); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; margin: 26px 16px 0 }
+.pil { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 18px; border: 2px solid var(--hitam); border-radius: 22px; font-weight: 600 }
+.tiada { margin-top: 12px; text-align: center; font-size: 1.0625rem }
+.dua-belas { --u: min(1rem, 4.6vw); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; margin-top: 24px }
 .dua-belas > button { display: flex; flex-direction: column; text-align: left; align-self: start; min-width: 0 }
-.dua-belas .nama { display: flex; align-items: center; gap: 8px; width: 100%; font: 700 calc(1.125 * var(--u))/1.2 var(--huruf) }
-.nama img { flex: none; width: calc(2 * var(--u)); height: calc(2 * var(--u)); object-fit: contain }
-.mini { width: 100%; display: grid; grid-template: repeat(7, calc(1.625 * var(--u))) / repeat(7, minmax(0, 1fr)); margin-top: 6px; font: 400 calc(.8125 * var(--u))/1 var(--huruf) }
-.mini .hujung { justify-self: stretch; width: auto; margin: 0 -4px; border-radius: 6px }
+.dua-belas .nama { width: 100%; padding: 6px 0 6px 10px; border-bottom: 2px solid var(--hitam); font: 700 calc(1.25 * var(--u))/1.2 var(--tajuk) }
+.dua-belas .bentuk { width: 56px; height: 42px; left: -2px; top: -3px }
+.mini { width: 100%; display: grid; grid-template: repeat(7, calc(1.625 * var(--u))) / repeat(7, minmax(0, 1fr)); padding-top: 8px; font: 400 calc(.8125 * var(--u))/1 var(--huruf) }
 .mini > span { justify-self: center; width: min(calc(1.4375 * var(--u)), 100%); display: grid; place-items: center }
 .huruf:not(.cuti-minggu) { color: #6b656b }
 .mini > .khas { position: relative }
@@ -180,9 +190,10 @@ nav .tambah .ikon { width: min(1.5rem, 24px); stroke-width: 4 }
 .mini .jalur { width: 80%; background: var(--kuning) }
 .mini .a { border-top-left-radius: 9px; border-top-right-radius: 9px }
 .mini .z { border-bottom-left-radius: 9px; border-bottom-right-radius: 9px }
-.mini > span > span { width: calc(1.25 * var(--u)); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50% }
-.mini .kini > span { background: var(--biru); color: #fff; border-radius: 5px }
-.mini .cuti > span { background: var(--merah); color: #fff }
+.mini > span > span { width: calc(1.2 * var(--u)); aspect-ratio: 1; display: grid; place-items: center; background: center / contain no-repeat }
+.mini .kini > span { background-image: url(/art/hariini.png) }
+.mini .cuti { color: #fff }
+.mini .cuti > span { background-image: url(/art/cuti.png) }
 
 /* Helaian dari bawah */
 .helaian { position: fixed; inset: auto 0 0; width: 100%; max-width: 480px; max-height: 94dvh; margin: 0 auto; padding: 0; border: 0; border-radius: 26px 26px 0 0; color: inherit; background: #fff; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: 0; translate: 0 100%; transition: translate .34s var(--licin), display .34s allow-discrete, overlay .34s allow-discrete }
@@ -207,18 +218,33 @@ nav .tambah .ikon { width: min(1.5rem, 24px); stroke-width: 4 }
 .butir-hari .bendera { width: 52px; height: 26px; margin-top: 4px; border-radius: 4px }
 .baris { display: grid; grid-template-columns: min(6rem, 30%) minmax(0, 1fr); gap: 10px; line-height: 1.35; overflow-wrap: anywhere }
 .baris b { font-weight: 600 }
-section.acara { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 6px 28px; border-radius: 18px; background: #f7f5f6; overflow: hidden }
-.tepi { position: absolute; inset: 0 auto 0 0; width: 12px }
-.acara h3 { font-size: 1.4375rem; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere }
-.acara .orang { margin-top: 0 }
-.fakta { display: flex; gap: 10px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere }
+/* Kad acara macam tiket: muka di atas, garisan koyak, kemudian butiran */
+section.acara { display: flex; flex-direction: column; gap: 14px; padding: 18px 16px 14px; border-radius: 22px }
+.muka { display: flex; align-items: center; gap: 16px; padding-left: 4px }
+.muka > div { flex: 1; min-width: 0 }
+.muka .pelekat { width: 3.25rem; rotate: -7deg; filter: drop-shadow(0 2px 2px rgb(35 31 32 / .18)) }
+.acara h3 { font: 700 1.4375rem/1.25 var(--tajuk); overflow-wrap: anywhere }
+.koyakan { position: relative; height: 0; margin: 2px 0; border-top: 2.5px dotted rgb(43 37 42 / .28) }
+.koyakan::before, .koyakan::after { content: ''; position: absolute; top: -12px; left: -27px; width: 22px; height: 22px; border-radius: 50%; background: #fff }
+.koyakan::after { left: auto; right: -27px }
+.jalan { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; padding: 0 4px }
+.hujung { flex: none; text-align: center; font-size: 1rem; line-height: 1.3; font-weight: 500 }
+.hujung b { display: block; font-size: 2.375rem; line-height: 1.1; font-weight: 700; letter-spacing: -.02em }
+.berapa-hari { flex: 1 1 5rem; min-width: 0; text-align: center; font-size: 1rem }
+.berapa-hari b { font-weight: 600 }
+.tali-datar { display: block; width: 100%; height: 14px; margin-top: 2px }
+.fakta { display: flex; align-items: center; gap: 10px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere }
 .fakta .ikon { width: 1.5rem; color: var(--kelabu) }
-.fakta .nota { min-width: 0; font-weight: 400 }
+.fakta > span { flex: 1; min-width: 0 }
+.fakta .nota { font-weight: 400 }
+.peta-ringkas { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; color: var(--biru); font-size: 1rem; font-weight: 600; text-decoration: none }
 .pilih { display: flex; justify-content: space-between; gap: 20px }
 .pilih button { display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 44px; padding: 0 4px; font-size: 1.0625rem; font-weight: 600; color: var(--biru); text-align: left; overflow-wrap: anywhere }
 .pilih .ikon { width: 1.375rem }
 .pilih button:first-child { flex: none }
 .pilih .padam { color: var(--merah) }
+.acara .pilih { gap: 10px }
+.acara .pilih button { flex: 1 1 auto; justify-content: center; padding: 4px 10px; border-radius: 16px; background: rgb(255 255 255 / .75) }
 .kedua { min-height: 52px; padding: 0 12px; border-radius: 16px; background: #e8f0fb; color: var(--biru); font-size: 1.0625rem; font-weight: 600 }
 .peta { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: scale .2s var(--lantun) }
 .peta:active { scale: .96 }
@@ -259,10 +285,6 @@ section.acara { position: relative; display: flex; flex-direction: column; gap: 
 .tarikh-borang { display: flex; flex-direction: column; gap: 14px }
 .dua-kad { display: flex; align-items: center; justify-content: center; gap: 12px }
 .dua-kad > .ikon { width: 1.5rem; margin-top: 1.5rem; stroke-width: 3.4; color: var(--kelabu) }
-.dua-kad.kecil { justify-content: flex-start; flex-wrap: wrap; gap: 8px min(12px, 2.4vw); padding-bottom: 10px }
-.dua-kad.kecil .ikon { margin-top: 0 }
-.dua-kad.kecil .lembar { --l: 4.75rem }
-.dua-kad.kecil > span:last-child { font-weight: 600; white-space: nowrap }
 .kad-tarikh { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding-bottom: 8px }
 .kad-tarikh .lembar { --l: min(6.25rem, 33vw); border: 0 }
 .kad-tarikh.sama .lembar { opacity: .5 }
@@ -297,14 +319,31 @@ section.acara { position: relative; display: flex; flex-direction: column; gap: 
 .siapa .ikon { width: 1.25rem; stroke-width: 3.6 }
 .borang label.tanda { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; cursor: pointer }
 .tanda input { flex: none; width: 28px; height: 28px; margin: 0; accent-color: var(--biru) }
-.lipatan { border-top: 1px solid var(--garis) }
-.lipat { border-bottom: 1px solid var(--garis) }
-.lipat > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0; text-align: left; font-weight: 500 }
-.lipat > button > .ikon:first-child { color: var(--kelabu) }
-.lipat > button > .ikon:last-child { width: 1.25rem; stroke-width: 3.4; color: #8d868a; rotate: 90deg; transition: rotate .25s var(--licin) }
-.lipat > [aria-expanded=true] > .ikon:last-child { rotate: -90deg }
-.lipat b { flex: 1; min-width: 0; text-align: right; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.isi-lipat { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 16px }
+/* Butiran tambahan: jubin kalau kosong, baris penuh kalau sudah diisi */
+.butiran { display: flex; flex-direction: column; gap: 10px }
+.butiran .label small { display: inline; font-weight: 400 }
+.jubin { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.75rem, 100%), 1fr)); gap: 10px }
+.jubin button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 8px 4px; border-radius: 16px; background: #e8f0fb; color: var(--biru); font-weight: 600 }
+.terisi { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 14px; border: 2px solid var(--biru); border-radius: 16px; text-align: left }
+.terisi .ikon { color: var(--biru) }
+.terisi > .ikon:last-child { width: 1.25rem }
+.terisi span { flex: 1; min-width: 0 }
+.terisi small { font-size: .9375rem; line-height: 1.25 }
+.terisi b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-height: 1.3; font-weight: 600 }
+.halaman .siap { flex: none; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 24px; background: var(--biru); color: #fff; font-size: 1.125rem; font-weight: 600 }
+.halaman .siap .ikon { width: 1.25rem; stroke-width: 4 }
+.halaman .kepala { position: sticky; z-index: 3; top: 0; margin: -16px -20px 0; padding: 16px 20px 8px; background: #fff }
+.halaman.tinggi { height: 94dvh }
+.kedua.padam { color: var(--merah); background: #fff0ee }
+.kotak.cari > .ikon { align-self: center; width: 1.5rem; margin-left: 14px; color: var(--kelabu) }
+.kotak.cari input:not([type=file]) { padding-left: 10px }
+.cadangan { display: flex; flex-direction: column }
+.cadangan button { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 2px; border-bottom: 1px solid var(--garis); text-align: left }
+.cadangan .ikon { color: var(--merah) }
+.cadangan span { min-width: 0; overflow-wrap: anywhere }
+.cadangan b { display: block; line-height: 1.3; font-weight: 600 }
+.cadangan p { padding-top: 12px; font-size: 1rem; color: var(--kelabu) }
+.sumber a { color: inherit }
 .kaki { position: sticky; z-index: 3; bottom: 0; margin: -4px -20px calc(-20px - env(safe-area-inset-bottom)); padding: 10px 20px calc(16px + env(safe-area-inset-bottom)); background: #fff }
 .kaki .utama { width: 100% }
 .ralat { font-weight: 600; color: var(--merah) }
@@ -325,7 +364,7 @@ section.acara { position: relative; display: flex; flex-direction: column; gap: 
 @keyframes lompat { 40% { translate: 0 -5px; scale: 1.12 } }
 /* Lembar baru jatuh dari pengikatnya bila tarikh bertukar */
 @keyframes koyak { from { rotate: -7deg; translate: 0 -10px; opacity: 0 } }
-.gambar { animation: timbul .45s var(--lantun); transform-origin: 50% 100% }
+.gambar img + img { animation: timbul .45s var(--lantun); transform-origin: 50% 100% }
 .lembar > b { animation: koyak .32s var(--lantun); transform-origin: 0 0 }
 .buih { animation: timbul .28s var(--lantun); transform-origin: var(--ekor) 100% }
 .penuh { animation: timbul .28s var(--licin) }

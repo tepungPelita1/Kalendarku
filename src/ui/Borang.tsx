@@ -1,32 +1,40 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { bacaMasa, peta, semak, type Acara } from '../lib/acara'
+import { bacaMasa, semak, type Acara } from '../lib/acara'
 import { peserta, warnaAhli } from '../lib/ahli'
 import type { GambarBaru } from '../lib/gambar'
 import { kumpulMesej } from '../lib/imbas'
 import { bacaMesej } from '../lib/mesej'
 import type { Ahli } from '../lib/simpanan'
 import { beza, hariKe, hariPendek, pendek, tambahHari, type Tarikh } from '../lib/tarikh'
+import { CariTempat } from './CariTempat'
 import { PilihGambar, type Pilihan } from './Gambar'
 import { mesej, type Isi } from './Imbas'
 import { Ikon, Lembar, type NamaIkon } from './Lukisan'
 import { PilihTarikh } from './PilihTarikh'
 import { RodaMasa } from './Roda'
 
-export const Peta = ({ tempat, nota }: { tempat: string; nota: string }) => { const ke = peta(tempat, nota); return ke ? <a class="kedua peta" href={ke} target="_blank" rel="noopener noreferrer"><Ikon nama="peta" />Buka di Google Maps</a> : null }
 const sebut = (d: Tarikh) => (d ? `${hariPendek(hariKe(d))}, ${pendek(d)} ${d.slice(0, 4)}` : 'belum dipilih')
-/** Satu baris yang membuka isinya di bawah. Isi kekal hidup semasa tertutup, supaya gambar yang sedang dikecilkan tak hilang. */
-const Lipat = ({ ikon, label, nilai, buka, tekan, children }: { ikon: NamaIkon; label: string; nilai: string; buka: boolean; tekan(): void; children: ComponentChildren }) => (
-  <div class="lipat">
-    <button type="button" aria-expanded={buka} aria-label={`${label}: ${nilai || 'belum diisi'}`} onClick={tekan}><Ikon nama={ikon} /><span>{label}</span><b>{nilai}</b><Ikon nama="kanan" /></button>
-    <div class="isi-lipat" hidden={!buka}>{children}</div>
-  </div>
-)
+/** Halaman kecil di atas borang untuk satu butiran, dengan satu butang Siap yang sentiasa nampak di atas papan kekunci. */
+function Halaman({ buka, tajuk, kelas = '', segar, siap, tutup, children }: { buka: boolean; tajuk: string; kelas?: string; segar?: boolean; siap(): void; tutup(): void; children: ComponentChildren }) {
+  const r = useRef<HTMLDialogElement>(null), [n, setN] = useState(0)
+  // Roda hanya boleh diletak pada kedudukannya selepas dialog nampak, jadi isi `segar` dibina selepas showModal
+  useLayoutEffect(() => { if (buka) { r.current?.showModal(); setN((n) => n + 1) } else r.current?.close() }, [buka])
+  return (
+    <dialog ref={r} class={'helaian halaman ' + kelas} tabIndex={-1} aria-label={tajuk} onCancel={(e) => { e.preventDefault(); tutup() }} onClick={(e) => { if (e.target === r.current) tutup() }}>
+      <div class="dalam">
+        <div class="kepala"><h2>{tajuk}</h2><button type="button" class="siap" onClick={siap}><Ikon nama="siap" />Siap</button></div>
+        <div class="kandungan" key={segar ? n : 0}>{(!segar || n > 0) && children}</div>
+      </div>
+    </dialog>
+  )
+}
 
-type Bahagian = '' | 'mula' | 'tamat' | 'masa' | 'tempat' | 'rujukan'
-type Props = { mula: Tarikh; dariHari?: boolean; kini: Tarikh; asal?: Acara; isi?: Isi; ahli?: Ahli[]; imbas(): void; simpan(a: Acara, baru: GambarBaru[]): Promise<boolean> }
+type Butiran = 'masa' | 'tempat' | 'rujukan'
+type Bahagian = '' | 'mula' | 'tamat' | Butiran
+type Props = { mula: Tarikh; dariHari?: boolean; kini: Tarikh; asal?: Acara; isi?: Isi; ahli?: Ahli[]; imbas(): void; lapis(tutup: (() => void) | null): void; simpan(a: Acara, baru: GambarBaru[]): Promise<boolean> }
 
-export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, simpan }: Props) {
+export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, simpan }: Props) {
   const awal = asal ?? isi?.hasil, ulang = asal?.ulang ?? '', saya = ahli?.find((a) => a.saya)?.nama ?? '', nama = [...new Set(ahli?.map((a) => a.nama))]
   const [x, setX] = useState(() => { const m = awal ? awal.mula ?? '' : mula; return { nama: awal?.nama ?? '', mula: m, tamat: awal?.tamat && awal.tamat > m ? awal.tamat : m, masa: awal?.masa ?? '', tempat: awal?.tempat ?? '', nota: awal?.nota ?? '' } })
   const [gambar, setGambar] = useState<Pilihan[]>(() => isi?.gambar ?? asal?.gambar?.map((id) => ({ id })) ?? [])
@@ -34,10 +42,13 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, simpan }:
   const [buka, setBuka] = useState<Bahagian>(''), [ralat, setRalat] = useState(''), [nota, setNota] = useState(isi?.mesej ?? ''), [kerja, setKerja] = useState(false)
   const sibuk = useRef(false), henti = useRef(new AbortController()), medanNama = useRef<HTMLInputElement>(null), medanTempat = useRef<HTMLInputElement>(null), pilih = useRef<HTMLDivElement>(null), tarikhDipilih = useRef(!!dariHari || !!awal)
   useEffect(() => () => henti.current.abort(), [])
-  useLayoutEffect(() => { if (buka === 'tempat') medanTempat.current?.focus(); if (buka) pilih.current?.scrollIntoView({ block: 'nearest' }) }, [buka])
+  const halaman = buka === 'masa' || buka === 'tempat' || buka === 'rujukan'
+  useLayoutEffect(() => { if (buka === 'tempat' && !x.tempat) medanTempat.current?.focus(); pilih.current?.scrollIntoView({ block: 'nearest' }) }, [buka])
+  // Butang kembali phone menutup halaman kecil dahulu, bukan seluruh borang
+  useLayoutEffect(() => { if (!halaman) return; lapis(() => setBuka('')); return () => lapis(null) }, [halaman])
 
   const letak = (y: Partial<typeof x>) => { setX((s) => ({ ...s, ...y })); setRalat('') }
-  const suis = (b: Exclude<Bahagian, ''>) => { if (b === 'masa' && !x.masa) letak({ masa: '10:00' }); setBuka(buka === b ? '' : b) }
+  const suis = (b: 'mula' | 'tamat') => setBuka(buka === b ? '' : b), tutup = () => setBuka('')
   const hari = x.mula ? beza(x.mula, x.tamat) + 1 : 0
   /** Tarikh tamat ikut bergerak, supaya percutian 3 hari kekal 3 hari. */
   const pilihTarikh = (d: Tarikh) => { tarikhDipilih.current = true; letak(buka === 'tamat' ? { tamat: d } : { mula: d, tamat: tambahHari(d, Math.max(0, hari - 1)) }); setBuka('') }
@@ -77,6 +88,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, simpan }:
 
   const hantar = async (e: Event) => {
     e.preventDefault()
+    if (halaman) return tutup() // Enter dalam halaman kecil bermakna Siap, bukan Simpan
     if (sibuk.current || kerja) return
     if (kongsi && nama.length && !siapa.length) return setRalat('Pilih siapa yang ikut.')
     const h = semak({ id: asal?.id, ...x, ulang, gambar: gambar.map((g) => g.id), kongsi: kongsi || undefined, oleh: asal?.oleh, siapa })
@@ -95,6 +107,13 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, simpan }:
       </button>
     )
   }
+
+  const butiran: { k: Butiran; ikon: NamaIkon; label: string; nilai: string }[] = [
+    { k: 'masa', ikon: 'jam', label: 'Masa', nilai: bacaMasa(x.masa) },
+    { k: 'tempat', ikon: 'peta', label: 'Tempat', nilai: x.tempat.trim() },
+    { k: 'rujukan', ikon: 'rujukan', label: 'Rujukan', nilai: [gambar.length && `${gambar.length} gambar`, x.nota && 'nota'].filter(Boolean).join(', ') },
+  ]
+  const ada = butiran.filter((b) => b.nilai), kosong = butiran.filter((b) => !b.nilai)
 
   return (
     <form class="borang" onSubmit={hantar} noValidate>
@@ -126,20 +145,24 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, simpan }:
         <div>{[...new Set([...nama, ...siapa])].map((n) => { const ada = siapa.includes(n); return <button key={n} type="button" aria-pressed={ada} aria-label={n} style={{ '--w': warnaAhli(n, ahli) }} onClick={() => { setSiapa(ada ? siapa.filter((s) => s !== n) : [...siapa, n]); setRalat('') }}><Ikon nama={ada ? 'siap' : 'tambah'} />{n}</button> })}</div>
       </div>}
 
-      <div class="lipatan">
-        <Lipat ikon="jam" label="Masa" nilai={bacaMasa(x.masa)} buka={buka === 'masa'} tekan={() => suis('masa')}>
-          {buka === 'masa' && <><RodaMasa nilai={x.masa} ubah={(masa) => letak({ masa })} />
-          <div class="pilih"><button type="button" class="padam" onClick={() => { letak({ masa: '' }); setBuka('') }}>Buang masa</button><button type="button" class="siap" onClick={() => setBuka('')}>Siap</button></div></>}
-        </Lipat>
-        <Lipat ikon="peta" label="Tempat" nilai={x.tempat} buka={buka === 'tempat'} tekan={() => suis('tempat')}>
-          <input ref={medanTempat} aria-label="Nama tempat" name="tempat" type="text" maxLength={160} autocomplete="off" placeholder="Contohnya: Dewan Melati" value={x.tempat} onInput={(e) => letak({ tempat: e.currentTarget.value })} />
-          <Peta tempat={x.tempat} nota={x.nota} />
-        </Lipat>
-        <Lipat ikon="rujukan" label="Rujukan" nilai={[gambar.length && `${gambar.length} gambar`, x.nota && 'nota'].filter(Boolean).join(', ')} buka={buka === 'rujukan'} tekan={() => suis('rujukan')}>
-          <PilihGambar gambar={gambar} ubah={setGambar} />
-          <label>Nota<textarea name="nota" rows={x.nota.includes('\n') ? 4 : 2} maxLength={1000} autocomplete="off" value={x.nota} onInput={(e) => letak({ nota: e.currentTarget.value })} /></label>
-        </Lipat>
+      <div class="butiran">
+        {ada.map((b) => <button key={b.k} type="button" class="terisi" aria-label={`${b.label}: ${b.nilai}`} onClick={() => setBuka(b.k)}><Ikon nama={b.ikon} /><span><small>{b.label}</small><b>{b.nilai}</b></span><Ikon nama="pena" /></button>)}
+        {kosong.length > 0 && <>
+          <span class="label">{ada.length ? 'Tambah lagi' : 'Tambah butiran'} <small>(kalau perlu)</small></span>
+          <div class="jubin">{kosong.map((b) => <button key={b.k} type="button" aria-label={`${b.label}: belum diisi`} onClick={() => setBuka(b.k)}><Ikon nama={b.ikon} />{b.label}</button>)}</div>
+        </>}
       </div>
+      <Halaman segar buka={buka === 'masa'} tajuk="Masa" tutup={tutup} siap={() => { if (!x.masa) letak({ masa: '10:00' }); tutup() }}>
+        <RodaMasa nilai={x.masa || '10:00'} ubah={(masa) => letak({ masa })} />
+        {x.masa && <button type="button" class="kedua padam" onClick={() => { letak({ masa: '' }); tutup() }}>Buang masa</button>}
+      </Halaman>
+      <Halaman buka={buka === 'tempat'} tajuk="Tempat" kelas="tinggi" tutup={tutup} siap={tutup}>
+        <CariTempat nilai={x.tempat} nota={x.nota} medan={medanTempat} ubah={(tempat) => letak({ tempat })} pilih={(tempat) => { letak({ tempat }); tutup() }} />
+      </Halaman>
+      <Halaman buka={buka === 'rujukan'} tajuk="Rujukan" tutup={tutup} siap={tutup}>
+        <PilihGambar gambar={gambar} ubah={setGambar} />
+        <label>Nota<textarea name="nota" rows={x.nota.includes('\n') ? 5 : 3} maxLength={1000} autocomplete="off" value={x.nota} onInput={(e) => letak({ nota: e.currentTarget.value })} /></label>
+      </Halaman>
       {ahli && !asal?.kongsi && <label class="tanda"><input type="checkbox" checked={kongsi} onChange={(e) => setKongsi(e.currentTarget.checked)} />Kongsi dengan keluarga</label>}
       <div class="kaki">
         {ralat && <p role="alert" class="ralat">{ralat}</p>}

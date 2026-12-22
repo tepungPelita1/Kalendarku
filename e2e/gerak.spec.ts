@@ -5,13 +5,15 @@ test.beforeEach(async ({ page }) => { await page.clock.setSystemTime(new Date('2
 const kini = (page: Page) => page.locator('.helai:not(.pergi) h1')
 
 test('bulan meluncur ikut arah, dan halaman lama dibuang', async ({ page }) => {
-  const gerak = await page.evaluate(() => {
+  const gerak = await page.evaluate(async () => {
     (document.querySelector('[aria-label="Bulan seterusnya"]') as HTMLElement).click()
-    return new Promise<number[]>((s) => {
-      // Animasi bermula pada frame seterusnya, jadi tunggu sehingga halaman lama mula bergerak
-      const f = () => { const x = [...document.querySelectorAll('.helai')].map((e) => Math.sign(Math.round(e.getBoundingClientRect().left))); if (x[1]) s(x); else requestAnimationFrame(f) }
-      f()
-    })
+    await new Promise((s) => setTimeout(s))
+    // Hentikan animasi pada 100 ms supaya bacaan tak bergantung pada kelajuan komputer
+    const e = [...document.querySelectorAll('.helai')], a = e.flatMap((x) => x.getAnimations())
+    for (const x of a) { x.pause(); x.currentTime = 100 }
+    const arah = e.map((x) => Math.sign(Math.round(x.getBoundingClientRect().left - 12)))
+    for (const x of a) x.play()
+    return arah
   })
   expect(gerak).toEqual([1, -1]) // baru masuk dari kanan, lama keluar ke kiri
   await expect(page.locator('.helai')).toHaveCount(1)
@@ -47,13 +49,16 @@ test('helaian meluncur naik dan turun, dan app terus boleh ditekan', async ({ pa
 
 test('halaman ikut jari, dan balik kalau tak cukup jauh', async ({ page }) => {
   const c = await page.context().newCDPSession(page)
-  const sentuh = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 330 }] })
-  await sentuh('touchStart', 250); await sentuh('touchMove', 235); await sentuh('touchMove', 215)
+  const sentuh = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] })
+  await page.waitForFunction(() => innerWidth === 360 && visualViewport!.scale === 1) // sentuhan lebih awal mendarat di tempat lain
+  // Hari kosong, supaya komputer yang lambat tak mengubah leret menjadi tekan lama
+  const b = (await page.getByRole('button', { name: 'Rabu, 2 Disember 2026', exact: true }).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
+  await sentuh('touchStart', x); await sentuh('touchMove', x - 15); await sentuh('touchMove', x - 35)
   expect(await page.locator('.helai').evaluate((e: HTMLElement) => parseFloat(e.style.translate))).toBeLessThan(-20)
   await sentuh('touchEnd')
   await expect(kini(page)).toHaveText('Disember 2026')
   await expect(page.locator('.helai')).toHaveCSS('translate', 'none')
-  await sentuh('touchStart', 300); await sentuh('touchMove', 260); await sentuh('touchMove', 150); await sentuh('touchEnd')
+  await sentuh('touchStart', x); await sentuh('touchMove', x - 30); await sentuh('touchMove', x - 80); await sentuh('touchEnd')
   await expect(kini(page)).toHaveText('Januari 2027')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })

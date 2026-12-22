@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { medan, pilihTarikh, putarMasa, scan } from './roda'
+import { medan, pilihTarikh, putarMasa, scan, siap } from './roda'
 
 const buka = async (page: Page, masa = '2026-12-21T10:00:00+08:00') => {
   await page.clock.install({ time: new Date(masa) })
@@ -24,7 +24,7 @@ test.afterEach(() => expect(ralat).toEqual([]))
 
 test('hari ini dan cuti seterusnya ikut waktu Malaysia', async ({ page }) => {
   await buka(page, '2026-12-21T00:30:00+08:00') // masih 20 Disember di New York
-  await expect(page.locator('.atas')).toContainText('Isnin21Disember4 hari lagi cuti Krismas')
+  await expect(page.locator('.atas')).toHaveText('4 hari lagi cuti Krismas')
   await expect(page.locator('[aria-current=date]')).toHaveAccessibleName(/^Isnin, 21 Disember 2026.*hari ini$/)
 })
 
@@ -121,6 +121,7 @@ test('cuti sekolah boleh ditutup dan pilihan diingat', async ({ page }) => {
 })
 
 test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
+  await page.route('**/api/tempat', (r) => r.fulfill({ json: [] }))
   await buka(page)
   await tarikh(page, 'Rabu, 23 Disember 2026').click()
   await page.getByRole('button', { name: 'Tambah pada tarikh ini' }).click()
@@ -138,6 +139,8 @@ test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveCount(0)
   await page.getByLabel('Nama tempat').fill('Hotel & Spa')
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Hotel%20%26%20Spa$/)
+  await siap(page)
+  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Hotel & Spa')
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await muatSemula(page)
@@ -251,6 +254,46 @@ for (const width of [320, 360]) test(`roda ikut jari dan berhenti tepat, lebar $
   await c.close()
 })
 
+test('cadangan tempat semasa menaip, dan butang kembali menutup halaman kecil sahaja', async ({ page }) => {
+  const minta: string[] = []
+  let jawab: object = { json: [{ nama: 'Dewan Sivik', alamat: 'Petaling Jaya, Selangor' }, { nama: 'Dewan Sivik MBPJ', alamat: 'Jalan Yong Shook Lin, Petaling Jaya, Selangor' }] }
+  await page.route('**/api/tempat', (r) => { minta.push(r.request().postDataJSON().cari); return r.fulfill(jawab) })
+  await buka(page)
+  await page.getByRole('button', { name: 'Tambah', exact: true }).click()
+  await page.getByLabel('Aktiviti').fill('Kenduri')
+  await medan(page, 'Tempat').click()
+  const kotak = page.getByLabel('Nama tempat')
+  await expect(kotak).toBeFocused()
+  await kotak.pressSequentially('dewan sivk') // satu carian sahaja selepas berhenti menaip
+  await page.clock.runFor(600)
+  await expect(page.locator('.cadangan button')).toHaveCount(2)
+  expect(minta).toEqual(['dewan sivk'])
+  await page.screenshot({ path: 'test-results/tempat.png' })
+  await page.getByRole('button', { name: /^Dewan Sivik Petaling Jaya/ }).click()
+  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Dewan Sivik, Petaling Jaya, Selangor')
+
+  await medan(page, 'Tempat').click()
+  await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Dewan%20Sivik%2C%20Petaling%20Jaya/)
+  await expect(page.locator('.cadangan')).toHaveCount(0)
+  jawab = { json: [] }
+  await kotak.fill('Rumah Tok')
+  await page.clock.runFor(600)
+  await expect(page.locator('.cadangan')).toContainText('Tak jumpa')
+  await page.goBack()
+  await expect(page.getByRole('dialog', { name: 'Tempat' })).toHaveCount(0)
+  await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri')
+  await expect(medan(page, 'Tempat')).toHaveAccessibleName('Tempat: Rumah Tok') // nama sendiri tetap disimpan
+  await medan(page, 'Masa').click() // buka dan undur tanpa memilih: masa kekal kosong
+  await page.goBack()
+  await expect(medan(page, 'Masa')).toHaveAccessibleName('Masa: belum diisi')
+  await medan(page, 'Tempat').click()
+  await kotak.press('Enter') // Enter ialah Siap, bukan Simpan
+  await expect(page.getByRole('dialog', { name: 'Tambah', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Simpan' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.senarai')).toContainText('Rumah Tok')
+})
+
 test('beritahu kalau phone tak dapat simpan', async ({ page }) => {
   await buka(page)
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('penuh') } })
@@ -278,9 +321,9 @@ test('paparan setahun dan cuti panjang', async ({ page }) => {
 
 test('hari ini bertukar lepas tengah malam', async ({ page }) => {
   await buka(page, '2026-12-31T23:58:00+08:00')
-  await expect(page.locator('.atas .lembar')).toHaveText('Khamis31Disember')
+  await expect(page.locator('.kini .nombor')).toHaveText('31')
   await page.clock.fastForward('03:00')
-  await expect(page.locator('.atas .lembar')).toHaveText('Jumaat1Januari')
+  await expect(page.locator('.kini .nombor')).toHaveText('1')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Januari 2027')
 })
 
@@ -301,7 +344,8 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await maju(page, 9)
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tambah' }).click()
-  for (const m of ['Dari', 'Masa', 'Tempat', 'Rujukan']) { await medan(page, m).click(); expect(await semak(), m).toEqual(bersih) }
+  for (const m of ['Dari', 'Masa', 'Tempat', 'Rujukan']) { await medan(page, m).click(); expect(await semak(), m).toEqual(bersih); if (m !== 'Dari') await siap(page) }
+  expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await scan(page)
   await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()

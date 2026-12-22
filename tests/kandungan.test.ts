@@ -3,8 +3,9 @@ import d26 from '../src/data/cuti-2026.json'
 import d27 from '../src/data/cuti-2027.json'
 import type { Acara } from '../src/lib/acara'
 import { gabung, type DataTahun } from '../src/lib/cuti'
-import { butirHari, hariKhas, jalur, petak, reben, senaraiBulan } from '../src/lib/kandungan'
-import { latar, peserta, WARNA, warnaAcara } from '../src/lib/ahli'
+import { butirHari, hariKhas, jalur, lorong, petak, senaraiBulan } from '../src/lib/kandungan'
+import { peserta, WARNA, warnaAcara } from '../src/lib/ahli'
+import { pelekat } from '../src/lib/pelekat'
 import { ASAL } from '../src/lib/simpanan'
 import { barisHari, geserBulan, hariDalamBulan, ucapan } from '../src/lib/tarikh'
 
@@ -79,21 +80,27 @@ test('siapa ikut, dan warna tetap setiap ahli', () => {
   expect(warnaAcara({ ...a, siapa: ['Mak'] }, o.slice(1))).toEqual([WARNA[2]]) // ahli lain keluar: warna Mak kekal
   expect(WARNA).not.toContain(warnaAcara({ ...a, siapa: ['Bekas'] }, o)[0])
   expect(warnaAcara(acara[0])).toEqual([WARNA[0]])
-  expect(latar(['#111', '#222'])).toBe('linear-gradient(115deg, #111 0% 50%, #222 50% 100%)')
   const y = { ...x, acara: [{ ...a, siapa: ['Ayah', 'Mak'] }], ahli: o }
   expect(senaraiBulan('2027-03', y).find((r) => r.nama === 'Bercuti')!.siapa).toEqual(['Ayah', 'Mak'])
   expect(butirHari('2027-03-31', y)[0].siapa).toEqual(['Ayah', 'Mak'])
 })
 
-test('reben bersambung ikut hari, dan setiap ahli kekal di lorong sendiri', () => {
-  const o = orang('Abang', 'Ayah', 'Mak'), a = (id: string, mula: string, tamat: string, siapa: string[]): Acara => ({ ...acara[0], id, mula, tamat, siapa, kongsi: true })
-  const r = reben('2027-03', { ahli: o, acara: [a('1', '2027-03-06', '2027-03-08', ['Ayah', 'Mak']), a('2', '2027-03-16', '2027-03-16', ['Mak']), a('3', '2027-03-17', '2027-03-17', ['Mak'])] })
-  const A = WARNA[1], M = WARNA[2]
-  expect(r.get('2027-03-06')).toEqual([{ warna: A, atas: false, bawah: true }, { warna: M, atas: false, bawah: true }])
-  expect(r.get('2027-03-07')![0]).toEqual({ warna: A, atas: true, bawah: false }) // Ahad di hujung lajur
-  expect(r.get('2027-03-08')![1]).toEqual({ warna: M, atas: false, bawah: false }) // Isnin lajur baru
-  expect(r.get('2027-03-16')).toEqual([null, { warna: M, atas: false, bawah: false }]) // acara lain esoknya tak disambung
-  expect(r.has('2027-03-09')).toBe(false)
+test('tali bersambung ikut hari, dan acara lain pada hari yang sama duduk di sebelah', () => {
+  const o = orang('Abang', 'Ayah', 'Mak'), a = (id: string, mula: string, tamat: string, siapa: string[], ulang: Acara['ulang'] = ''): Acara => ({ ...acara[0], id, mula, tamat, siapa, ulang, kongsi: true })
+  const m = lorong('2027-03', { ahli: o, acara: [a('1', '2027-03-08', '2027-03-08', ['Mak']), a('2', '2027-03-06', '2027-03-08', ['Ayah', 'Mak']), a('3', '2027-03-30', '2027-04-02', ['Mak']), a('4', '2027-01-08', '2027-01-08', ['Ayah'], 'bulan')] })
+  const s = (d: string) => (m.get(d) ?? []).map((l) => l && [l.acara.id, l.pelekat, l.atas, l.bawah])
+  expect(s('2027-03-06')).toEqual([['2', true, false, true]])
+  expect(s('2027-03-07')).toEqual([['2', false, true, true]])
+  expect(s('2027-03-08')).toEqual([['2', false, true, false], ['1', true, false, false]]) // yang ketiga ada dalam butiran sahaja
+  expect(m.get('2027-03-06')![0]!.warna).toEqual([WARNA[1], WARNA[2]])
+  expect(s('2027-03-31')).toEqual([['3', false, true, true]]) // disambung bulan depan
+  expect(m.has('2027-03-09')).toBe(false)
+  expect(lorong('2027-04', { ahli: o, acara: [a('3', '2027-03-30', '2027-04-02', ['Mak'])] }).get('2027-04-01')![0]).toMatchObject({ pelekat: true, atas: true, bawah: true })
+})
+
+test('pelekat ikut nama aktiviti', () => {
+  const p = { 'Bercuti Melaka': 'beg', 'Kenduri kahwin di rumah Tok': 'hadiah', 'Hari jadi Mak': 'kek', 'Servis kereta': 'kereta', 'Bayar bil': 'duit', 'Mesyuarat sekolah': 'buku', FUTSAL: 'piala', 'Gotong-royong': 'rumah', 'Jumpa Dr. Lim': 'hati', 'Mobil baru': 'bintang', 'Uji': 'bintang' }
+  for (const [n, j] of Object.entries(p)) expect(pelekat(n), n).toBe(j)
 })
 
 test('sapaan ikut waktu Malaysia', () => {

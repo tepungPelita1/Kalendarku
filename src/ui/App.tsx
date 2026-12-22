@@ -14,7 +14,7 @@ import { Penuh } from './Gambar'
 import { tenang, useLuncur } from './gerak'
 import { Imbas, type Isi } from './Imbas'
 import { Keluarga } from './Keluarga'
-import { Ikon } from './Lukisan'
+import { Ikon, Krayon } from './Lukisan'
 import { Tahun } from './Tahun'
 
 const DATA = gabung([d26, d27] as DataTahun[])
@@ -95,6 +95,7 @@ export function App() {
   const [bulan, setBulan] = useState(ym(kini)), [tahun, setTahun] = useState<number | null>(null)
   const [skrin, setSkrin] = useState<Skrin | null>(null), [buih, setBuih] = useState<Tarikh | null>(null)
   const [acara, setAcara] = useState(muatAcara), [tetapan, setTetapan] = useState(muatTetapan)
+  const [dalam, setDalam] = useState<{ tutup(): void } | null>(null) // halaman kecil dalam borang
   const [foto, setFoto] = useState<{ a: Acara; i: number } | null>(null)
   const keluarga = useKeluarga(() => setAcara((s) => { const b = muatAcara(); return JSON.stringify(b) === JSON.stringify(s) ? s : b }))
   const papar = useLambat(skrin), halaman = useLuncur(tahun ? 'tahun' : 'bulan')
@@ -115,7 +116,7 @@ export function App() {
   useEffect(() => { void kemasGambar(muatAcara()).catch(() => {}) }, [])
   // Versi baru tak boleh memuat semula page semasa helaian terbuka (lihat main.tsx)
   useEffect(() => { document.documentElement.toggleAttribute('data-sibuk', !!skrin) }, [skrin])
-  useKembali((tahun ? 1 : 0) + (skrin || buih ? 1 : 0) + (foto ? 1 : 0), () => { if (foto) setFoto(null); else if (skrin) setSkrin(null); else if (buih) setBuih(null); else setTahun(null) })
+  useKembali((tahun ? 1 : 0) + (skrin || buih ? 1 : 0) + (foto || dalam ? 1 : 0), () => { if (foto) setFoto(null); else if (dalam) dalam.tutup(); else if (skrin) setSkrin(null); else if (buih) setBuih(null); else setTahun(null) })
 
   const pergi = (n: number) => { const b = geserBulan(bulan, n); if (b < AWAL) return false; setBuih(null); setBulan(b); return true }
   /** Baca semula sebelum tulis, supaya acara dari tetingkap lain tak ditimpa. */
@@ -143,6 +144,7 @@ export function App() {
   const tajuk = (s: Skrin) => (s.jenis === 'hari' ? panjang(s.d) : s.jenis === 'borang' ? (s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : 'Tambah') : s.jenis === 'imbas' ? 'Scan jemputan' : s.jenis === 'tetapan' ? 'Tetapan' : 'Cuti panjang')
 
   return <>
+    <Krayon />
     <div class="pentas">{tahun
       ? <Tahun key="tahun" halaman={halaman} tahun={tahun} awal={TAHUN_AWAL} kini={kini} data={DATA} tetapan={tetapan} setTahun={setTahun} buka={(b) => { setBulan(b); setTahun(null) }} bukaPanjang={() => setSkrin({ jenis: 'panjang' })} />
       : <Bulan {...x} key="bulan" halaman={halaman} bulan={bulan} kini={kini} buih={buih} awal={AWAL} setBuih={setBuih} buka={(d) => { setBuih(null); setSkrin({ jenis: 'hari', d }) }} pergi={pergi} balik={() => { setBuih(null); setBulan(ym(kini)) }} tetapkan={() => setSkrin({ jenis: 'tetapan' })} />}</div>
@@ -155,7 +157,7 @@ export function App() {
     {papar && (
       <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} tutup={() => setSkrin(null)}>
         {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => setSkrin({ jenis: 'borang', d: papar.d, dariHari: true })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
-        {papar.jenis === 'borang' && <Borang mula={papar.d} dariHari={papar.dariHari} kini={kini} asal={papar.asal} isi={papar.isi} ahli={keluarga.k?.ahli} imbas={() => setSkrin({ jenis: 'imbas' })} simpan={simpan} />}
+        {papar.jenis === 'borang' && <Borang mula={papar.d} dariHari={papar.dariHari} kini={kini} asal={papar.asal} isi={papar.isi} ahli={keluarga.k?.ahli} imbas={() => setSkrin({ jenis: 'imbas' })} lapis={(tutup) => setDalam(tutup && { tutup })} simpan={simpan} />}
         {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
         {papar.jenis === 'tetapan' && <><Keluarga k={keluarga.k} hasil={keluarga.hasil} kod={papar.kod} ubah={keluarga.muat} /><Tetapan t={tetapan} tukar={tukar} /></>}
         {papar.jenis === 'panjang' && <Panjang data={DATA} tahun={tahun ?? TAHUN_AWAL} />}

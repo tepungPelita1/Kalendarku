@@ -45,6 +45,7 @@ test('gambar kad kahwin tanpa QR mengisi borang, dan kad disimpan', async ({ pag
   await expect(page.locator('.semak')).toHaveText('Sudah diisi. Semak dahulu sebelum simpan.')
   await page.getByRole('button', { name: /^Tempat: / }).click()
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Dewan%20Seri/)
+  await page.getByRole('button', { name: 'Siap' }).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Februari 2027')
   await page.getByRole('button', { name: /^Sabtu, 13 Februari 2027/ }).click()
@@ -61,6 +62,7 @@ test('kad dengan QR peta dan DuitNow: tempat dari peta, selebihnya dari tulisan'
   await expect(page.getByLabel('Nama tempat')).toHaveValue('Dewan Mutiara')
   await page.getByRole('button', { name: /^Tempat: / }).click()
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', 'https://maps.app.goo.gl/abc') // pin tepat dari QR
+  await page.getByRole('button', { name: 'Siap' }).click()
   await expect(page.getByRole('button', { name: /^Dari: / })).toHaveAccessibleName('Dari: Sab, 13 Februari 2027')
   await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Nurul Aina & Muhammad Hafiz')
 })
@@ -73,6 +75,7 @@ test('link tak dapat dibuka: borang tetap keluar dengan link dalam nota', async 
   await expect(page.locator('.semak')).toContainText('Isi sendiri di bawah')
   await page.getByRole('button', { name: 'Rujukan: 1 gambar, nota' }).click()
   await expect(page.getByLabel('Nota', { exact: true })).toHaveValue('https://kad.example/aina')
+  await page.getByRole('button', { name: 'Siap' }).click()
   await expect(page.getByRole('button', { name: 'Dari: belum dipilih' })).toBeVisible() // jangan teka hari ini
   await page.getByLabel('Aktiviti').fill('Kenduri')
   await page.getByRole('button', { name: 'Simpan' }).click()
@@ -96,6 +99,7 @@ test('gambar pada tarikh: tambah, besarkan, buang dan padam', async ({ page }) =
   await page.getByLabel('Pilih gambar', { exact: true }).setInputFiles([...foto(2), { name: 'rosak.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('bukan gambar') }])
   await expect(page.locator('.petak-foto img')).toHaveCount(2)
   await expect(page.getByRole('alert')).toHaveText('1 gambar tak dapat dibaca.')
+  await page.getByRole('button', { name: 'Siap' }).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.locator('.senarai .foto')).toBeVisible()
   const saiz = await simpanan()
@@ -114,6 +118,7 @@ test('gambar pada tarikh: tambah, besarkan, buang dan padam', async ({ page }) =
   await page.getByRole('button', { name: 'Ubah Cuti Melaka' }).click()
   await page.getByRole('button', { name: 'Rujukan: 2 gambar' }).click()
   await page.getByRole('button', { name: 'Buang gambar 1' }).click()
+  await page.getByRole('button', { name: 'Siap' }).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect.poll(async () => (await simpanan()).length).toBe(1)
 

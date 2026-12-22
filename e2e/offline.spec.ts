@@ -33,7 +33,7 @@ test('kalendar penuh masih keluar bila server mati', async ({ page }) => {
   await expect(page.locator('.tarikh')).not.toHaveCount(0)
   for (let i = 0; i < 12; i++) {
     await page.getByRole('button', { name: 'Bulan seterusnya' }).click()
-    expect(await page.locator('.gambar').evaluateAll((x) => Promise.all((x as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))))).toEqual([true])
+    expect(await page.locator('.gambar img').evaluateAll((x) => Promise.all((x as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))))).toEqual([true, true])
   }
   await page.evaluate(() => document.fonts.ready)
   expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error').length)).toBe(0)

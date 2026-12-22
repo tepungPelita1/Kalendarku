@@ -18,4 +18,6 @@ export const pilihTarikh = async (page: Page, kad: 'Dari' | 'Sampai', tarikh: st
   await expect(page.locator('.pilih-tarikh')).toHaveCount(0)
 }
 export const medan = (page: Page, nama: string) => page.getByRole('button', { name: new RegExp(`^${nama}: `) })
+/** Tutup halaman kecil Masa, Tempat atau Rujukan. */
+export const siap = (page: Page) => page.getByRole('button', { name: 'Siap' }).click()
 export const scan = async (page: Page) => { await page.getByRole('button', { name: 'Tambah', exact: true }).click(); await page.getByRole('button', { name: 'Scan kad jemputan' }).click() }

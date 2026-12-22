@@ -1,7 +1,14 @@
 import type { ComponentChildren } from 'preact'
-import { latar, warnaAhli } from '../lib/ahli'
+import { warnaAhli } from '../lib/ahli'
 import type { Ahli } from '../lib/simpanan'
 import { BULAN, HARI, haribulan, hariKe, hujungMinggu, type Tarikh } from '../lib/tarikh'
+import { BENTUK } from './bentuk'
+
+/** Potongan kertas kuning di belakang nama bulan. */
+export const Bentuk = ({ bulan }: { bulan: number }) => {
+  const b = BENTUK[bulan - 1]
+  return <svg class="bentuk" viewBox="0 0 80 60" aria-hidden="true"><path class={b.garis && 'garis'} d={b.d} /></svg>
+}
 
 /** Gambar potongan kertas setiap bulan, Januari hingga Disember. */
 const GAMBAR = ['jan', 'feb', 'mac', 'apr', 'mei', 'jun', 'jul', 'ogo', 'sep', 'okt', 'nov', 'dis']
@@ -20,6 +27,8 @@ const IKON = {
   jam: 'M22.500 13a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0M13 7.300V13l4 2.600',
   rujukan: 'M21.500 12.200l-8.700 8.700a5.300 5.300 0 0 1-7.500-7.500l9.200-9.200a3.500 3.500 0 0 1 5 5l-9.200 9.200a1.800 1.800 0 0 1-2.500-2.500l8-8',
   tolak: 'M5 13h16',
+  cari: 'M18.500 11.500a7 7 0 1 1-14 0a7 7 0 1 1 14 0M16.700 16.500l5.300 5.300',
+  buang: 'M6.500 6.500l13 13M19.500 6.500l-13 13',
   siap: 'M5 13.500l5.500 5.500L21.500 7',
   pena: 'M4.500 21.500l1.200-5L17 5.200a2.300 2.300 0 0 1 3.300 0l.6.6a2.300 2.300 0 0 1 0 3.300L9.500 20.300z',
   tong: 'M4.500 7h17M10 7V4.200h6V7M6.800 7l1 15h10.400l1-15M11 11.500v6M15 11.500v6',
@@ -48,4 +57,14 @@ export const Hiasan = ({ jenis }: { jenis: 'ramadan' | 'syawal' }) => (
 
 /** Nama orang yang ikut serta, setiap satu dalam warnanya sendiri. */
 export const Orang = ({ siapa, ahli }: { siapa?: string[]; ahli?: Ahli[] }) => siapa?.length ? <span class="orang">{siapa.map((n) => <span key={n} style={{ background: warnaAhli(n, ahli) }}>{n}</span>)}</span> : null
-export const Bulat = ({ warna }: { warna?: string[] }) => <span class="bulat" style={{ background: warna && latar(warna) }} />
+/** Penapis yang menjadikan angka tahun macam krayon. Dirujuk oleh .krayon dalam gaya.css. */
+export const Krayon = () => (
+  <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+    <filter id="krayon" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={2} seed={4} result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale={2.6} result="d" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 4" result="g" />
+      <feComposite in="d" in2="g" operator="in" />
+    </filter>
+  </svg>
+)

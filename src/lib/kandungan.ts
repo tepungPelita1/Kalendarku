@@ -1,10 +1,10 @@
 // Apa yang keluar pada satu hari dan dalam senarai bawah kalendar, ikut Tetapan.
-import { acaraPada, bacaMasa, type Acara } from './acara'
-import { peserta, warnaAcara, warnaAhli } from './ahli'
+import { acaraPada, bacaMasa, jatuh, type Acara } from './acara'
+import { peserta, warnaAcara } from './ahli'
 import { cutiPada, sekolahPada, type Data, type Negeri } from './cuti'
 import { bulanKhas } from './islam'
 import type { Ahli, Tetapan } from './simpanan'
-import { barisHari, duaHari, HARI, haribulan, hariDalamBulan, hariKe, pendek, tambahHari, tempoh, ym, type Tarikh } from './tarikh'
+import { barisHari, duaHari, HARI, haribulan, hariDalamBulan, hariKe, pendek, tempoh, ym, type Tarikh } from './tarikh'
 
 export type Jenis = 'cuti' | 'acara' | 'lain' | 'sekolah' | 'panjang' | 'ramadan' | 'syawal'
 export type Butir = { jenis: Jenis; label: string; nama: string; nota: string; warna?: string[]; acara?: Acara; negeri?: Negeri; siapa?: string[] }
@@ -72,15 +72,19 @@ export const jalur = (d: Tarikh, data: Data) => {
   return { atas: baris === 0 || n === 1 || !sekolahPada(hari[n - 2], data), bawah: baris === 6 || n === hari.length || !sekolahPada(hari[n], data) }
 }
 
-/** Satu reben untuk setiap ahli yang ada acara bulan itu. Lorongnya tetap sepanjang bulan, dan reben bersambung pada acara beberapa hari. */
-export type Reben = { warna: string; atas: boolean; bawah: boolean } | null
-export const reben = (bulan: string, { acara, ahli }: Pick<Sumber, 'acara' | 'ahli'>): Map<Tarikh, Reben[]> => {
-  const hari = hariDalamBulan(bulan), warna = new Map(acara.map((a) => [a.id, warnaAcara(a, ahli)])), pada = new Map(hari.map((d) => [d, acaraPada(d, acara)]))
-  const ada = new Set([...pada.values()].flat().flatMap((a) => warna.get(a.id)!)), susun = [...(ahli ?? []).map((x) => warnaAhli(x.nama, ahli)), ...ada]
-  const lorong = [...new Set(susun)].filter((w) => ada.has(w))
-  return new Map(hari.flatMap((d) => {
-    const ini = pada.get(d)!, { baris } = petak(d)
-    const sambung = (w: string, n: number) => ini.some((a) => !a.ulang && warna.get(a.id)!.includes(w) && pada.get(tambahHari(d, n))?.includes(a))
-    return ini.length ? [[d, lorong.map((w) => (ini.some((a) => warna.get(a.id)!.includes(w)) ? { warna: w, atas: baris > 0 && sambung(w, -1), bawah: baris < 6 && sambung(w, 1) } : null))] as const] : []
-  }))
+export type Lorong = { acara: Acara; warna: string[]; pelekat: boolean; atas: boolean; bawah: boolean }
+/**
+ * Tempat setiap acara dalam petak: lorong pertama di kanan nombor, kedua di kiri. Acara beberapa hari kekal di lorong yang sama
+ * supaya talinya bersambung, jadi yang paling panjang memilih dahulu. Yang ketiga pada hari yang sama hanya ada dalam butiran.
+ */
+export const lorong = (bulan: string, { acara, ahli }: Pick<Sumber, 'acara' | 'ahli'>): Map<Tarikh, (Lorong | undefined)[]> => {
+  const hari = hariDalamBulan(bulan), m = new Map<Tarikh, (Lorong | undefined)[]>()
+  const kali = acara.flatMap((a) => { const d = hari.filter((h) => jatuh(a, h)); return a.ulang ? d.map((h) => ({ a, d: [h] })) : d.length ? [{ a, d }] : [] })
+  for (const { a, d } of kali.sort((x, y) => y.d.length - x.d.length || x.d[0].localeCompare(y.d[0]) || x.a.masa.localeCompare(y.a.masa) || x.a.nama.localeCompare(y.a.nama))) {
+    const l = [0, 1].find((l) => d.every((h) => !m.get(h)?.[l]))
+    if (l === undefined) continue
+    const warna = warnaAcara(a, ahli)
+    d.forEach((h, i) => { const s = m.get(h) ?? []; s[l] = { acara: a, warna, pelekat: i === 0, atas: !a.ulang && h > a.mula, bawah: !a.ulang && h < a.tamat }; m.set(h, s) })
+  }
+  return m
 }

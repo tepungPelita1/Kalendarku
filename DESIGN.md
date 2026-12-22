@@ -4,7 +4,7 @@ Satu tempat untuk rupa dan fitur Kalendarku. Bila ada keputusan baru, fail ini y
 
 **Kemas kini terakhir:** 22 Disember 2026
 **Peringkat:** app sudah hidup di internet, di server sendiri. Belum dicuba pada phone sebenar.
-**Rupa sekarang:** reka semula 22 Disember 2026. Draf dalam [`draf/index.html`](draf/index.html) ialah rupa yang lama.
+**Rupa sekarang:** kalendar (Bulan dan Tahun) ikut draf asal dalam [`draf/index.html`](draf/index.html). Borang, butiran hari dan Tetapan ikut reka semula 22 Disember 2026.
 
 ## Tujuan
 
@@ -44,11 +44,12 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 
 ## Gaya asas
 
-1. **Lembar.** Tarikh penting dilukis sebagai sehelai kalendar koyak: nama hari pada jalur atas, nombor besar, bulan di bawah. Jalurnya biru pada hari biasa, merah pada Sabtu, Ahad dan cuti. Bentuk yang sama digunakan untuk hari ini, tarikh Dari dan Sampai, dan butiran acara.
-2. **Reben ahli.** Acara nampak dalam grid sebagai reben menegak di kanan nombor, ikut warna orang yang ikut. Acara beberapa hari jadi satu reben panjang. Dua orang bermakna dua reben sebelah-menyebelah, dan setiap orang kekal di lorong yang sama.
-3. **Kepala kuning** dengan bintik halftone. Bahagian lain latar putih.
-4. Hari turun ke bawah, minggu bergerak ke kanan, macam kalendar kuda. Isnin di atas; Sabtu dan Ahad di bawah.
-5. Satu perkara besar pada satu masa. Butang yang jarang digunakan disimpan dalam baris yang boleh dibuka.
+1. **Kalendar dinding.** Bulan dan Tahun berlatar putih kosong dengan garisan hitam. Nama bulan dalam tulisan tangan Mali atas potongan kertas kuning, angka tahun gaya krayon.
+2. Cuti umum bulatan merah lukisan tangan, hari ini bulatan biru lukisan tangan, cuti sekolah jalur kuning bersambung.
+3. **Pelekat dan tali.** Setiap acara dapat pelekat kecil di atas kanan nombor, dipilih daripada perkataan dalam namanya (`src/lib/pelekat.ts`): beg untuk bercuti, hadiah untuk kenduri, bintang kalau tiada yang sesuai. Warnanya ikut orang yang ikut, dibahagi kalau beberapa orang. Acara beberapa hari disambung tali berpintal dari pelekat sampai ikatan reben pada hari terakhir. Acara kedua pada hari yang sama digantung di bawahnya; yang ketiga hanya ada dalam butiran.
+4. **Lembar.** Dalam borang, tarikh Dari dan Sampai dilukis sebagai helai kalendar koyak: nama hari pada jalur atas, nombor besar, bulan di bawah.
+5. Hari turun ke bawah, minggu bergerak ke kanan, macam kalendar kuda. Isnin di atas; Sabtu dan Ahad di bawah.
+6. Satu perkara besar pada satu masa. Butang yang jarang digunakan disimpan dalam baris yang boleh dibuka.
 
 ## Warna ahli
 
@@ -67,27 +68,25 @@ Tiga warna pertama sudah disemak supaya boleh dibezakan oleh orang yang buta war
 
 ```
 ┌───────────────────────────────────┐
-│ ┌Selasa┐ Selamat pagi, Mak     ⚙  │
-│ │  22  │ 3 hari lagi              │
-│ └ Dis  ┘ cuti Krismas             │
+│ Selamat pagi, Mak     (gambar)  ⚙ │
 ├───────────────────────────────────┤
-│  <  (gambar)  Disember 2026    >  │
-│         Jamadilakhir – Rejab 1448 │
+│  <      Disember  2026         >  │
+│     Jamadilakhir – Rejab 1448     │
 ├───────────────────────────────────┤
 │ Isn          7    14    21    28  │
 │ Sel    1     8    15   [22]   29  │
-│ Rab    2     9    16    23║   30  │
-│ Kha    3    10    17    24║   31  │
-│ Jum    4    11    18   (25)║      │
-│▒Sab    5    12    19    26║ ▒▒▒▒▒▒│
-│▒Ahd    6    13    20    27║ ▒▒▒▒▒▒│
+│ Rab    2     9    16    23•   30  │
+│ Kha    3    10    17    24•   31  │
+│ Jum    4    11    18   (25)•      │
+│ Sab    5    12    19    26•       │
+│ Ahd    6    13    20    27•       │
 ├───────────────────────────────────┤
 │ 23-27  Bercuti  [Ayah] [Mak]      │
 │ (25)   Krismas                    │
 ├───────────────────────────────────┤
 │  Bulan      ( + Tambah )    Tahun │
 └───────────────────────────────────┘
-[22] hari ini  (25) cuti umum  ║ reben  ▒ hujung minggu
+[22] hari ini  (25) cuti umum  •  pelekat acara
 ```
 
 Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu pertama, macam kalendar kuda. Sebulan penuh muat pada skrin 360 x 740 tanpa skrol.
@@ -96,14 +95,14 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 |---|---|
 | Tarikh | Nombor besar, tarikh Islam kecil di bawahnya |
 | Awal bulan Islam | Tulisan tebal, contohnya `1 Rej` |
-| Sabtu dan Ahad | Nombor merah atas jalur merah muda dari hujung ke hujung |
-| Cuti umum | Nombor putih atas bulatan merah; nama ada dalam senarai |
+| Sabtu dan Ahad | Nama hari dan nombor merah |
+| Cuti umum | Nombor putih atas bulatan merah lukisan tangan; nama ada dalam senarai |
 | Cuti sekolah | Jalur kuning turun ke bawah |
 | Ramadan dan Syawal | Tarikh Islam jadi kapsul: hijau dengan tulisan putih untuk Ramadan, oren dengan tulisan hitam untuk Syawal. Petaknya sendiri tak diwarnakan, supaya tak bertindih dengan jalur kuning. Nama bulan Islam di bawah tajuk guna kapsul yang sama. Dalam Tahun, garisan pendek di bawah nombor. Dikira sendiri untuk setiap tahun; ditutup bersama suis Tarikh Islam |
-| Hari ini | Petak biru |
-| Ada acara | Reben ikut warna orang yang ikut |
+| Hari ini | Bulatan biru lukisan tangan |
+| Ada acara | Pelekat ikut jenis aktiviti dan warna orang yang ikut, dengan tali kalau beberapa hari |
 | Hari gaji atau pencen | Titik kelabu |
-| Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara, reben didahulukan |
+| Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara, bendera turun ke bawah pelekat |
 
 **Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan jubin tarikh di kiri. Acara yang dikongsi ada nama orang yang ikut, dan jubinnya dibahagi ikut warna mereka. Acara beberapa hari menyebut kedua-dua hujung: "Rab 23 hingga Ahd 27 Dis (5 hari)". Gambar pertama acara ada di kanan.
 
@@ -128,14 +127,14 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 ## Skrin lain
 
 - **Tahun:** 12 bulan, arah sama dengan skrin Bulan, dengan huruf hari di kiri setiap bulan. Anak panah menukar tahun. Butang "Senarai cuti panjang" di atas.
-- **Butiran hari:** setiap acara dalam satu kad: nama, siapa yang ikut, lembar Dari dan Sampai, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Butang "Tambah pada tarikh ini" di bawah.
+- **Butiran hari:** setiap acara dalam satu tiket: pelekat, nama dan siapa yang ikut di atas garisan koyak, kemudian tarikh mula dan tamat yang disambung tali, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Butang "Tambah pada tarikh ini" di bawah.
 - **Tambah:** lihat "Borang Tambah" di bawah. Padam perlu tekan dua kali. Pilihan ulang tiada dalam borang; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
 - **Tetapan:** dibuka dengan icon di atas kanan skrin Bulan. Bahagian keluarga di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
 - **Keluarga (dalam Tetapan):**
   - Seorang tekan "Buat kod jemputan" dan isi nama. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
   - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi.
   - Orang yang menambah acara boleh menanda sesiapa yang ikut, contohnya Ayah dan Mak. Mereka berkongsi satu acara dan tarikh yang sama, bukan salinan. Kalau orang yang menambah tak ikut, butiran hari menyebut "Ditambah oleh ...".
-  - Selepas masuk keluarga, skrin Bulan menyapa dengan nama: "Selamat pagi, Mak", ikut waktu Malaysia.
+  - Selepas masuk keluarga, skrin Bulan menyapa dengan nama: "Selamat pagi, Mak", ikut waktu Malaysia. Kiraan cuti seterusnya disebut pada cuti itu dalam senarai; yang belum masuk keluarga nampak kiraan itu di atas.
   - Orang yang membuat kod ialah admin: boleh tukar kod, buang ahli dan jadikan orang lain admin. Kod tamat selepas 7 hari, dan ditukar sendiri bila ada ahli dibuang.
   - Acara lama tak dikongsi tanpa ditanya. Setiap acara baru ada pilihan "Kongsi dengan keluarga", ditanda secara default bila sudah masuk.
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
@@ -144,7 +143,8 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - **Aktiviti**, dengan dua icon dalam kotak yang sama: tampal mesej dan scan kad.
   - **Dari** dan **Sampai** sebagai dua lembar, supaya hari dan tarikh kedua-duanya nampak. Butang − dan + menambah atau mengurangkan hari. Tekan lembar untuk memilih tarikh pada kalendar kecil. Bila Dari berubah, Sampai ikut supaya tempohnya kekal.
   - **Siapa ikut?** satu butang bagi setiap ahli. Hanya ada kalau sudah masuk keluarga.
-  - **Masa**, **Tempat** dan **Rujukan** sebagai tiga baris yang tertutup dan menunjukkan isinya. Rujukan mengandungi gambar dan nota.
+  - **Masa**, **Tempat** dan **Rujukan** sebagai tiga jubin. Setiap satu membuka halaman kecil dengan satu butang **Siap** di atas, supaya ia tak tersorok di belakang papan kekunci. Yang sudah diisi jadi baris penuh yang menunjukkan isinya. Rujukan mengandungi gambar dan nota.
+  - **Tempat** memberi cadangan semasa menaip, dengan alamat di bawah setiap nama, dan masih jumpa kalau ejaan tersilap. Nama sendiri seperti "Rumah Tok" tetap boleh disimpan. Carian melalui server sendiri ke Photon (data OpenStreetMap); hanya teks carian dihantar.
   - Butang Simpan sentiasa nampak di bawah.
 - **Tampal mesej:** mesej WhatsApp yang disalin dibaca dalam phone, dan borang yang sama terus terisi. Boleh juga ditampal terus dalam kotak Aktiviti.
   - Nota hanya menyimpan butiran penting yang tiada tempat lain dalam borang: RSVP, nombor telefon, pakaian, tema, barang yang perlu dibawa, dan paling banyak dua link. Mesej asal tak disalin.
@@ -165,20 +165,19 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 
 ## Gaya
 
-- Latar putih, tenang dan mudah dibaca. Bukan krim atau pastel. Kuning pekat hanya pada kepala skrin.
+- Latar putih, tenang dan mudah dibaca. Bukan krim atau pastel, dan jangan flashy.
 - Satu gambar besar potongan kertas setiap bulan: beg sekolah, limau, ketupat, kopi, teratai, durian, kucing, bunga raya, wau, pelita, payung, pantai.
 - Nombor sentiasa paling besar pada setiap tarikh.
-- Tulisan: Rubik sahaja. App ikut saiz tulisan phone, dan disemak sampai 200%.
+- Tulisan: Rubik untuk semua. Mali hanya pada nama bulan dan angka tahun. App ikut saiz tulisan phone, dan disemak sampai 200%.
 - Bendera negeri dilukis ringkas untuk saiz kecil. Jata Kedah dan Kelantan dipermudahkan.
 
 | Guna | Warna |
 |---|---|
-| Tulisan | `#231f20` |
+| Tulisan dan garisan | `#2b252a` |
 | Tarikh Islam dan butiran | `#575157` |
-| Kepala skrin | `#ffd12b` |
+| Potongan kertas belakang nama bulan | `#ffd21f` |
 | Cuti umum, Sabtu dan Ahad | `#c8141c` |
-| Jalur hujung minggu | `#fff0ee` |
-| Cuti sekolah | `#ffe680` |
+| Cuti sekolah | `#ffeb8f` |
 | Hari ini dan butang utama | `#1257b0` |
 | Ramadan | `#0a7d42` |
 | Syawal | `#ff9d1c` |
@@ -227,3 +226,8 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 22 Dis 2026 | Borang Tambah dipermudahkan: dua lembar tarikh, dan butiran lain dalam baris yang tertutup. "Gambar" jadi "Rujukan" |
 | 22 Dis 2026 | Tampal dan Scan jadi icon dalam kotak Aktiviti; menu bawah tinggal tiga. Tetapan pindah ke atas |
 | 22 Dis 2026 | Mesej yang ditampal tak disalin ke Nota; hanya butiran penting disimpan |
+| 22 Dis 2026 | Rupa kalendar asal dikembalikan untuk Bulan dan Tahun: latar putih, tajuk Mali, bulatan lukisan tangan. Fungsi, borang, warna ahli dan susunan minggu daripada reka semula dikekalkan |
+| 22 Dis 2026 | Bahagian atas skrin Bulan dikecilkan jadi satu baris: nama, gambar bulan dan Tetapan. Tarikh besar dibuang kerana hari ini sudah dibulatkan dalam grid |
+| 22 Dis 2026 | Masa, Tempat dan Rujukan jadi jubin dengan halaman sendiri dan butang Siap. Tempat ada cadangan semasa menaip |
+| 22 Dis 2026 | Reben ahli diganti dengan satu titik sehari, dan petunjuk warna di bawah grid dibuang, kerana grid nampak semak |
+| 22 Dis 2026 | Titik diganti dengan pelekat ikut jenis aktiviti, dan tali untuk acara beberapa hari. Kad acara jadi tiket: pelekat dan nama di atas, garisan koyak, kemudian tarikh mula dan tamat yang disambung tali |

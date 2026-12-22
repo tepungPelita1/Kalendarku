@@ -22,5 +22,3 @@ export const warnaAcara = (a: Acara, ahli?: Ahli[]): string[] => {
   const p = peserta(a, ahli), s = saya(ahli)
   return p.length ? [...new Set(p.map((n) => warnaAhli(n, ahli)))] : [s ? warnaAhli(s, ahli) : WARNA[0]]
 }
-/** Latar satu warna, atau dibahagi sama rata kalau beberapa orang ikut serta. */
-export const latar = (w: string[]) => (w.length < 2 ? w[0] : `linear-gradient(115deg, ${w.map((c, i) => `${c} ${(i * 100) / w.length}% ${((i + 1) * 100) / w.length}%`).join(', ')})`)
