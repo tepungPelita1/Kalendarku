@@ -11,7 +11,7 @@ const tutup = async (page: Page) => { await page.getByRole('button', { name: 'Tu
 const tambah = async (page: Page, nama: string, gambar?: Buffer) => {
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
   await page.getByLabel('Aktiviti').fill(nama)
-  if (gambar) { await expect(page.getByLabel('Ambil gambar')).toHaveAttribute('capture', 'environment'); await page.getByLabel('Ambil gambar').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: gambar }); await expect(page.getByRole('img', { name: 'Gambar 1' })).toBeVisible() }
+  if (gambar) { await page.getByRole('button', { name: /^Rujukan: / }).click(); await expect(page.getByLabel('Ambil gambar')).toHaveAttribute('capture', 'environment'); await page.getByLabel('Ambil gambar').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: gambar }); await expect(page.getByRole('img', { name: 'Gambar 1' })).toBeVisible() }
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
@@ -45,21 +45,31 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await expect(b.locator('.senarai img.foto')).toBeVisible()
   await expect(b.locator('.sapa')).toHaveText(/^Selamat (pagi|tengah hari|petang|malam), Mak$/)
   await expect(a.locator('.sapa')).toHaveText(/, Abang$/)
-  await expect(b.locator('.senarai .milik')).toContainText('Aktiviti Abang')
-  await expect(a.locator('.senarai .milik')).toContainText('Aktiviti anda')
-  await expect(a.locator('.senarai button', { hasText: 'Acara peribadi lama' }).locator('.milik')).toHaveCount(0)
+  await expect(b.locator('.senarai .orang')).toHaveText('Abang')
+  await expect(a.locator('.senarai .orang')).toHaveText('Abang')
+  await expect(a.locator('.senarai button', { hasText: 'Acara peribadi lama' }).locator('.orang')).toHaveCount(0)
   await b.screenshot({ path: 'test-results/milik.png' })
 
   await tambah(b, 'Hari jadi Mak')
   await expect(async () => { await segar(a); await expect(a.locator('.senarai')).toContainText('Hari jadi Mak', { timeout: 500 }) }).toPass()
   await a.locator('.senarai button', { hasText: 'Hari jadi Mak' }).click()
-  await expect(a.getByRole('dialog')).toContainText('Aktiviti Mak')
+  await expect(a.locator('dialog section.acara', { hasText: 'Hari jadi Mak' }).locator('.orang')).toHaveText('Mak')
   await a.getByRole('button', { name: 'Ubah Hari jadi Mak' }).click()
-  await expect(a.getByText('Ini aktiviti Mak. Perubahan nampak')).toBeVisible()
-  await a.getByLabel('Tempat').fill('Rumah')
+  // Tambah Abang pada aktiviti Mak: kedua-duanya kongsi tarikh yang sama, dengan warna masing-masing
+  await expect(a.getByRole('button', { name: 'Mak', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await a.getByRole('button', { name: 'Mak', exact: true }).click()
+  await a.getByRole('button', { name: 'Simpan' }).click()
+  await expect(a.getByRole('alert')).toHaveText('Pilih siapa yang ikut.')
+  await a.getByRole('button', { name: 'Mak', exact: true }).click()
+  await a.getByRole('button', { name: 'Abang', exact: true }).click()
+  await a.getByRole('button', { name: /^Tempat: / }).click()
+  await a.getByLabel('Nama tempat').fill('Rumah')
   await a.getByRole('button', { name: 'Simpan' }).click()
   await expect(async () => { await segar(b); await expect(b.locator('.senarai')).toContainText('Rumah', { timeout: 500 }) }).toPass()
-  await expect(b.locator('.senarai button', { hasText: 'Hari jadi Mak' }).locator('.milik')).toContainText('Aktiviti anda') // pemilik tak bertukar
+  await expect(b.locator('.senarai button', { hasText: 'Hari jadi Mak' }).locator('.orang > span')).toHaveText(['Abang', 'Mak'])
+  const warna = (p: Page) => p.locator('.senarai button', { hasText: 'Hari jadi Mak' }).locator('.orang > span').evaluateAll((e) => e.map((x) => getComputedStyle(x).backgroundColor))
+  expect(new Set(await warna(a)).size).toBe(2)
+  expect(await warna(b)).toEqual(await warna(a)) // warna sama di semua phone
   await a.locator('.senarai button', { hasText: 'Hari jadi Mak' }).click()
   await a.getByRole('button', { name: 'Padam Hari jadi Mak' }).click()
   await a.getByRole('button', { name: 'Betul padam Hari jadi Mak?' }).click()

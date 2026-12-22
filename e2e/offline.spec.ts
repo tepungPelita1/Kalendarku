@@ -3,6 +3,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { extname } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { scan as bukaScan } from './roda'
 
 // Server sendiri, supaya ujian boleh mematikannya dan menukar versi app
 const JENIS: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' }
@@ -32,7 +33,7 @@ test('kalendar penuh masih keluar bila server mati', async ({ page }) => {
   await expect(page.locator('.tarikh')).not.toHaveCount(0)
   for (let i = 0; i < 12; i++) {
     await page.getByRole('button', { name: 'Bulan seterusnya' }).click()
-    expect(await page.locator('.gambar img').evaluateAll((x) => Promise.all((x as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))))).toEqual([true, true])
+    expect(await page.locator('.gambar').evaluateAll((x) => Promise.all((x as HTMLImageElement[]).map((i) => i.decode().then(() => i.naturalWidth > 0, () => false))))).toEqual([true])
   }
   await page.evaluate(() => document.fonts.ready)
   expect(await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'error').length)).toBe(0)
@@ -48,10 +49,10 @@ test('scan kad jalan tanpa internet selepas kali pertama', async ({ page }) => {
   const buffer = await p.screenshot()
   await p.close()
   const scan = async () => {
-    await page.getByRole('button', { name: 'Scan' }).click()
+    await bukaScan(page)
     await page.getByLabel('Pilih gambar dari phone').setInputFiles({ name: 'kad.png', mimeType: 'image/png', buffer })
-    await expect(page.getByRole('button', { name: /^Tarikh: / })).toHaveText('Sab, 13 Feb 2027', { timeout: 15_000 })
-    await expect(page.getByRole('button', { name: /^Masa: / })).toHaveText('8.30 malam')
+    await expect(page.getByRole('button', { name: /^Dari: / })).toHaveAccessibleName('Dari: Sab, 13 Februari 2027', { timeout: 15_000 })
+    await expect(page.getByRole('button', { name: /^Masa: / })).toHaveAccessibleName('Masa: 8.30 malam')
     await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Kesyukuran')
   }
   await scan()

@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { warnaAhli } from '../lib/ahli'
 import { bacaKod, keluar, linkJemputan, sertai, urusAhli, type Hasil } from '../lib/keluarga'
 import { muatAcara, type Keluarga as K } from '../lib/simpanan'
 import { hariIni, pendek } from '../lib/tarikh'
@@ -62,7 +63,7 @@ function Ahli({ k, hasil, ubah }: Props & { k: K }) {
     <div>
       {k.ahli.map((a) => (
         <div class="ahli" key={a.id}>
-          <span>{a.nama}{a.saya && ' (anda)'}{a.admin && <small>Admin</small>}</span>
+          <i style={{ background: warnaAhli(a.nama, k.ahli) }} /><span>{a.nama}{a.saya && ' (anda)'}{a.admin && <small>Admin</small>}</span>
           {saya?.admin && !a.saya && <>
             {!a.admin && <button class="teks" aria-label={`Jadikan ${a.nama} admin`} onClick={() => buat(() => urusAhli('ahli', { id: a.id, aksi: 'admin' }))}>Jadikan admin</button>}
             <button class="teks padam" aria-label={pasti === a.id ? `Betul buang ${a.nama}?` : `Buang ${a.nama}`} onClick={() => (pasti === a.id ? buat(() => urusAhli('ahli', { id: a.id, aksi: 'buang' }), 'Sudah dibuang, dan kod jemputan ditukar.') : setPasti(a.id))}>{pasti === a.id ? 'Betul buang?' : 'Buang'}</button>

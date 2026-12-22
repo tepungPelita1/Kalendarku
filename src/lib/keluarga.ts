@@ -32,7 +32,7 @@ export function gabungAcara(sini: Acara[], server: Jawapan['acara'], belum: Set<
 }
 
 /** Berhenti berkongsi. Acara kekal dalam phone ini sebagai acara biasa. */
-export const lupakan = () => { simpanAcara(muatAcara().map(({ kongsi: _, oleh: __, ...a }) => a)); simpanKeluarga(null) }
+export const lupakan = () => { simpanAcara(muatAcara().map(({ kongsi: _, oleh: __, siapa: ___, ...a }) => a)); simpanKeluarga(null) }
 
 async function sekali(): Promise<{ hasil: Hasil; lagi: boolean }> {
   const k = muatKeluarga(), sini = new Map(muatAcara().map((a) => [a.id, a]))

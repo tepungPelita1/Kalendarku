@@ -94,10 +94,10 @@ export function bacaMesej(mentah: string, kini: Tarikh): Mesej {
   return { hasil: Object.fromEntries(Object.entries(hasil).filter(([, v]) => v)), link: cariLink(mentah), relatif: !!relatif }
 }
 
-/** Mesej asal untuk Nota. Kalau terlalu panjang, link di hujungnya tetap disimpan. */
-export const notaMesej = (s: string, had = 1000) => {
-  const t = s.trim()
-  if (t.length <= had) return t
-  const tinggal = cariLink(t).filter((l) => !t.slice(0, had - 200).includes(l)).slice(0, 2).join('\n').slice(0, 198)
-  return t.slice(0, had - tinggal.length - 2).trimEnd() + '…' + (tinggal && '\n' + tinggal)
+const PENTING = /rsvp|hubungi|contact|whats ?app|pakaian|dress ?code|(?<![\p{L}])(?:tema|bawa|tel|sahkan)(?![\p{L}])/iu, TELEFON = /(?:\+?6)?0\d{1,2}[\s-]?\d{3,4}[\s-]?\d{3,4}(?!\d)/
+/** Rujukan daripada mesej: hanya yang tiada tempat lain dalam borang (nombor telefon, RSVP, pakaian dan link). Aktiviti, tarikh, masa dan tempat tak diulang. */
+export const notaMesej = (s: string) => {
+  const b = bersih(s), kekal = b.map((x, i) => PENTING.test(x) || TELEFON.test(x) || (/(?:rsvp|hubungi|pakaian|tema)\s*[:\-–]?$/i.test(b[i - 1] ?? '') && !!x))
+  const baris = b.filter((x, i) => kekal[i] && x.length <= 160).map((x) => x.replace(/^[^\p{L}\p{N}+(]+/u, '')).filter(Boolean).slice(0, 5)
+  return [...new Set(baris), ...cariLink(s).filter((l) => l.length <= 300).slice(0, 2)].join('\n').slice(0, 1000)
 }

@@ -16,11 +16,12 @@ export const muatTetapan = (): Tetapan => {
 }
 export const simpanTetapan = (t: Tetapan) => letak(K.tetapan, t)
 
-export const acaraSah = (a: Acara) => !!a && typeof a.id === 'string' && typeof a.nama === 'string' && sah(a.mula) && sah(a.tamat) && ['masa', 'tempat', 'nota', 'warna'].every((k) => typeof a[k as keyof Acara] === 'string') && ['', 'bulan', 'tahun'].includes(a.ulang) && (a.gambar === undefined || (Array.isArray(a.gambar) && a.gambar.every((g) => typeof g === 'string'))) && [undefined, true].includes(a.kongsi) && ['undefined', 'string'].includes(typeof a.oleh)
+export const acaraSah = (a: Acara) => !!a && typeof a.id === 'string' && typeof a.nama === 'string' && sah(a.mula) && sah(a.tamat) && ['masa', 'tempat', 'nota'].every((k) => typeof a[k as keyof Acara] === 'string') && ['', 'bulan', 'tahun'].includes(a.ulang) && (a.gambar === undefined || (Array.isArray(a.gambar) && a.gambar.every((g) => typeof g === 'string'))) && [undefined, true].includes(a.kongsi) && ['undefined', 'string'].includes(typeof a.oleh) && (a.siapa === undefined || (Array.isArray(a.siapa) && a.siapa.every((s) => typeof s === 'string')))
 export const muatAcara = (): Acara[] => { const x = ambil(K.acara); return Array.isArray(x) ? x.filter(acaraSah) : [] }
 export const simpanAcara = (a: Acara[]) => letak(K.acara, a)
 
-export type Ahli = { id: number; nama: string; admin: boolean; saya: boolean }
+/** warna = nombor tetap yang diberi server semasa ahli masuk. */
+export type Ahli = { id: number; nama: string; admin: boolean; saya: boolean; warna?: number }
 /** Keahlian phone ini. sejak = perubahan terakhir yang sudah diterima; belum = id acara yang belum dihantar. */
 export type Keluarga = { sejak: number; belum: string[]; ahli: Ahli[]; kod: { kod: string; tamat: number } | null }
 export const muatKeluarga = (): Keluarga | null => { const x = ambil(K.keluarga) as Keluarga | null; return x && typeof x === 'object' && Number.isInteger(x.sejak) && Array.isArray(x.belum) && Array.isArray(x.ahli) ? x : null }

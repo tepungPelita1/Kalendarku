@@ -3,9 +3,10 @@ import d26 from '../src/data/cuti-2026.json'
 import d27 from '../src/data/cuti-2027.json'
 import type { Acara } from '../src/lib/acara'
 import { gabung, type DataTahun } from '../src/lib/cuti'
-import { butirHari, hariKhas, jalur, pemilik, petak, senaraiBulan } from '../src/lib/kandungan'
+import { butirHari, hariKhas, jalur, petak, reben, senaraiBulan } from '../src/lib/kandungan'
+import { latar, peserta, WARNA, warnaAcara } from '../src/lib/ahli'
 import { ASAL } from '../src/lib/simpanan'
-import { geserBulan, hariDalamBulan, hariKe, ucapan } from '../src/lib/tarikh'
+import { barisHari, geserBulan, hariDalamBulan, ucapan } from '../src/lib/tarikh'
 
 const data = gabung([d26, d27] as DataTahun[])
 const acara: Acara[] = [
@@ -17,7 +18,7 @@ const x = { data, acara, tetapan: ASAL }, tutup = { ...ASAL, sekolah: false, per
 test('senarai bulan, termasuk tempoh yang melepasi hujung bulan', () => {
   const b = senaraiBulan('2027-03', x)
   expect(b.find((r) => r.jenis === 'sekolah')).toMatchObject({ teks: '6–14', nota: '6 hingga 14 Mac (9 hari)' })
-  expect(b.find((r) => r.nama === 'Bercuti')).toMatchObject({ teks: '30–31', nota: '30 Mac hingga 2 April (4 hari)' })
+  expect(b.find((r) => r.nama === 'Bercuti')).toMatchObject({ teks: '30–31', nota: 'Sel 30 Mac hingga Jum 2 Apr (4 hari)' })
   expect(senaraiBulan('2027-04', x).find((r) => r.nama === 'Bercuti')).toMatchObject({ teks: '1–2', hari: '2027-04-01' })
   expect(senaraiBulan('2027-02', x).filter((r) => r.nama === 'Bil').map((r) => r.teks)).toEqual(['28'])
   expect(b.map((r) => r.hari)).toEqual(b.map((r) => r.hari).sort())
@@ -33,18 +34,21 @@ test('Tetapan membuang info dari senarai dan butiran', () => {
 
 test('setiap tarikh dapat petak sendiri pada baris harinya', () => {
   for (let b = '2026-12'; b < '2033-01'; b = geserBulan(b, 1)) {
-    const p = hariDalamBulan(b).map((d) => { expect(petak(d).baris).toBe(hariKe(d)); return JSON.stringify(petak(d)) })
+    const p = hariDalamBulan(b).map((d) => { expect(petak(d).baris).toBe(barisHari(d)); return JSON.stringify(petak(d)) })
     expect(new Set(p).size, b).toBe(p.length)
   }
 })
 
 test('hujung jalur cuti sekolah', () => {
-  expect(jalur('2027-03-06', data)).toEqual({ atas: true, bawah: true })
-  expect(jalur('2027-03-07', data)).toEqual({ atas: true, bawah: false })
+  expect(petak('2027-03-01')).toEqual({ baris: 0, lajur: 0 }) // Isnin di atas
+  expect(petak('2027-03-07').baris).toBe(6)
+  expect(jalur('2027-03-06', data)).toEqual({ atas: true, bawah: false })
+  expect(jalur('2027-03-07', data)).toEqual({ atas: false, bawah: true })
+  expect(jalur('2027-03-08', data)).toEqual({ atas: true, bawah: false })
   expect(jalur('2027-03-10', data)).toEqual({ atas: false, bawah: false })
-  expect(jalur('2027-03-14', data)).toEqual({ atas: true, bawah: true })
+  expect(jalur('2027-03-14', data)).toEqual({ atas: false, bawah: true })
   expect(jalur('2027-03-15', data)).toBeNull()
-  expect(jalur('2027-05-31', data)).toEqual({ atas: false, bawah: true })
+  expect(jalur('2027-05-31', data)).toEqual({ atas: true, bawah: true })
 })
 
 test('hari Ramadan dan Syawal', () => {
@@ -63,17 +67,36 @@ test('hari Ramadan dan Syawal', () => {
   expect(jumlah).toBeLessThanOrEqual(9 * 30)
 })
 
-test('pemilik aktiviti dan sapaan', () => {
-  const orang = (...n: string[]) => n.map((nama, i) => ({ id: i, nama, admin: !i, saya: !i })), a = { ...acara[0], kongsi: true as const }
-  expect(pemilik({ ...a, oleh: 'Mak' }, orang('Abang', 'Mak'))).toBe('Mak')
-  expect(pemilik({ ...a, oleh: 'Abang' }, orang('Abang', 'Mak'))).toBe('anda')
-  expect(pemilik(a, orang('Abang'))).toBe('anda') // belum dihantar
-  expect(pemilik({ ...a, oleh: 'Mak' }, orang('Mak', 'Mak'))).toBe('Mak')
-  expect(pemilik(acara[0], orang('Abang'))).toBeUndefined() // tak dikongsi
-  expect(pemilik({ ...a, oleh: 'Mak' })).toBeUndefined()
-  const y = { ...x, acara: [{ ...a, oleh: 'Mak' }], ahli: orang('Abang', 'Mak') }
-  expect(senaraiBulan('2027-03', y).find((r) => r.nama === 'Bercuti')!.pemilik).toBe('Mak')
-  expect(butirHari('2027-03-31', y)[0].pemilik).toBe('Mak')
+const orang = (...n: string[]) => n.map((nama, i) => ({ id: i, nama, admin: !i, saya: !i, warna: i }))
+test('siapa ikut, dan warna tetap setiap ahli', () => {
+  const o = orang('Abang', 'Ayah', 'Mak'), a: Acara = { ...acara[0], kongsi: true, oleh: 'Abang' }
+  expect(peserta(a, o)).toEqual(['Abang']) // acara lama tanpa senarai: pemiliknya sahaja
+  expect(peserta({ ...a, oleh: undefined }, o)).toEqual(['Abang']) // belum dihantar
+  expect(peserta({ ...a, siapa: ['Mak', 'Ayah', 'Mak'] }, o)).toEqual(['Ayah', 'Mak'])
+  expect(peserta({ ...a, kongsi: undefined }, o)).toEqual([])
+  expect(peserta(a)).toEqual([])
+  expect(warnaAcara({ ...a, siapa: ['Mak', 'Ayah'] }, o)).toEqual([WARNA[1], WARNA[2]])
+  expect(warnaAcara({ ...a, siapa: ['Mak'] }, o.slice(1))).toEqual([WARNA[2]]) // ahli lain keluar: warna Mak kekal
+  expect(WARNA).not.toContain(warnaAcara({ ...a, siapa: ['Bekas'] }, o)[0])
+  expect(warnaAcara(acara[0])).toEqual([WARNA[0]])
+  expect(latar(['#111', '#222'])).toBe('linear-gradient(115deg, #111 0% 50%, #222 50% 100%)')
+  const y = { ...x, acara: [{ ...a, siapa: ['Ayah', 'Mak'] }], ahli: o }
+  expect(senaraiBulan('2027-03', y).find((r) => r.nama === 'Bercuti')!.siapa).toEqual(['Ayah', 'Mak'])
+  expect(butirHari('2027-03-31', y)[0].siapa).toEqual(['Ayah', 'Mak'])
+})
+
+test('reben bersambung ikut hari, dan setiap ahli kekal di lorong sendiri', () => {
+  const o = orang('Abang', 'Ayah', 'Mak'), a = (id: string, mula: string, tamat: string, siapa: string[]): Acara => ({ ...acara[0], id, mula, tamat, siapa, kongsi: true })
+  const r = reben('2027-03', { ahli: o, acara: [a('1', '2027-03-06', '2027-03-08', ['Ayah', 'Mak']), a('2', '2027-03-16', '2027-03-16', ['Mak']), a('3', '2027-03-17', '2027-03-17', ['Mak'])] })
+  const A = WARNA[1], M = WARNA[2]
+  expect(r.get('2027-03-06')).toEqual([{ warna: A, atas: false, bawah: true }, { warna: M, atas: false, bawah: true }])
+  expect(r.get('2027-03-07')![0]).toEqual({ warna: A, atas: true, bawah: false }) // Ahad di hujung lajur
+  expect(r.get('2027-03-08')![1]).toEqual({ warna: M, atas: false, bawah: false }) // Isnin lajur baru
+  expect(r.get('2027-03-16')).toEqual([null, { warna: M, atas: false, bawah: false }]) // acara lain esoknya tak disambung
+  expect(r.has('2027-03-09')).toBe(false)
+})
+
+test('sapaan ikut waktu Malaysia', () => {
   expect(['00:30', '11:59', '12:00', '14:00', '19:00', '23:59'].map((j) => ucapan(new Date(`2027-03-01T${j}:00+08:00`)))).toEqual(['pagi', 'pagi', 'tengah hari', 'petang', 'malam', 'malam'].map((s) => 'Selamat ' + s))
 })
 

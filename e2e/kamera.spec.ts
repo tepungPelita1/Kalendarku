@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium, expect, test, type Page } from '@playwright/test'
 import QR from 'qrcode'
+import { scan as bukaScan } from './roda'
 
 /** Video kamera palsu: satu QR hitam putih di tengah bingkai 640x480 (format Y4M). */
 function video(nama: string, isi: string) {
@@ -21,18 +22,18 @@ const denganKamera = (tajuk: string, nama: string, isi: string, uji: (page: Page
 
 denganKamera('halakan kamera pada QR mengisi borang', 'acara', 'BEGIN:VEVENT\nSUMMARY:Kenduri Aina\nDTSTART:20270213T030000Z\nLOCATION:Dewan Melati\nEND:VEVENT', async (page) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Scan' }).click()
+  await bukaScan(page)
   await expect(page.getByRole('dialog', { name: 'Semak acara' })).toBeVisible({ timeout: 12_000 })
   await expect(page.getByLabel('Aktiviti')).toHaveValue('Kenduri Aina')
-  await expect(page.getByRole('button', { name: /^Tarikh: / })).toHaveText('Sab, 13 Feb 2027')
-  await expect(page.getByRole('button', { name: /^Masa: / })).toHaveText('11 pagi')
-  await expect(page.getByLabel('Tempat')).toHaveValue('Dewan Melati')
+  await expect(page.getByRole('button', { name: /^Dari: / })).toHaveAccessibleName('Dari: Sab, 13 Februari 2027')
+  await expect(page.getByRole('button', { name: /^Masa: / })).toHaveAccessibleName('Masa: 11 pagi')
+  await expect(page.getByLabel('Nama tempat')).toHaveValue('Dewan Melati')
 })
 
 denganKamera('DuitNow ditolak dengan penjelasan, dan kamera dimatikan bila ditutup', 'bayar', '00020101021126580014A000000615000101065887340212', async (page) => {
   await page.addInitScript(() => { const a = navigator.mediaDevices, b = a.getUserMedia.bind(a); a.getUserMedia = async (x) => { const s = await b(x); (window as unknown as { arus: MediaStream }).arus = s; return s } })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Scan' }).click()
+  await bukaScan(page)
   await expect(page.getByRole('alert')).toContainText('QR bayaran', { timeout: 12_000 })
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await expect.poll(() => page.evaluate(() => (window as unknown as { arus: MediaStream }).arus.getTracks().every((t) => t.readyState === 'ended')), { timeout: 1000 }).toBe(true)
@@ -41,7 +42,7 @@ denganKamera('DuitNow ditolak dengan penjelasan, dan kamera dimatikan bila ditut
 test('tanpa kebenaran kamera, gambar masih boleh dipilih', async ({ page }) => {
   await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', 'NotAllowedError')) })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Scan' }).click()
+  await bukaScan(page)
   await expect(page.getByText('Kamera tak dapat dibuka.')).toBeVisible()
   await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()
 })

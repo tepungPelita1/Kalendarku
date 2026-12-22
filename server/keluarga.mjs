@@ -19,10 +19,10 @@ const idSah = (x) => typeof x === 'string' && /^[a-z0-9-]{8,60}$/.test(x)
 /** Hanya medan yang dikenali, dalam had saiz. null kalau tak boleh dipakai. */
 export function bersih(a) {
   if (!a || typeof a !== 'object' || !idSah(a.id) || !teks(a.nama, 80) || !tarikh(a.mula) || !tarikh(a.tamat) || a.tamat < a.mula) return null
-  const gambar = Array.isArray(a.gambar) ? a.gambar.filter(idSah).slice(0, 10) : []
+  const gambar = Array.isArray(a.gambar) ? a.gambar.filter(idSah).slice(0, 10) : [], siapa = Array.isArray(a.siapa) ? [...new Set(a.siapa.map((s) => teks(s, 30)).filter(Boolean))].slice(0, 30) : []
   return {
     id: a.id, nama: teks(a.nama, 80), mula: a.mula, tamat: a.tamat, masa: /^\d\d:\d\d$/.test(a.masa) ? a.masa : '', tempat: teks(a.tempat, 160), nota: teks(a.nota, 1000),
-    ulang: ['bulan', 'tahun'].includes(a.ulang) ? a.ulang : '', warna: /^#[\da-f]{6}$/i.test(a.warna) ? a.warna : '#0b8a45', ...(gambar.length && { gambar }),
+    ulang: ['bulan', 'tahun'].includes(a.ulang) ? a.ulang : '', warna: /^#[\da-f]{6}$/i.test(a.warna) ? a.warna : '#0b8a45', ...(gambar.length && { gambar }), ...(siapa.length && { siapa }),
   }
 }
 
@@ -43,19 +43,32 @@ export function cipta(folder, had = {}) {
   const buangFoto = (k, id) => { q('DELETE FROM gambar WHERE keluarga = ? AND id = ?').run(k, id); void rm(letak(k, id), { force: true }).catch(() => {}) }
   const buangKeluarga = (k) => { q('DELETE FROM keluarga WHERE id = ?').run(k); rmSync(`${folder}/gambar/${k}`, { recursive: true, force: true }) }
 
+  /** Warna tetap setiap ahli: nombor terkecil yang belum diguna. Nama yang sama ialah orang yang sama di phone lain. */
+  const warnaBaru = (k, nama) => {
+    const ada = q('SELECT nama, warna FROM ahli WHERE keluarga = ? AND warna IS NOT NULL').all(k), guna = new Set(ada.map((a) => a.warna))
+    let w = 0
+    while (guna.has(w)) w++
+    return ada.find((a) => a.nama === nama)?.warna ?? w
+  }
+  // Database sebelum ada warna ahli: tambah lajur, dan beri warna ikut susunan mereka masuk
+  if (!q("SELECT 1 FROM pragma_table_info('ahli') WHERE name = 'warna'").get()) urus(() => {
+    db.exec('ALTER TABLE ahli ADD COLUMN warna INTEGER')
+    for (const a of q('SELECT id, keluarga, nama FROM ahli ORDER BY id').all()) q('UPDATE ahli SET warna = ? WHERE id = ?').run(warnaBaru(a.keluarga, a.nama), a.id)
+  })
+
   const kodBaru = (k) => {
     const kod = Array.from({ length: 8 }, () => HURUF[randomInt(HURUF.length)]).join('')
     q('UPDATE keluarga SET kod = ?, tamat = ? WHERE id = ?').run(kod, Date.now() + H.kod, k)
   }
   const ahliBaru = (k, nama, admin) => {
     const token = randomBytes(32).toString('base64url')
-    q('INSERT INTO ahli (keluarga, nama, admin, token, nampak) VALUES (?, ?, ?, ?, ?)').run(k, nama, admin ? 1 : 0, cincang(token), Date.now())
+    q('INSERT INTO ahli (keluarga, nama, admin, token, nampak, warna) VALUES (?, ?, ?, ?, ?, ?)').run(k, nama, admin ? 1 : 0, cincang(token), Date.now(), warnaBaru(k, nama))
     return token
   }
   const keadaan = (saya) => {
     const k = q('SELECT kod, tamat FROM keluarga WHERE id = ?').get(saya.keluarga)
     return {
-      ahli: q('SELECT id, nama, admin FROM ahli WHERE keluarga = ? ORDER BY id').all(saya.keluarga).map((a) => ({ id: a.id, nama: a.nama, admin: !!a.admin, saya: a.id === saya.id })),
+      ahli: q('SELECT id, nama, admin, warna FROM ahli WHERE keluarga = ? ORDER BY id').all(saya.keluarga).map((a) => ({ id: a.id, nama: a.nama, admin: !!a.admin, saya: a.id === saya.id, warna: a.warna })),
       kod: saya.admin && k.kod && k.tamat > Date.now() ? { kod: k.kod, tamat: k.tamat } : null,
     }
   }

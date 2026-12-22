@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { medan, putar } from './roda'
+import { medan, pilihTarikh, putarMasa, scan } from './roda'
 
 const buka = async (page: Page, masa = '2026-12-21T10:00:00+08:00') => {
   await page.clock.install({ time: new Date(masa) })
@@ -24,7 +24,7 @@ test.afterEach(() => expect(ralat).toEqual([]))
 
 test('hari ini dan cuti seterusnya ikut waktu Malaysia', async ({ page }) => {
   await buka(page, '2026-12-21T00:30:00+08:00') // masih 20 Disember di New York
-  await expect(page.locator('.atas')).toContainText('Isnin21 Disember4 hari lagi cuti Krismas')
+  await expect(page.locator('.atas')).toContainText('Isnin21Disember4 hari lagi cuti Krismas')
   await expect(page.locator('[aria-current=date]')).toHaveAccessibleName(/^Isnin, 21 Disember 2026.*hari ini$/)
 })
 
@@ -123,22 +123,21 @@ test('cuti sekolah boleh ditutup dan pilihan diingat', async ({ page }) => {
 test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
   await buka(page)
   await tarikh(page, 'Rabu, 23 Disember 2026').click()
-  await page.getByRole('button', { name: '+ Tambah pada tarikh ini' }).click()
+  await page.getByRole('button', { name: 'Tambah pada tarikh ini' }).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('alert')).toHaveText('Isi aktiviti dahulu.')
   await page.getByLabel('Aktiviti').fill('Bercuti <b>Melaka</b>')
-  await expect(medan(page, 'Tarikh')).toHaveText('Rab, 23 Dis 2026')
+  await expect(medan(page, 'Dari')).toHaveAccessibleName('Dari: Rab, 23 Disember 2026')
   await expect(page.getByLabel('Nota')).toBeHidden()
-  await page.getByText('Butiran lain').click()
-  await putar(page, 'Sampai', { Hari: '22' })
-  await page.getByRole('button', { name: 'Simpan' }).click()
-  await expect(page.getByRole('alert')).toContainText('selepas tarikh mula')
-  await putar(page, 'Sampai', { Hari: '24' })
-  await putar(page, 'Masa', { Jam: '3', Minit: '30', 'Pagi atau petang': 'petang' })
+  await expect(page.locator('form button:visible')).toHaveCount(10) // borang kosong tak boleh jadi penuh dengan butang semula
+  await expect(page.getByRole('button', { name: 'Kurang sehari' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Tambah sehari' }).click()
+  await expect(medan(page, 'Sampai')).toHaveAccessibleName('Sampai: Kha, 24 Disember 2026')
+  await putarMasa(page, { Jam: '3', Minit: '30', 'Pagi atau petang': 'petang' })
+  await medan(page, 'Tempat').click()
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveCount(0)
-  await page.getByLabel('Tempat').fill('Hotel & Spa')
+  await page.getByLabel('Nama tempat').fill('Hotel & Spa')
   await expect(page.getByRole('link', { name: 'Buka di Google Maps' })).toHaveAttribute('href', /query=Hotel%20%26%20Spa$/)
-  await page.locator('.warna label').nth(1).click()
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await muatSemula(page)
@@ -147,10 +146,10 @@ test('tambah, ubah dan padam acara sendiri', async ({ page }) => {
 
   await tarikh(page, 'Khamis, 24 Disember 2026').click()
   await expect(page.getByRole('dialog')).toContainText('3.30 petang')
-  expect((await page.getByRole('button', { name: 'Ubah' }).boundingBox())!.height).toBeLessThan(46) // satu baris sahaja
+  expect((await page.getByRole('button', { name: 'Ubah' }).boundingBox())!.height).toBeLessThan(50) // satu baris sahaja
   await page.getByRole('button', { name: 'Ubah' }).click()
   await expect(page.getByLabel('Aktiviti')).toHaveValue('Bercuti <b>Melaka</b>')
-  await expect(page.getByLabel('Oren')).toBeChecked()
+  await expect(page.getByRole('radio')).toHaveCount(0) // warna ikut ahli, tak boleh dipilih
   await expect(page.getByLabel('Ulang')).toHaveCount(0)
   await page.getByLabel('Aktiviti').fill('Cuti Melaka')
   await page.getByRole('button', { name: 'Simpan' }).click()
@@ -166,7 +165,6 @@ test('acara berulang dari versi lama kekal berulang selepas diubah', async ({ pa
   await muatSemula(page)
   await tarikh(page, 'Rabu, 23 Disember 2026').click()
   await page.getByRole('button', { name: 'Ubah' }).click()
-  await page.getByText('Butiran lain').click()
   await expect(page.getByText('Acara ini berulang setiap bulan.')).toBeVisible()
   await expect(medan(page, 'Sampai')).toHaveCount(0)
   await page.getByLabel('Aktiviti').fill('Bayar bil')
@@ -194,55 +192,60 @@ test('Ramadan dan Syawal berwarna, dan ikut suis tarikh Islam', async ({ page })
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()
   await expect(page.locator('.mini .ramadan')).toHaveCount(30)
   await expect(page.locator('.mini .syawal')).toHaveCount(29)
+  await page.getByRole('button', { name: 'Bulan', exact: true }).click()
   await page.getByRole('button', { name: 'Tetapan' }).click()
   await page.getByText('Tarikh Islam').click()
   await page.getByRole('button', { name: 'Tutup' }).click()
   await expect(page.locator('.pentas').locator('.ramadan, .syawal')).toHaveCount(0)
 })
 
-test('roda tarikh: hujung bulan, tarikh jauh, dan tempoh percutian kekal', async ({ page }) => {
+test('dua kad tarikh: tempoh kekal, tarikh jauh, dan tamat tak boleh sebelum mula', async ({ page }) => {
   await buka(page, '2027-01-31T10:00:00+08:00')
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
-  const t = medan(page, 'Tarikh'), lajur = (n: string, i: number) => page.getByRole('spinbutton', { name: n }).evaluate((e, i) => { e.scrollTop = i * 44 }, i)
-  await expect(t).toHaveText('Ahd, 31 Jan 2027')
-  await t.click()
-  await lajur('Bulan', 1)
-  await expect(t).toHaveText('Ahd, 28 Feb 2027')
-  await expect(page.getByRole('spinbutton', { name: 'Hari' }).locator('div')).toHaveCount(28)
-  await lajur('Bulan', 2)
-  await expect(t).toHaveText('Rab, 31 Mac 2027') // 31 diingat semula selepas melintas Februari
-  await lajur('Tahun', 2)
-  await lajur('Bulan', 1)
-  await expect(t).toHaveText('Sel, 29 Feb 2028')
-  await page.getByRole('spinbutton', { name: 'Hari' }).press('ArrowUp')
-  await expect(t).toHaveText('Isn, 28 Feb 2028')
-  await page.getByText('Butiran lain').click()
-  await putar(page, 'Sampai', { Bulan: 'Mac', Hari: '1' })
-  await putar(page, 'Tarikh', { Bulan: 'April', Hari: '10' })
-  await expect(medan(page, 'Sampai')).toHaveText('Rab, 12 Apr 2028')
+  await expect(medan(page, 'Dari')).toHaveAccessibleName('Dari: Ahd, 31 Januari 2027')
+  await pilihTarikh(page, 'Sampai', 'Selasa, 2 Februari 2027', '2027-02')
+  await expect(page.locator('output')).toHaveText('3 hari')
+  await pilihTarikh(page, 'Dari', 'Isnin, 10 April 2028', '2028-04')
+  await expect(medan(page, 'Sampai')).toHaveAccessibleName('Sampai: Rab, 12 April 2028')
   await medan(page, 'Sampai').click()
-  await page.getByRole('button', { name: 'Buang tarikh' }).click()
-  await expect(medan(page, 'Sampai')).toHaveText('Pilih')
+  const k = page.locator('.pilih-tarikh')
+  await expect(k.getByRole('button', { name: 'Ahad, 9 April 2028' })).toBeDisabled()
+  await expect(k.getByRole('button', { name: 'Bulan sebelum' })).toBeDisabled()
+  await expect(k.locator('.antara')).toHaveCount(3)
+  await k.getByRole('button', { name: 'Bulan seterusnya' }).click()
+  await k.getByRole('button', { name: 'Isnin, 1 Mei 2028' }).click()
+  await expect(page.locator('output')).toHaveText('22 hari')
+  await pilihTarikh(page, 'Sampai', 'Isnin, 10 April 2028', '2028-04')
   await page.getByLabel('Aktiviti').fill('Umrah')
   await page.getByRole('button', { name: 'Simpan' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('April 2028')
   await expect(page.locator('.cop.acara')).toHaveText('10')
 })
 
+test('minggu mula Isnin, dan Sabtu Ahad berwarna lain', async ({ page }) => {
+  await buka(page)
+  await expect(page.locator('.nama-hari')).toHaveText(['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'])
+  const warna = (t: string) => tarikh(page, t).evaluate((e) => getComputedStyle(e).color)
+  const [jum, sab, ahd] = [await warna('Jumaat, 18 Disember 2026'), await warna('Sabtu, 19 Disember 2026'), await warna('Ahad, 20 Disember 2026')]
+  expect(sab).toBe(ahd); expect(sab).not.toBe(jum)
+  const b = (await page.locator('.grid').boundingBox())!, n = (await page.locator('nav').boundingBox())!
+  expect(b.y + b.height).toBeLessThanOrEqual(n.y) // sebulan penuh nampak tanpa skrol
+})
+
 for (const width of [320, 360]) test(`roda ikut jari dan berhenti tepat, lebar ${width}`, async ({ browser, baseURL }) => {
   const c = await browser.newContext({ baseURL, viewport: { width, height: 740 }, hasTouch: true, isMobile: true }), page = await c.newPage()
   await buka(page, '2026-12-22T10:00:00+08:00')
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
-  await medan(page, 'Tarikh').click()
-  const l = page.getByRole('spinbutton', { name: 'Tahun' })
+  await medan(page, 'Masa').click()
+  const l = page.getByRole('spinbutton', { name: 'Minit' })
   await expect.poll(() => l.evaluate((e) => Promise.all(e.closest('dialog')!.getAnimations({ subtree: true }).map((x) => x.finished)).then(() => true))).toBe(true)
   const b = (await l.boundingBox())!, x = b.x + b.width / 2, y = b.y + 110, s = await c.newCDPSession(page)
   await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
   for (let i = 1; i <= 12; i++) await s.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 8 }] })
   await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(medan(page, 'Tarikh')).not.toHaveText('Sel, 22 Dis 2026')
+  await expect(medan(page, 'Masa')).not.toHaveAccessibleName('Masa: 10 pagi')
   await expect.poll(() => l.evaluate((e) => e.scrollTop % 44)).toBe(0)
-  await expect(medan(page, 'Tarikh')).toContainText((await l.getAttribute('aria-valuetext'))!)
+  await expect(medan(page, 'Masa')).toContainText((await l.getAttribute('aria-valuetext'))!)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
   await page.screenshot({ path: `test-results/roda-${width}.png` })
   await c.close()
@@ -275,9 +278,9 @@ test('paparan setahun dan cuti panjang', async ({ page }) => {
 
 test('hari ini bertukar lepas tengah malam', async ({ page }) => {
   await buka(page, '2026-12-31T23:58:00+08:00')
-  await expect(page.locator('.tarikh-kini')).toHaveText('31 Disember')
+  await expect(page.locator('.atas .lembar')).toHaveText('Khamis31Disember')
   await page.clock.fastForward('03:00')
-  await expect(page.locator('.tarikh-kini')).toHaveText('1 Januari')
+  await expect(page.locator('.atas .lembar')).toHaveText('Jumaat1Januari')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Januari 2027')
 })
 
@@ -298,14 +301,9 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await maju(page, 9)
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tambah' }).click()
-  await page.getByText('Butiran lain').click()
-  expect(await semak()).toEqual(bersih)
-  await medan(page, 'Tarikh').click()
-  expect(await semak()).toEqual(bersih)
-  await page.getByRole('spinbutton', { name: 'Bulan' }).evaluate((e) => { e.scrollTop = 8 * 44 }) // September paling panjang
-  expect(await page.locator('.lajur > div').evaluateAll((e) => e.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent))).toEqual([])
+  for (const m of ['Dari', 'Masa', 'Tempat', 'Rujukan']) { await medan(page, m).click(); expect(await semak(), m).toEqual(bersih) }
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
-  await page.getByRole('button', { name: 'Scan' }).click()
+  await scan(page)
   await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()

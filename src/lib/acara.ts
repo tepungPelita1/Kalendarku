@@ -1,10 +1,10 @@
 import { haribulan, hariDalamBulan, sah, ym, type Tarikh } from './tarikh'
 
 export type Ulang = '' | 'bulan' | 'tahun'
-export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna: string; gambar?: string[]; kongsi?: true; oleh?: string }
+/** oleh = siapa yang menambah; siapa = nama ahli yang ikut serta. Warna datang daripada ahli (lihat ahli.ts); `warna` hanya tinggalan versi lama. */
+export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna?: string; gambar?: string[]; kongsi?: true; oleh?: string; siapa?: string[] }
 /** Bermula dengan masa, supaya gambar lama tanpa acara boleh dikenal pasti (lihat gambar.ts). */
 export const idBaru = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
-export const WARNA: [string, string][] = [['#0b8a45', 'Hijau'], ['#e8500c', 'Oren'], ['#1470d1', 'Biru'], ['#b0207c', 'Ungu merah']]
 
 /** Tarikh 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek. */
 const samaHari = (d: Tarikh, asal: Tarikh) => haribulan(d) === Math.min(haribulan(asal), hariDalamBulan(ym(d)).length)
@@ -24,7 +24,7 @@ export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string }
   if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
   const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
   if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }
-  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, warna: x.warna, gambar: x.gambar?.length ? x.gambar : undefined, kongsi: x.kongsi || undefined, oleh: x.oleh } }
+  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, gambar: x.gambar?.length ? x.gambar : undefined, kongsi: x.kongsi || undefined, oleh: x.oleh, siapa: x.kongsi && x.siapa?.length ? x.siapa : undefined } }
 }
 
 /** Alamat Google Maps untuk acara. Link peta dari QR kad lebih tepat daripada carian nama, jadi ia didahulukan. */

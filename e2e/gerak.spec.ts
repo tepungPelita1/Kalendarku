@@ -9,7 +9,7 @@ test('bulan meluncur ikut arah, dan halaman lama dibuang', async ({ page }) => {
     (document.querySelector('[aria-label="Bulan seterusnya"]') as HTMLElement).click()
     return new Promise<number[]>((s) => {
       // Animasi bermula pada frame seterusnya, jadi tunggu sehingga halaman lama mula bergerak
-      const f = () => { const x = [...document.querySelectorAll('.helai')].map((e) => Math.sign(Math.round(e.getBoundingClientRect().left - 12))); if (x[1]) s(x); else requestAnimationFrame(f) }
+      const f = () => { const x = [...document.querySelectorAll('.helai')].map((e) => Math.sign(Math.round(e.getBoundingClientRect().left))); if (x[1]) s(x); else requestAnimationFrame(f) }
       f()
     })
   })
@@ -37,7 +37,7 @@ test('helaian meluncur naik dan turun, dan app terus boleh ditekan', async ({ pa
   await expect(page.locator('.tahun')).toBeVisible()
   await expect(page.locator('.helaian')).toHaveCount(0)
   // Buka, tutup dan buka semula sebelum ia habis turun
-  await page.evaluate(() => { const b = [...document.querySelectorAll('nav button')].at(-1) as HTMLElement; b.click() })
+  await page.evaluate(() => { (document.querySelector('.gear') as HTMLElement).click() })
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
   await page.getByLabel('Aktiviti').fill('Uji')

@@ -25,12 +25,12 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Tarikh hari ini dan cuti seterusnya di atas
 - Cuti umum Johor, Disember 2026 hingga Disember 2027 (merah)
 - Cuti sekolah Kumpulan B (kuning)
-- Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan
+- Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan. Minggu bermula Isnin, dan Sabtu Ahad berwarna lain
 - Tarikh Islam, perayaan, cuti panjang, hari gaji dan pencen kerajaan, semua boleh ditutup
-- Butang + untuk tambah acara sendiri, atau tampal mesej jemputan WhatsApp untuk isi borang
+- Tambah acara sendiri, atau tampal mesej jemputan WhatsApp untuk isi borang
 - Ramadan dan Syawal diwarnakan khas
 - Hari keputeraan Sultan, Raja dan TYT dengan bendera negeri
-- Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan
+- Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan. Setiap ahli ada warna tetap, dan satu acara boleh melibatkan beberapa ahli
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
 - Gambar pada acara
 - Scan QR atau gambar kad jemputan untuk mengisi acara
@@ -45,7 +45,7 @@ Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian 
 
 Salin `src/data/cuti-2027.json`, isi tarikh dari jadual rasmi, kemudian tambah fail itu dalam `src/ui/App.tsx` dan `tests/cuti.test.ts`. Ujian menolak tarikh yang mustahil atau salah tahun.
 
-Draf rupa asal ada dalam [`draf/index.html`](draf/index.html).
+Draf rupa yang lama ada dalam [`draf/index.html`](draf/index.html).
 
 ## Dirancang
 

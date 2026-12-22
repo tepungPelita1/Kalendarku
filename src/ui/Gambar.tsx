@@ -46,7 +46,6 @@ export function PilihGambar({ gambar, ubah }: { gambar: Pilihan[]; ubah(f: (g: P
   const pilih = (kamera: boolean) => <input type="file" accept="image/*" capture={kamera ? 'environment' : undefined} multiple={!kamera} disabled={sibuk} onChange={(e) => { const f = [...(e.currentTarget.files ?? [])]; e.currentTarget.value = ''; if (f.length) void tambah(f) }} />
   return (
     <div class="pilih-gambar" role="group" aria-label="Gambar">
-      <span>Gambar</span>
       {gambar.length > 0 && <div class="petak-foto">{gambar.map((g, i) => <div key={g.id}><Foto {...g} alt={`Gambar ${i + 1}`} /><button type="button" aria-label={`Buang gambar ${i + 1}`} onClick={() => ubah((s) => s.filter((x) => x.id !== g.id))}><i>×</i></button></div>)}</div>}
       {sibuk && <p role="status">Sedang tambah…</p>}
       {gambar.length < HAD_GAMBAR && <div class="dua-pilih">

@@ -4,25 +4,24 @@ import d27 from '../data/cuti-2027.json'
 import type { Acara } from '../lib/acara'
 import { gabung, type DataTahun } from '../lib/cuti'
 import { kemasGambar, padamGambar, simpanGambar, type GambarBaru } from '../lib/gambar'
-import { pemilik } from '../lib/kandungan'
 import { beza, segerak, tandaBelum, type Hasil } from '../lib/keluarga'
 import { muatAcara, muatKeluarga, muatTetapan, simpanAcara, simpanTetapan, type Tetapan as T } from '../lib/simpanan'
 import { geserBulan, hariIni, panjang, ym, type Tarikh } from '../lib/tarikh'
+import { Borang } from './Borang'
 import { Bulan } from './Bulan'
-import { Borang, Hari, Helaian, Panjang, Tetapan } from './Helaian'
+import { Hari, Helaian, Panjang, Tetapan } from './Helaian'
 import { Penuh } from './Gambar'
 import { tenang, useLuncur } from './gerak'
 import { Imbas, type Isi } from './Imbas'
 import { Keluarga } from './Keluarga'
-import { Ikon, Krayon } from './Lukisan'
+import { Ikon } from './Lukisan'
 import { Tahun } from './Tahun'
-import { Tampal } from './Tampal'
 
 const DATA = gabung([d26, d27] as DataTahun[])
 const AWAL = '2026-12' // data 2026 hanya ada Disember
 const TAHUN_AWAL = 2027
 
-type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; asal?: Acara; isi?: Isi } | { jenis: 'tampal' } | { jenis: 'imbas' } | { jenis: 'tetapan'; kod?: string } | { jenis: 'panjang' }
+type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; dariHari?: boolean; asal?: Acara; isi?: Isi } | { jenis: 'imbas' } | { jenis: 'tetapan'; kod?: string } | { jenis: 'panjang' }
 
 /** Tarikh Malaysia, bertukar sendiri lepas tengah malam atau bila app dibuka semula. */
 function useHariIni() {
@@ -141,27 +140,22 @@ export function App() {
     return true
   }
   const tukar = (k: keyof T) => { const t = { ...tetapan, [k]: !tetapan[k] }; simpanTetapan(t); setTetapan(t) }
-  const tajuk = (s: Skrin) => (s.jenis === 'hari' ? panjang(s.d) : s.jenis === 'borang' ? (s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : 'Tambah') : s.jenis === 'tampal' ? 'Tampal mesej' : s.jenis === 'imbas' ? 'Scan jemputan' : s.jenis === 'tetapan' ? 'Tetapan' : 'Cuti panjang')
+  const tajuk = (s: Skrin) => (s.jenis === 'hari' ? panjang(s.d) : s.jenis === 'borang' ? (s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : 'Tambah') : s.jenis === 'imbas' ? 'Scan jemputan' : s.jenis === 'tetapan' ? 'Tetapan' : 'Cuti panjang')
 
   return <>
-    <Krayon />
     <div class="pentas">{tahun
       ? <Tahun key="tahun" halaman={halaman} tahun={tahun} awal={TAHUN_AWAL} kini={kini} data={DATA} tetapan={tetapan} setTahun={setTahun} buka={(b) => { setBulan(b); setTahun(null) }} bukaPanjang={() => setSkrin({ jenis: 'panjang' })} />
-      : <Bulan {...x} key="bulan" halaman={halaman} bulan={bulan} kini={kini} buih={buih} awal={AWAL} setBuih={setBuih} buka={(d) => { setBuih(null); setSkrin({ jenis: 'hari', d }) }} pergi={pergi} balik={() => { setBuih(null); setBulan(ym(kini)) }} />}</div>
+      : <Bulan {...x} key="bulan" halaman={halaman} bulan={bulan} kini={kini} buih={buih} awal={AWAL} setBuih={setBuih} buka={(d) => { setBuih(null); setSkrin({ jenis: 'hari', d }) }} pergi={pergi} balik={() => { setBuih(null); setBulan(ym(kini)) }} tetapkan={() => setSkrin({ jenis: 'tetapan' })} />}</div>
     <nav aria-label="Menu">
       <button aria-pressed={!tahun} onClick={() => setTahun(null)}><Ikon nama="bulan" />Bulan</button>
+      <button class="tambah" onClick={() => setSkrin({ jenis: 'borang', d: bulan === ym(kini) ? kini : `${bulan}-01` })}><Ikon nama="tambah" />Tambah</button>
       <button aria-pressed={!!tahun} onClick={() => setTahun(tahun ?? Math.max(+bulan.slice(0, 4), TAHUN_AWAL))}><Ikon nama="tahun" />Tahun</button>
-      <button onClick={() => setSkrin({ jenis: 'borang', d: bulan === ym(kini) ? kini : `${bulan}-01` })}><span class="bulatan"><Ikon nama="tambah" /></span>Tambah</button>
-      <button onClick={() => setSkrin({ jenis: 'imbas' })}><Ikon nama="imbas" />Scan</button>
-      <button onClick={() => setSkrin({ jenis: 'tetapan' })}><Ikon nama="tetapan" />Tetapan</button>
     </nav>
     {buih && <button class="tirai" aria-label="Tutup acara" onClick={() => setBuih(null)} />}
     {papar && (
-      <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} bulan={+('d' in papar ? papar.d : bulan).slice(5, 7)} tutup={() => setSkrin(null)}
-        sisi={papar.jenis === 'borang' && !papar.asal && !papar.isi && <button class="tampal" aria-label="Tampal mesej jemputan" onClick={() => setSkrin({ jenis: 'tampal' })}><Ikon nama="tampal" />Tampal</button>}>
-        {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => setSkrin({ jenis: 'borang', d: papar.d })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
-        {papar.jenis === 'borang' && <Borang mula={papar.d} asal={papar.asal} isi={papar.isi} keluarga={!!keluarga.k} milik={papar.asal && pemilik(papar.asal, keluarga.k?.ahli)} simpan={simpan} />}
-        {papar.jenis === 'tampal' && <Tampal kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
+      <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} tutup={() => setSkrin(null)}>
+        {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => setSkrin({ jenis: 'borang', d: papar.d, dariHari: true })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
+        {papar.jenis === 'borang' && <Borang mula={papar.d} dariHari={papar.dariHari} kini={kini} asal={papar.asal} isi={papar.isi} ahli={keluarga.k?.ahli} imbas={() => setSkrin({ jenis: 'imbas' })} simpan={simpan} />}
         {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => setSkrin({ jenis: 'borang', d: isi.hasil.mula ?? kini, isi })} />}
         {papar.jenis === 'tetapan' && <><Keluarga k={keluarga.k} hasil={keluarga.hasil} kod={papar.kod} ubah={keluarga.muat} /><Tetapan t={tetapan} tukar={tukar} /></>}
         {papar.jenis === 'panjang' && <Panjang data={DATA} tahun={tahun ?? TAHUN_AWAL} />}

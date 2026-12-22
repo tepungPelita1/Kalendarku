@@ -1,5 +1,6 @@
 import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
+import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -122,4 +123,38 @@ test('had dan input rosak', async () => {
   expect([x.acara.length, x.penuh]).toEqual([1, true]) // masih ahli selepas server dimulakan semula
   expect((await a.minta('gambar/gambar-satu', { method: 'PUT', body: JPG })).status).toBe(507)
   expect((await phone().post('baru', { nama: 'X' })).s).toBe(503)
+})
+
+test('siapa ikut dibersihkan dan sampai ke ahli lain', async () => {
+  const { a, b } = await duaPhone()
+  await a.segerak(0, [{ id: 'acara-satu', acara: A('acara-satu', { siapa: [' Mak ', 'Mak', 1, '', 'x'.repeat(99)] }) }])
+  expect((await b.segerak()).acara[0].acara.siapa).toEqual(['Mak', 'x'.repeat(30)])
+  expect(bersih(A('acara-satu', { siapa: 'Mak' }))).not.toHaveProperty('siapa')
+})
+
+test('setiap ahli dapat warna sendiri yang tak bertukar', async () => {
+  const { a, b, kod } = await duaPhone(), c = phone(), d = phone(), warna = (x: { ahli: { nama: string; warna: number }[] }) => x.ahli.map((o) => [o.nama, o.warna])
+  await c.post('masuk', { nama: 'Ayah', kod })
+  expect(warna(await a.segerak() as never)).toEqual([['Abang', 0], ['Mak', 1], ['Ayah', 2]])
+  await b.post('keluar')
+  expect(warna(await a.segerak() as never)).toEqual([['Abang', 0], ['Ayah', 2]])
+  await d.post('masuk', { nama: 'Ayah', kod }) // phone kedua orang yang sama
+  expect(warna(await a.segerak() as never)).toEqual([['Abang', 0], ['Ayah', 2], ['Ayah', 2]])
+})
+
+test('database lama tanpa warna dinaik taraf, dan ahli serta acara kekal', async () => {
+  const { a, b, kod } = await duaPhone()
+  await phone().post('masuk', { nama: 'Ayah', kod })
+  await a.segerak(0, [{ id: 'acara-satu', acara: A('acara-satu') }])
+  const semula = async () => { server.closeAllConnections(); await new Promise((s) => server.close(s)) }
+  await semula()
+  const db = new DatabaseSync(folder + '/keluarga.db')
+  db.exec('ALTER TABLE ahli DROP COLUMN warna'); db.close()
+  for (let i = 0; i < 2; i++) { // kali kedua tak mengubah apa-apa
+    await hidup()
+    const x = await b.segerak()
+    expect(x.ahli.map((o: { nama: string; warna: number }) => [o.nama, o.warna])).toEqual([['Abang', 0], ['Mak', 1], ['Ayah', 2]])
+    expect(x.acara).toHaveLength(1)
+    if (!i) await semula()
+  }
 })

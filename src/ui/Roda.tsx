@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { BULAN, hariDalamBulan, tahunBulan, type Tarikh } from '../lib/tarikh'
 import { tenang } from './gerak'
 
 const TINGGI = 44 // sama dengan .lajur > div dalam gaya.css
@@ -16,22 +15,6 @@ function Lajur({ label, pilihan, nilai, ubah }: { label: string; pilihan: string
       onScroll={() => { const i = Math.max(0, Math.min(pilihan.length - 1, Math.round(r.current!.scrollTop / TINGGI))); if (i !== akhir.current) { akhir.current = i; ubah(i) } }}
       onKeyDown={(e) => { const n = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (n) { e.preventDefault(); pergi(nilai + n) } }}>
       {pilihan.map((p, i) => <div key={p} class={i === nilai ? 'dipilih' : ''} onClick={() => pergi(i)}>{p}</div>)}
-    </div>
-  )
-}
-
-export function RodaTarikh({ nilai, ubah }: { nilai: Tarikh; ubah(d: Tarikh): void }) {
-  const [t, m, h] = nilai.split('-').map(Number)
-  // Hari yang dimahukan diingat, supaya 31 yang melintas Februari tak kekal menjadi 28
-  const mau = useRef({ t, m, h }).current
-  const [tahun] = useState(() => { const a = Math.min(t, 2026), z = Math.max(t, new Date().getFullYear() + 10); return Array.from({ length: z - a + 1 }, (_, i) => a + i) })
-  const hujung = (t: number, m: number) => hariDalamBulan(tahunBulan(t, m)).length
-  const tukar = (x: Partial<typeof mau>) => { Object.assign(mau, x); ubah(`${mau.t}-${dua(mau.m)}-${dua(Math.min(mau.h, hujung(mau.t, mau.m)))}`) }
-  return (
-    <div class="roda tarikh-roda" role="group" aria-label="Pusing untuk pilih tarikh">
-      <Lajur label="Hari" pilihan={Array.from({ length: hujung(t, m) }, (_, i) => String(i + 1))} nilai={h - 1} ubah={(i) => tukar({ h: i + 1 })} />
-      <Lajur label="Bulan" pilihan={BULAN} nilai={m - 1} ubah={(i) => tukar({ m: i + 1 })} />
-      <Lajur label="Tahun" pilihan={tahun.map(String)} nilai={t - tahun[0]} ubah={(i) => tukar({ t: tahun[i] })} />
     </div>
   )
 }

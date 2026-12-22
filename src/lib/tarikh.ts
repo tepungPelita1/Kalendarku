@@ -26,11 +26,22 @@ export const hariDalamBulan = (b: string): Tarikh[] => {
   return Array.from({ length: new Date(Date.UTC(t, m, 0)).getUTCDate() }, (_, i) => `${b}-${dua(i + 1)}`)
 }
 
+/** Minggu bermula Isnin. Baris 0 ialah Isnin, 5 dan 6 ialah hujung minggu. */
+export const MINGGU = [1, 2, 3, 4, 5, 6, 0]
+export const barisHari = (d: Tarikh) => (hariKe(d) + 6) % 7
+export const hujungMinggu = (d: Tarikh) => barisHari(d) > 4
+
 /** Ahad jadi Ahd, macam dalam grid. */
 export const hariPendek = (i: number) => (i ? HARI[i].slice(0, 3) : 'Ahd')
 export const pendek = (d: Tarikh) => `${haribulan(d)} ${BULAN[+d.slice(5, 7) - 1]}`
 export const panjang = (d: Tarikh) => `${HARI[hariKe(d)]}, ${pendek(d)} ${d.slice(0, 4)}`
 export const tempoh = (a: Tarikh, z: Tarikh) => `${ym(a) === ym(z) ? haribulan(a) : pendek(a)} hingga ${pendek(z)} (${beza(a, z) + 1} hari)`
+
+/** Kedua-dua hujung disebut dengan nama harinya: "Rab 23 hingga Kha 24 Dis (2 hari)". */
+export const duaHari = (a: Tarikh, z: Tarikh) => {
+  const n = (d: Tarikh, penuh: boolean) => `${hariPendek(hariKe(d))} ${haribulan(d)}${penuh ? ' ' + BULAN[+d.slice(5, 7) - 1].slice(0, 3) : ''}`
+  return `${n(a, ym(a) !== ym(z))} hingga ${n(z, true)} (${beza(a, z) + 1} hari)`
+}
 
 const jamMalaysia = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur' })
 export const ucapan = (t = new Date()) => { const j = +jamMalaysia.format(t); return 'Selamat ' + (j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam') }

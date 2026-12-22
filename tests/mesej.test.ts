@@ -88,11 +88,16 @@ test('tarikh santai dikira dari hari ini', () => {
     .toEqual(['2026-12-23', '2026-12-24', K, '2026-12-26', K, '2026-12-29', '2027-01-02', '2026-12-27', '2026-12-28', undefined])
 })
 
-test('nota menyimpan link di hujung mesej panjang, dan mesej rosak tak memperlahankan phone', () => {
+test('rujukan hanya simpan butiran penting, tanpa mengulang apa yang sudah ada dalam borang', () => {
+  expect(notaMesej(SATU)).toBe('https://maps.google.com/?q=4.5,100.5')
+  expect(notaMesej('Kenduri Along\nTarikh: 2 Januari 2027\nMasa: 11 pagi\nTempat: Dewan Contoh\n*RSVP*\nCik Contoh 012-345 6789\n👗 Pakaian: Batik\nTerima kasih')).toBe('RSVP\nCik Contoh 012-345 6789\nPakaian: Batik')
+  expect(notaMesej('Mak ajak makan malam esok pukul 8 kat rumah Mak Long')).toBe('')
   const n = notaMesej('a '.repeat(900) + 'https://maps.app.goo.gl/xyz')
-  expect(n.length).toBeLessThanOrEqual(1000)
-  expect(n).toContain('https://maps.app.goo.gl/xyz')
+  expect(n).toBe('https://maps.app.goo.gl/xyz')
+})
+
+test('mesej rosak tak memperlahankan phone', () => {
   const t = performance.now()
-  for (const s of ['a '.repeat(1e4), '&\n'.repeat(1e4), 'di '.repeat(6600), '1 '.repeat(1e4), '📍\n'.repeat(6600), 'dan '.repeat(5e3), 'majlis '.repeat(2800), '('.repeat(2e4), 'http://'.repeat(2800), '1.1.'.repeat(5e3)]) bacaMesej(s, K)
+  for (const s of ['a '.repeat(1e4), '&\n'.repeat(1e4), 'di '.repeat(6600), '1 '.repeat(1e4), '📍\n'.repeat(6600), 'dan '.repeat(5e3), 'majlis '.repeat(2800), '('.repeat(2e4), 'http://'.repeat(2800), '1.1.'.repeat(5e3), '0123 '.repeat(4e3), 'rsvp\n'.repeat(4e3)]) { bacaMesej(s, K); notaMesej(s) }
   expect(performance.now() - t).toBeLessThan(2000)
 })
