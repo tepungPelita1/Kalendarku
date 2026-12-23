@@ -53,7 +53,7 @@ cd server && python -m unittest uji_bola   # ujian
 BOLA=../src/data/bola.json python bola.py --sekali      # ambil jadual terbaru ke dalam app
 ```
 
-`src/data/bola.json` ialah salinan dalam app untuk kegunaan sebelum jadual server sampai. Pasukan, warna dan pertandingan ditetapkan dalam `server/pasukan.json`. Untuk menukar pasukan, minta Claude guna skill [`tukar-pasukan`](.claude/skills/tukar-pasukan/SKILL.md).
+`src/data/bola.json` ialah salinan dalam app untuk kegunaan sebelum jadual server sampai. Pasukan, warna dan pertandingan ditetapkan dalam `server/pasukan.json`.
 
 ## Siapa boleh buat kalendar
 

@@ -26,7 +26,7 @@ BULAN = {n: i for i, s in enumerate('JANUARI JANUARY JAN|FEBRUARI FEBRUARY FEB|M
 ZON = {'MAS': 'Asia/Kuala_Lumpur', 'SGP': 'Asia/Singapore', 'THA': 'Asia/Bangkok', 'VIE': 'Asia/Ho_Chi_Minh', 'IDN': 'Asia/Jakarta', 'PHI': 'Asia/Manila', 'KOR': 'Asia/Seoul', 'JPN': 'Asia/Tokyo', 'CHN': 'Asia/Shanghai', 'HKG': 'Asia/Hong_Kong',
        'AUS': 'Australia/Sydney', 'KSA': 'Asia/Riyadh', 'QAT': 'Asia/Qatar', 'UAE': 'Asia/Dubai', 'IRN': 'Asia/Tehran', 'UZB': 'Asia/Tashkent', 'IRQ': 'Asia/Baghdad', 'OMA': 'Asia/Muscat', 'JOR': 'Asia/Amman'}
 
-# Pasukan yang diikut. Tukar di sana, bukan di sini (.claude/skills/tukar-pasukan).
+# Pasukan yang diikut. Tukar di sana, bukan di sini.
 # "tambahan" sudah diumumkan tetapi belum ada dalam jadual yang boleh dibaca. Ia diabaikan sebaik sahaja jadual rasmi pertandingan itu menyebut tarikh yang sama atau lebih lewat.
 PASUKAN = json.loads(Path(__file__).with_name('pasukan.json').read_text('utf8'))
 

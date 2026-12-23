@@ -268,4 +268,4 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Menu bawah icon sahaja, tanpa tulisan |
 | 23 Dis 2026 | Tahun disusun semula: satu bulan sebaris, nama hari penuh, garisan setiap baris dan senarai cuti di bawah setiap bulan |
 | 23 Dis 2026 | Perlawanan JDT masuk sendiri dalam kalendar. Petak tunjuk logo sahaja; lawan siapa keluar bila tarikh ditekan. Jadual ini lapisan berasingan macam cuti, bukan acara keluarga |
-| 23 Dis 2026 | Pasukan bola jadi satu tetapan (`server/pasukan.json`), supaya boleh ditukar melalui skill `tukar-pasukan`. Satu pasukan pada satu masa |
+| 23 Dis 2026 | Pasukan bola jadi satu tetapan (`server/pasukan.json`), supaya senang ditukar. Satu pasukan pada satu masa |
