@@ -82,7 +82,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
                 {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '') + (k ? ' khas ' + k : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
                 {[satu, dua].map((l, i) => l && (l.atas || l.bawah) && <Tali key={i} warna={l.warna} atas={l.atas} bawah={l.bawah} kiri={i === 1} />)}
                 {[satu, dua].map((l, i) => l?.pelekat && <Pelekat key={i} jenis={pelekat(l.acara.nama)} warna={l.warna} kelas={i ? tempat : ''} />)}
-                {main && <img class={'logo-bola' + (satu ? ' kiri' : '') + (haribulan(d) < 10 ? ' satu-angka' : '')} src={LOGO_KECIL} alt="" />}
+                {main && <img class={'logo-bola' + (satu ? ' kiri' : '') + (haribulan(d) < 10 ? ' satu-angka' : '') + (d < kini ? ' lepas' : '')} src={LOGO_KECIL} alt="" />}
                 {lebih > 0 && <span class="lebih">+{lebih}</span>}
                 {!main && !(satu && dua) && (negeri || bayar) && <span class={'tanda' + (satu ? ' ' + tempat : '')}>{negeri ? <Bendera negeri={negeri} /> : <Pelekat jenis="duit" warna={['#6b656b']} />}</span>}
               </button>
@@ -99,7 +99,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
       <div class="senarai">
         {senarai.map((s, i) => (
           <button key={s.hari + s.nama + i} onClick={() => buka(s.hari)}>
-            <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '') + (s.jenis === 'lain' && hujungMinggu(s.hari) ? ' cuti-minggu' : '')}>{s.bola && <img src={LOGO} alt="" />}{s.jenis === 'acara' && <Pelekat jenis={pelekat(s.nama)} warna={s.warna!} />}<span>{s.teks}</span></span>
+            <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '') + (s.jenis === 'lain' && hujungMinggu(s.hari) ? ' cuti-minggu' : '')}>{s.bola && <img class={s.bola.tarikh < kini ? 'lepas' : ''} src={LOGO} alt="" />}{s.jenis === 'acara' && <Pelekat jenis={pelekat(s.nama)} warna={s.warna!} />}<span>{s.teks}</span></span>
             <span class="butir"><b>{s.nama}</b><small>{s.nota}{s.jenis === 'cuti' && s.hari === nx?.tarikh && `, ${lagi}`}</small>{s.acara && <>{gabung && <><LabelKal kals={kals} a={s.acara} /><Tembung a={s.acara} semua={x.acara} kals={kals} /></>}<Orang siapa={s.siapa} ahli={ahliAcara(s.acara, kals)} /></>}</span>
             {s.gambar ? <Foto id={s.gambar} /> : s.negeri ? <Bendera negeri={s.negeri} /> : (s.jenis === 'ramadan' || s.jenis === 'syawal') && <Hiasan jenis={s.jenis} />}
           </button>

@@ -113,7 +113,7 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Ada acara | Pelekat ikut jenis aktiviti dan warna orang yang ikut, dengan tali kalau beberapa hari |
 | Hari gaji atau pencen | Titik kelabu |
 | Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara, bendera turun ke bawah pelekat |
-| Perlawanan JDT | Logo JDT sahaja di atas kanan nombor. Kalau ada acara, logo pindah ke kiri. Nama lawan tak ditulis dalam petak |
+| Perlawanan JDT | Logo JDT kecil sahaja di atas kanan nombor. Perlawanan yang sudah lepas pudar, dalam petak dan dalam senarai; hari ini kekal jelas. Kalau ada acara, logo pindah ke kiri. Nama lawan tak ditulis dalam petak |
 
 **Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan jubin tarikh di kiri. Acara yang dikongsi ada nama orang yang ikut, dan jubinnya dibahagi ikut warna mereka. Acara beberapa hari menyebut kedua-dua hujung: "Rab 23 hingga Ahd 27 Dis (5 hari)". Gambar pertama acara ada di kanan.
 
@@ -273,3 +273,4 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Ahli dan QR pindah dari Tetapan ke halaman kalendar masing-masing, walaupun phone itu ada satu kalendar sahaja. Tekan kalendar itu dan QR terus keluar |
 | 23 Dis 2026 | Ayat pengisi dibuang dari semua skrin |
 | 23 Dis 2026 | "Kalendar baru" ada halaman sendiri, dan hanya keluar pada dua phone |
+| 23 Dis 2026 | Logo JDT dikecilkan, dan pudar selepas hari perlawanan |

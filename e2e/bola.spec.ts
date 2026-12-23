@@ -31,6 +31,15 @@ test('petak hanya tunjuk logo, lawan keluar bila ditekan', async ({ page }) => {
   await expect(tiket).toContainText('Main di tempat lawan')
 })
 
+test('logo perlawanan yang sudah lepas pudar, hari ini dan akan datang tidak', async ({ page }) => {
+  await jadual(page, main('2027-01-04'), main('2027-01-05'), main('2027-01-09'))
+  await buka(page)
+  for (const p of [page.locator('.logo-bola'), page.locator('.cop.bola img')]) {
+    await expect(p).toHaveCount(3)
+    expect(await p.evaluateAll((e) => e.map((x) => getComputedStyle(x).opacity))).toEqual(['0.3', '1', '1'])
+  }
+})
+
 test('jadual baru dari server menggantikan yang lama tanpa berganda', async ({ page }) => {
   await page.addInitScript((j) => localStorage.setItem('kalendarku.bola', j), JSON.stringify({ pasukan: PASUKAN.nama, disemak: '2098-01-01T00:00:00Z', perlawanan: [main('2027-01-09')] }))
   await jadual(page, main('2027-01-12'))
