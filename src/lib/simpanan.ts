@@ -1,8 +1,8 @@
 import type { Acara } from './acara'
 import { sah } from './tarikh'
 
-export type Tetapan = { islam: boolean; sekolah: boolean; perayaan: boolean; panjang: boolean; gaji: boolean; pencen: boolean }
-export const ASAL: Tetapan = { islam: true, sekolah: true, perayaan: true, panjang: true, gaji: false, pencen: false }
+export type Tetapan = { islam: boolean; sekolah: boolean; perayaan: boolean; panjang: boolean; gaji: boolean; pencen: boolean; bola: boolean }
+export const ASAL: Tetapan = { islam: true, sekolah: true, perayaan: true, panjang: true, gaji: false, pencen: false, bola: true }
 const K = { tetapan: 'kalendarku.tetapan', acara: 'kalendarku.acara2', kalendar: 'kalendarku.kalendar', pilihan: 'kalendarku.pilihan' }
 /** Simpanan versi sebelum ada beberapa kalendar. Hanya dibaca: ia salinan selamat kalau versi lama perlu dipasang semula. */
 const LAMA = { acara: 'kalendarku.acara', keluarga: 'kalendarku.keluarga' }

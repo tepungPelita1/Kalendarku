@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { bacaMasa, peta, type Acara } from '../lib/acara'
+import { LOGO, PASUKAN, type Bola } from '../lib/bola'
 import { BULAN_ISLAM, islam } from '../lib/islam'
 import { butirHari, type Sumber } from '../lib/kandungan'
 import { pelekatButir } from '../lib/pelekat'
@@ -38,12 +39,23 @@ const adaLink = (s: string) => s.split(/(https?:\/\/[^\s<>()]+)/).map((x, i) => 
 
 const Hujung = ({ d }: { d: Tarikh }) => <span class={'hujung' + (hujungMinggu(d) ? ' cuti-minggu' : '')}>{HARI[hariKe(d)]}<b>{haribulan(d)}</b>{BULAN[+d.slice(5, 7) - 1]}</span>
 
+/** Tiket perlawanan. Jadual datang daripada server, jadi tiada Ubah atau Padam. */
+const TiketBola = ({ b }: { b: Bola }) => (
+  <section class="tiket-bola">
+    <div class="muka-bola"><img src={LOGO} alt={PASUKAN.nama} /><div><small>{b.piala}</small><h3><span>vs</span> {b.lawan}</h3></div></div>
+    <i class="koyakan" />
+    <p class="fakta"><Ikon nama="jam" />{bacaMasa(b.masa) || 'Masa belum disahkan'}</p>
+    <div class="fakta"><Ikon nama="peta" /><span>{b.tempat || 'Stadium belum disahkan'}{b.rumah !== null && <small>{b.rumah ? 'Main di ' + PASUKAN.negeri : 'Main di tempat lawan'}</small>}</span></div>
+  </section>
+)
+
 export function Hari({ d, tambah, ubah, padam, lihat, gabung, ...x }: Sumber & { d: Tarikh; gabung: boolean; lihat(a: Acara, i: number): void; tambah(): void; ubah(a: Acara): void; padam(a: Acara): boolean }) {
   const [pasti, setPasti] = useState(''), [gagal, setGagal] = useState(false), kals = x.kals ?? [], h = islam(d, x.data.islam)
   return <>
     <p class="tarikh-islam">{h.hari} {BULAN_ISLAM[h.bulan - 1]} {h.tahun}</p>
     {butirHari(d, x).map((b, i) => {
       const a = b.acara
+      if (b.bola) return <TiketBola key={i} b={b.bola} />
       if (!a) return <div key={i} class={'butir-hari ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div>{b.negeri && <Bendera negeri={b.negeri} />}</div>
       const tambahan = a.kal !== undefined && a.oleh && !b.siapa?.includes(a.oleh) && `Ditambah oleh ${a.oleh}`
       return (
@@ -69,8 +81,8 @@ export function Hari({ d, tambah, ubah, padam, lihat, gabung, ...x }: Sumber & {
   </>
 }
 
-const SUIS: [keyof T, string][] = [['islam', 'Tarikh Islam'], ['sekolah', 'Cuti sekolah'], ['perayaan', 'Perayaan lain'], ['panjang', 'Cuti panjang'], ['gaji', 'Hari gaji kerajaan'], ['pencen', 'Hari pencen kerajaan']]
-export const Tetapan = ({ t, tukar }: { t: T; tukar(k: keyof T): void }) => <><h3>Nak tunjuk apa?</h3>{SUIS.map(([k, n]) => <button key={k} role="switch" aria-checked={t[k]} class="suis" onClick={() => tukar(k)}><span>{n}</span><i /></button>)}</>
+const SUIS: [keyof T, string][] = [['islam', 'Tarikh Islam'], ['sekolah', 'Cuti sekolah'], ['perayaan', 'Perayaan lain'], ['panjang', 'Cuti panjang'], ['gaji', 'Hari gaji kerajaan'], ['pencen', 'Hari pencen kerajaan'], ['bola', 'Perlawanan ' + PASUKAN.nama]]
+export const Tetapan = ({ t, tukar }: { t: T; tukar(k: keyof T): void }) => <><h3>Nak tunjuk apa?</h3>{SUIS.map(([k, n]) => <button key={k} role="switch" aria-checked={t[k]} class="suis" onClick={() => tukar(k)}><span>{k === 'bola' && <img src={LOGO} alt="" />}{n}</span><i /></button>)}</>
 
 export const Panjang = ({ data, tahun }: { data: Sumber['data']; tahun: number }) => <>
   <p>Kira hujung minggu Sabtu dan Ahad, dan cuti umum Johor.</p>

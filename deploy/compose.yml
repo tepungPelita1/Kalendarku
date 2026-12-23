@@ -28,6 +28,19 @@ services:
     cpus: 0.5
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
     networks: [keluarga]
+  # Jadual bola dari laman rasmi, disemak dua kali sehari. Tiada port; hasilnya satu fail yang dihidangkan oleh nginx di bawah.
+  bola:
+    image: kalendarku-bola:${VERSI:?}
+    container_name: kalendarku-bola
+    restart: unless-stopped
+    volumes: ["bola:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+    networks: [bola]
   kalendarku:
     image: kalendarku:${VERSI:?}
     container_name: kalendarku
@@ -35,6 +48,8 @@ services:
     ports:
       - "127.0.0.1:3030:3000"
     networks: [default, pautan, keluarga]
+    volumes: # nocopy: pemilik volume ini mesti datang daripada bola, bukan nginx
+      - { type: volume, source: bola, target: /bola, read_only: true, volume: { nocopy: true } }
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -44,6 +59,8 @@ services:
     logging: { driver: json-file, options: { max-size: 5m, max-file: "3" } }
 networks:
   pautan:
+  bola:
   keluarga: { internal: true }
 volumes:
   data: { name: kalendarku-data }
+  bola: { name: kalendarku-bola }

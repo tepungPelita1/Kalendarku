@@ -33,6 +33,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Kongsi acara dan gambar dengan keluarga melalui QR, link atau kod jemputan yang tamat selepas 1 jam, dalam Tetapan. Setiap ahli ada warna tetap, dan satu acara boleh melibatkan beberapa ahli
 - Beberapa kalendar dalam satu phone, contohnya keluarga dan kawan sarapan. Setiap satu ada ahli, kod dan pas sendiri, jadi ahlinya tak nampak kalendar yang lain
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
+- Perlawanan JDT dalam Liga Super, Piala FA, Piala Malaysia, ACL Elite dan Shopee Cup, dikemas kini sendiri
 - Gambar pada acara
 - Scan QR atau gambar kad jemputan untuk mengisi acara
 - Paparan setahun
@@ -40,7 +41,19 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 
 ## Pasang di server
 
-Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada tiga container: kalendar, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara setiap kalendar dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy. Selepas ada phone yang menyertai dua kalendar, jangan pasang semula versi sebelum 23 Disember 2026: server lama hanya kenal satu pas, jadi acara kalendar kedua boleh masuk ke kalendar pertama. **Belum ada backup automatik.** Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada empat container: kalendar, `server/bola.py` yang menyemak jadual JDT, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara setiap kalendar dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy. Selepas ada phone yang menyertai dua kalendar, jangan pasang semula versi sebelum 23 Disember 2026: server lama hanya kenal satu pas, jadi acara kalendar kedua boleh masuk ke kalendar pertama. **Belum ada backup automatik.** Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+
+## Jadual JDT
+
+`server/bola.py` (Python) menyemak laman rasmi MFL, AFC dan ASEAN United dua kali sehari dan menulis `bola.json`, yang dibaca oleh app setiap kali dibuka. Kalau satu laman gagal, perlawanan lama dari laman itu dikekalkan dan ia dicuba semula selepas sejam. Tengok keputusannya di server dengan `docker logs kalendarku-bola`.
+
+```sh
+pip install -r server/bola.txt
+cd server && python -m unittest uji_bola   # ujian
+BOLA=../src/data/bola.json python bola.py --sekali      # ambil jadual terbaru ke dalam app
+```
+
+`src/data/bola.json` ialah salinan dalam app untuk kegunaan sebelum jadual server sampai. Pasukan, warna dan pertandingan ditetapkan dalam `server/pasukan.json`. Untuk menukar pasukan, minta Claude guna skill [`tukar-pasukan`](.claude/skills/tukar-pasukan/SKILL.md).
 
 ## Siapa boleh buat kalendar
 

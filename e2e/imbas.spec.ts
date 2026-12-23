@@ -106,7 +106,7 @@ test('gambar pada tarikh: tambah, besarkan, buang dan padam', async ({ page }) =
   expect(saiz.length).toBe(2)
   await expect.poll(() => page.evaluate(() => history.state)).toBeNull()
   await page.reload()
-  await expect(page.locator('.senarai img')).toBeVisible()
+  await expect(page.locator('.senarai img.foto')).toBeVisible()
 
   await page.locator('.senarai > button', { hasText: 'Cuti Melaka' }).click()
   await page.getByRole('button', { name: 'Besarkan gambar 2' }).click()

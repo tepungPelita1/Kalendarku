@@ -1,3 +1,4 @@
+import { LOGO, LOGO_KECIL } from '../lib/bola'
 import type { RefObject } from 'preact'
 import { useMemo, useRef } from 'preact/hooks'
 import { acaraPada } from '../lib/acara'
@@ -67,7 +68,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
           // Pelekat kedua digantung di bawah yang pertama; hanya tali kedua yang pindah ke kiri nombor
           const tempat = dua && (dua.atas || dua.bawah) ? 'kiri' : satu?.atas && !satu.bawah ? 'bawah hujung-tali' : 'bawah'
           const lebih = acaraPada(d, x.acara).length - +!!satu - +!!dua
-          const cuti = cutiPada(d, data).length > 0, negeri = butir.find((b) => b.negeri)?.negeri, bayar = butir.some((b) => b.label === 'Gaji' || b.label === 'Pencen')
+          const cuti = cutiPada(d, data).length > 0, main = butir.some((b) => b.bola), negeri = butir.find((b) => b.negeri)?.negeri, bayar = butir.some((b) => b.label === 'Gaji' || b.label === 'Pencen')
           return (
             <div key={d} class={'petak' + (buih === d ? ' ada-buih' : '')} style={{ gridRow: baris + 1, gridColumn: lajur + 2 }}>
               <button class={'tarikh' + (cuti ? ' cuti' : hujungMinggu(d) ? ' cuti-minggu' : '') + (ini ? ' kini' : '')} aria-current={ini ? 'date' : undefined}
@@ -81,12 +82,13 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
                 {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '') + (k ? ' khas ' + k : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
                 {[satu, dua].map((l, i) => l && (l.atas || l.bawah) && <Tali key={i} warna={l.warna} atas={l.atas} bawah={l.bawah} kiri={i === 1} />)}
                 {[satu, dua].map((l, i) => l?.pelekat && <Pelekat key={i} jenis={pelekat(l.acara.nama)} warna={l.warna} kelas={i ? tempat : ''} />)}
+                {main && <img class={'logo-bola' + (satu ? ' kiri' : '') + (haribulan(d) < 10 ? ' satu-angka' : '')} src={LOGO_KECIL} alt="" />}
                 {lebih > 0 && <span class="lebih">+{lebih}</span>}
-                {!(satu && dua) && (negeri || bayar) && <span class={'tanda' + (satu ? ' ' + tempat : '')}>{negeri ? <Bendera negeri={negeri} /> : <Pelekat jenis="duit" warna={['#6b656b']} />}</span>}
+                {!main && !(satu && dua) && (negeri || bayar) && <span class={'tanda' + (satu ? ' ' + tempat : '')}>{negeri ? <Bendera negeri={negeri} /> : <Pelekat jenis="duit" warna={['#6b656b']} />}</span>}
               </button>
               {buih === d && (
                 <div role="status" class="buih" style={{ left: `${-lajur * 100}%`, '--ekor': `${lajur * 20 + 10}%` }} ref={(e) => e?.scrollIntoView({ block: 'nearest' })}>
-                  {butir.map((b, i) => <div key={i} class={'isi ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}{b.acara && <>{gabung && <LabelKal kals={kals} a={b.acara} />}<Orang siapa={b.siapa} ahli={ahliAcara(b.acara, kals)} /></>}</div>{b.acara?.gambar && <Foto id={b.acara.gambar[0]} />}</div>)}
+                  {butir.map((b, i) => <div key={i} class={'isi ' + b.jenis}>{b.bola ? <img src={LOGO} alt="" /> : <Pelekat {...pelekatButir(b)} />}<div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}{b.acara && <>{gabung && <LabelKal kals={kals} a={b.acara} />}<Orang siapa={b.siapa} ahli={ahliAcara(b.acara, kals)} /></>}</div>{b.acara?.gambar && <Foto id={b.acara.gambar[0]} />}</div>)}
                   <svg class="ekor" viewBox="0 0 26 15" aria-hidden="true" style={{ left: `${lajur * 20 + 10}%` }}><path d="M2 0 13 13 24 0" /></svg>
                 </div>
               )}
@@ -97,7 +99,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
       <div class="senarai">
         {senarai.map((s, i) => (
           <button key={s.hari + s.nama + i} onClick={() => buka(s.hari)}>
-            <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '') + (s.jenis === 'lain' && hujungMinggu(s.hari) ? ' cuti-minggu' : '')}>{s.jenis === 'acara' && <Pelekat jenis={pelekat(s.nama)} warna={s.warna!} />}<span>{s.teks}</span></span>
+            <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '') + (s.jenis === 'lain' && hujungMinggu(s.hari) ? ' cuti-minggu' : '')}>{s.bola && <img src={LOGO} alt="" />}{s.jenis === 'acara' && <Pelekat jenis={pelekat(s.nama)} warna={s.warna!} />}<span>{s.teks}</span></span>
             <span class="butir"><b>{s.nama}</b><small>{s.nota}{s.jenis === 'cuti' && s.hari === nx?.tarikh && `, ${lagi}`}</small>{s.acara && <>{gabung && <><LabelKal kals={kals} a={s.acara} /><Tembung a={s.acara} semua={x.acara} kals={kals} /></>}<Orang siapa={s.siapa} ahli={ahliAcara(s.acara, kals)} /></>}</span>
             {s.gambar ? <Foto id={s.gambar} /> : s.negeri ? <Bendera negeri={s.negeri} /> : (s.jenis === 'ramadan' || s.jenis === 'syawal') && <Hiasan jenis={s.jenis} />}
           </button>

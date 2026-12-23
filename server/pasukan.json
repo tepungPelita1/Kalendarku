@@ -1,0 +1,11 @@
+{
+  "nama": "JDT",
+  "cari": ["JOHOR DARUL"],
+  "negeri": "Johor",
+  "warna": "#2e3192",
+  "warna2": "#ed1c24",
+  "sumber": ["liga", "fa", "malaysia", "afc", "asean"],
+  "tambahan": [
+    { "tarikh": "2027-01-16", "masa": "", "lawan": "Kuching City", "piala": "Final Piala FA", "rumah": null, "tempat": "", "sumber": "fa" }
+  ]
+}

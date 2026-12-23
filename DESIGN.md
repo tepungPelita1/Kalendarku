@@ -40,6 +40,7 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 | Kongsi dengan keluarga melalui QR, link atau kod, termasuk gambar | Siap, QR belum dicuba dengan kamera phone sebenar |
 | Beberapa kalendar dalam satu phone, contohnya keluarga dan kawan sarapan, tanpa ahli satu kalendar nampak yang lain | Siap |
 | Amaran acara bertembung merentas kalendar | Siap |
+| Perlawanan JDT semua pertandingan, dikemas kini sendiri dari laman rasmi | Siap |
 | Reminder | Dirancang, fasa 4 |
 
 **Tak buat:** iklan, hari lumba kuda, tarikh Tamil, tarikh Cina, perayaan Cina yang bukan cuti umum, nombor minggu, widget home screen.
@@ -111,6 +112,7 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Ada acara | Pelekat ikut jenis aktiviti dan warna orang yang ikut, dengan tali kalau beberapa hari |
 | Hari gaji atau pencen | Titik kelabu |
 | Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara, bendera turun ke bawah pelekat |
+| Perlawanan JDT | Logo JDT sahaja di atas kanan nombor. Kalau ada acara, logo pindah ke kiri. Nama lawan tak ditulis dalam petak |
 
 **Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan jubin tarikh di kiri. Acara yang dikongsi ada nama orang yang ikut, dan jubinnya dibahagi ikut warna mereka. Acara beberapa hari menyebut kedua-dua hujung: "Rab 23 hingga Ahd 27 Dis (5 hari)". Gambar pertama acara ada di kanan.
 
@@ -140,9 +142,9 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - Setiap bulan ada nama hari Isn hingga Ahd di kiri dan garisan halus bagi setiap baris, supaya mata tak tersasar. Cuti umum dalam bulan itu disenaraikan di bawah gridnya. Tekan bulan untuk membukanya.
   - Acara sendiri tak ditunjuk di sini.
   - Tekan icon Tahun sekali lagi untuk balik ke atas.
-- **Butiran hari:** setiap acara dalam satu tiket: pelekat, nama dan siapa yang ikut di atas garisan koyak, kemudian tarikh mula dan tamat yang disambung tali, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Butang "Tambah pada tarikh ini" di bawah.
+- **Butiran hari:** setiap acara dalam satu tiket: pelekat, nama dan siapa yang ikut di atas garisan koyak, kemudian tarikh mula dan tamat yang disambung tali, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Perlawanan JDT ada tiket sendiri berwarna biru JDT: logo, pertandingan, lawan, masa Malaysia dan stadium, tanpa Ubah atau Padam. Butang "Tambah pada tarikh ini" di bawah.
 - **Tambah:** lihat "Borang Tambah" di bawah. Padam perlu tekan dua kali. Pilihan ulang tiada dalam borang; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
-- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Bahagian kalendar di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
+- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Bahagian kalendar di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji, hari pencen dan perlawanan JDT.
 - **Kalendar yang dikongsi (dalam Tetapan):**
   - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Saya ada kod".
   - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain scan QR, tekan link yang dihantar, atau taip kod 8 huruf. Tiada email atau password.
@@ -215,6 +217,7 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 | Cuti sekolah | Laman yang memetik Kalendar Akademik KPM | Surat asal belum disemak |
 | Hari gaji 2027 | Tiga laman yang memetik jadual JANM, [contoh](https://www.pendidik2u.my/tarikh-pembayaran-gaji-penjawat-awam-2027/) | Ketiga-tiganya sama |
 | Hari pencen 2027 | [Satu laman](https://ecentral.my/tarikh-bayaran-pencen-2027/) | Belum disemak dengan JPA |
+| Perlawanan JDT | MFL (Liga Super, Piala FA, Piala Malaysia), AFC (ACL Elite), ASEAN United (Shopee Cup) | Rasmi; disemak dua kali sehari oleh `server/bola.py`. Tarikh final Piala FA dari MFL, lawan dari [Bernama](https://bernama.com/en/news.php?id=2631779); masa dan stadium belum diumumkan |
 
 Tarikh yang ikut anak bulan boleh berubah.
 
@@ -264,3 +267,5 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Baris sapaan, suria dan icon Tetapan di atas dibuang. Nama jadi label potongan kertas di atas nama bulan, dan potongan kertas kuning di belakang nama bulan dibuang |
 | 23 Dis 2026 | Menu bawah icon sahaja, tanpa tulisan |
 | 23 Dis 2026 | Tahun disusun semula: satu bulan sebaris, nama hari penuh, garisan setiap baris dan senarai cuti di bawah setiap bulan |
+| 23 Dis 2026 | Perlawanan JDT masuk sendiri dalam kalendar. Petak tunjuk logo sahaja; lawan siapa keluar bila tarikh ditekan. Jadual ini lapisan berasingan macam cuti, bukan acara keluarga |
+| 23 Dis 2026 | Pasukan bola jadi satu tetapan (`server/pasukan.json`), supaya boleh ditukar melalui skill `tukar-pasukan`. Satu pasukan pada satu masa |

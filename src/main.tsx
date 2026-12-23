@@ -4,11 +4,14 @@ import '@fontsource/rubik/latin-700.css'
 import '@fontsource/rubik/latin-400.css'
 import '@fontsource/rubik/latin-500.css'
 import '@fontsource/rubik/latin-600.css'
+import { PASUKAN } from './lib/bola'
 import { App } from './ui/App'
 import { pasangLantun } from './ui/gerak'
 import './ui/gaya.css'
 
 pasangLantun()
+document.documentElement.style.setProperty('--pasukan', PASUKAN.warna)
+document.documentElement.style.setProperty('--pasukan2', PASUKAN.warna2)
 render(<App />, document.getElementById('app')!)
 
 // Versi baru dipasang di belakang dan hanya dipakai bila app disorok, supaya skrin tak melompat semasa orang guna.

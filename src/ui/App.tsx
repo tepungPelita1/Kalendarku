@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import d26 from '../data/cuti-2026.json'
 import d27 from '../data/cuti-2027.json'
 import type { Acara } from '../lib/acara'
+import { ambilBola, muatBola } from '../lib/bola'
 import { gabung, type DataTahun } from '../lib/cuti'
 import { kemasGambar, padamGambar, simpanGambar, type GambarBaru } from '../lib/gambar'
 import { beza, kalSah, kodPautan, segerak, tandaBelum, type Hasil } from '../lib/keluarga'
@@ -72,6 +73,20 @@ function useKalendar(ubah: () => void) {
   return { kals, hasil, dibuang, jalan, muat: () => { muat(); void jalan() } }
 }
 
+/** Jadual bola: semak semula bila app dibuka, bila ia dilihat semula, dan bila internet kembali. */
+function useBola(guna: boolean) {
+  const [j, set] = useState(muatBola)
+  useEffect(() => {
+    if (!guna) return
+    const semak = () => { if (document.visibilityState === 'visible') void ambilBola(muatBola()).then((x) => set(kalauBeza(x))) }
+    semak()
+    document.addEventListener('visibilitychange', semak)
+    addEventListener('online', semak)
+    return () => { document.removeEventListener('visibilitychange', semak); removeEventListener('online', semak) }
+  }, [guna])
+  return j.perlawanan
+}
+
 /** Kod dari link jemputan, contohnya /#kod=ABCDEFGH. Dibuang dari alamat selepas dibaca. */
 const kodLink = () => {
   const k = kodPautan(location.href)
@@ -109,8 +124,9 @@ export function App() {
   /** Kalendar yang sedang dibuka; null = Semua, atau satu-satunya kalendar. */
   const aktif = ramai && kals.some((k) => k.id === pilihan) ? pilihan : null, gabung = ramai && aktif === null
   const pilih = (id: number | null) => { simpanPilihan(id); setPilihan(id); setBuih(null) }
+  const bola = useBola(tetapan.bola)
   const papar = useLambat(skrin), halaman = useLuncur(tahun ? 'tahun' : 'bulan')
-  const x = useMemo(() => ({ data: DATA, acara: aktif === null ? acara : acara.filter((a) => a.kal === aktif), tetapan, kals, gabung }), [acara, tetapan, kals, aktif, gabung])
+  const x = useMemo(() => ({ data: DATA, acara: aktif === null ? acara : acara.filter((a) => a.kal === aktif), tetapan, kals, gabung, bola }), [acara, tetapan, kals, aktif, gabung, bola])
   /** Acara baru masuk kalendar yang sedang dibuka. Dalam Semua, orang memilih satu kalendar dahulu. */
   const tambah = (d: Tarikh, lain: { dariHari?: boolean; isi?: Isi } = {}) => setSkrin({ jenis: gabung ? 'pilih' : 'borang', d, ...lain })
 

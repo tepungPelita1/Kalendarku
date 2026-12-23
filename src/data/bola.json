@@ -1,0 +1,348 @@
+{
+ "pasukan": "JDT",
+ "disemak": "2026-12-23T09:52:03Z",
+ "perlawanan": [
+  {
+   "tarikh": "2026-08-21",
+   "masa": "21:00",
+   "lawan": "Kuching City",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-08-26",
+   "masa": "20:15",
+   "lawan": "Kelantan Red Warrior",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-08-29",
+   "masa": "20:15",
+   "lawan": "Star City",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-09-01",
+   "masa": "17:00",
+   "lawan": "Um-damansara United",
+   "piala": "Piala FA",
+   "rumah": false,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-09-04",
+   "masa": "20:15",
+   "lawan": "DPMM",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-09-08",
+   "masa": "20:30",
+   "lawan": "Um-damansara United",
+   "piala": "Piala FA",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-09-11",
+   "masa": "21:00",
+   "lawan": "Negeri Sembilan",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-09-20",
+   "masa": "17:00",
+   "lawan": "Penang",
+   "piala": "Piala FA",
+   "rumah": false,
+   "tempat": "Stadium Bandaraya, Pulau Pinang",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-10-08",
+   "masa": "20:00",
+   "lawan": "PKR Svay Rieng",
+   "piala": "Shopee Cup",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim Larkin",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2026-10-09",
+   "masa": "17:00",
+   "lawan": "Penang",
+   "piala": "Piala FA",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-10-18",
+   "masa": "21:00",
+   "lawan": "Terengganu",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Sultan Mizan Zainal Abidin, Gong Badak",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-10-23",
+   "masa": "20:15",
+   "lawan": "DPMM",
+   "piala": "Piala FA",
+   "rumah": false,
+   "tempat": "Stadium Negara Hassanal Bolkiah, Berakas",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-11-08",
+   "masa": "20:15",
+   "lawan": "DPMM",
+   "piala": "Piala FA",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2026-11-19",
+   "masa": "20:30",
+   "lawan": "Công An Hà Nội",
+   "piala": "Shopee Cup",
+   "rumah": false,
+   "tempat": "Sân vận động Hàng Đẫy (Hang Day Stadium)",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2026-11-24",
+   "masa": "20:15",
+   "lawan": "Ratchaburi",
+   "piala": "ACL Elite",
+   "rumah": false,
+   "tempat": "Ratchaburi Stadium, Ratchaburi",
+   "sumber": "afc"
+  },
+  {
+   "tarikh": "2026-12-01",
+   "masa": "20:15",
+   "lawan": "Daejeon Hanacitizen",
+   "piala": "ACL Elite",
+   "rumah": true,
+   "tempat": "Sultan Ibrahim Stadium, Iskandar Puteri",
+   "sumber": "afc"
+  },
+  {
+   "tarikh": "2026-12-06",
+   "masa": "20:15",
+   "lawan": "Kuala Lumpur City",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-12-10",
+   "masa": "20:00",
+   "lawan": "Shan United",
+   "piala": "Shopee Cup",
+   "rumah": true,
+   "tempat": "Tan Sri Dato' Haji Hassan Yunos Stadium",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2026-12-12",
+   "masa": "16:45",
+   "lawan": "Penang",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Bandaraya, Pulau Pinang",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-12-17",
+   "masa": "20:00",
+   "lawan": "Persib",
+   "piala": "Shopee Cup",
+   "rumah": false,
+   "tempat": "Stadion Gelora Bandung Lautan Api",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2026-12-18",
+   "masa": "17:30",
+   "lawan": "Sabah",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2026-12-23",
+   "masa": "20:15",
+   "lawan": "Selangor",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-01-09",
+   "masa": "21:00",
+   "lawan": "Kelantan Red Warrior",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Sultan Muhammad Ke-IV, Kota Bharu",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-01-16",
+   "masa": "",
+   "lawan": "Kuching City",
+   "piala": "Final Piala FA",
+   "rumah": null,
+   "tempat": "",
+   "sumber": "fa"
+  },
+  {
+   "tarikh": "2027-01-19",
+   "masa": "21:00",
+   "lawan": "Melaka",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Hang Jebat, Melaka",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-01-26",
+   "masa": "20:15",
+   "lawan": "Kuching City",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Taha Ariffin, Kuching",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-02-03",
+   "masa": "17:00",
+   "lawan": "Sabah",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Likas, Kota Kinabalu",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-02-09",
+   "masa": "15:45",
+   "lawan": "Newcastle Jets",
+   "piala": "ACL Elite",
+   "rumah": false,
+   "tempat": "Newcastle Stadium, Newcastle",
+   "sumber": "afc"
+  },
+  {
+   "tarikh": "2027-02-16",
+   "masa": "18:00",
+   "lawan": "Cong An Ha Noi",
+   "piala": "ACL Elite",
+   "rumah": true,
+   "tempat": "Sultan Ibrahim Stadium, Iskandar Puteri",
+   "sumber": "afc"
+  },
+  {
+   "tarikh": "2027-02-21",
+   "masa": "21:15",
+   "lawan": "DPMM",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Negara Hassanal Bolkiah, Berakas",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-03-04",
+   "masa": "20:00",
+   "lawan": "Port",
+   "piala": "Shopee Cup",
+   "rumah": false,
+   "tempat": "Thammasat Stadium",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2027-03-21",
+   "masa": "16:45",
+   "lawan": "Negeri Sembilan",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Tuanku Abdul Rahman, Paroi",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-04-01",
+   "masa": "20:30",
+   "lawan": "Lion City Sailors",
+   "piala": "Shopee Cup",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim Larkin",
+   "sumber": "asean"
+  },
+  {
+   "tarikh": "2027-04-04",
+   "masa": "20:15",
+   "lawan": "Terengganu",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-04-20",
+   "masa": "20:15",
+   "lawan": "Kuala Lumpur City",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Bolasepak Kuala Lumpur, Cheras",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-05-04",
+   "masa": "21:00",
+   "lawan": "Penang",
+   "piala": "Liga Super",
+   "rumah": true,
+   "tempat": "Stadium Sultan Ibrahim, Iskandar Puteri",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-05-08",
+   "masa": "21:00",
+   "lawan": "Star City",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Tuanku Syed Putra, Kangar",
+   "sumber": "liga"
+  },
+  {
+   "tarikh": "2027-05-14",
+   "masa": "20:15",
+   "lawan": "Selangor",
+   "piala": "Liga Super",
+   "rumah": false,
+   "tempat": "Stadium Majlis Bandaraya Petaling Jaya",
+   "sumber": "liga"
+  }
+ ]
+}

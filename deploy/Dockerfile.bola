@@ -1,0 +1,12 @@
+FROM python:3.13-slim
+WORKDIR /app
+COPY server/bola.txt .
+RUN pip install --no-cache-dir -r bola.txt
+COPY server/bola.py server/uji_bola.py server/pasukan.json ./
+# Skrip yang rosak menggagalkan binaan, jadi versi lama kekal hidup
+RUN python -m unittest uji_bola
+# Volume baru mewarisi pemiliknya
+RUN mkdir /data && chown nobody:nogroup /data
+USER nobody
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+CMD ["python", "bola.py"]
