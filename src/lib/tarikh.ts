@@ -43,5 +43,3 @@ export const duaHari = (a: Tarikh, z: Tarikh) => {
   return `${n(a, ym(a) !== ym(z))} hingga ${n(z, true)} (${beza(a, z) + 1} hari)`
 }
 
-const jamMalaysia = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur' })
-export const ucapan = (t = new Date()) => { const j = +jamMalaysia.format(t); return 'Selamat ' + (j < 12 ? 'pagi' : j < 14 ? 'tengah hari' : j < 19 ? 'petang' : 'malam') }

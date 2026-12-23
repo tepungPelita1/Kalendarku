@@ -1,4 +1,5 @@
-// Acara yang dikongsi satu keluarga. Phone masuk dengan kod jemputan, kemudian dikenali melalui cookie rawak.
+// Acara yang dikongsi satu kalendar (jadual `keluarga`). Phone masuk dengan kod jemputan, kemudian dikenali melalui cookie rawak.
+// Satu phone boleh ada beberapa kalendar, dengan satu cookie setiap satu. Header x-kalendar memilih yang mana; tanpa header, ia app versi lama.
 // Phone tetap menyimpan salinan penuh, jadi server ini hanya tempat bertukar perubahan.
 import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { mkdirSync, rmSync } from 'node:fs'
@@ -8,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
 const HARI = 864e5, HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // tiada I, L, O, 0 dan 1 kerana mudah tersalah baca
-const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, kod: 7 * HARI }
+const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, phone: 5, kod: 7 * HARI }
 
 class Ralat extends Error { constructor(kod, ralat) { super(ralat); this.kod = kod } }
 const cincang = (s) => createHash('sha256').update(s).digest('hex')
@@ -31,7 +32,7 @@ export function cipta(folder, had = {}) {
   mkdirSync(folder + '/gambar', { recursive: true })
   const db = new DatabaseSync(folder + '/keluarga.db')
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;
-    CREATE TABLE IF NOT EXISTS keluarga (id INTEGER PRIMARY KEY AUTOINCREMENT, seq INTEGER NOT NULL DEFAULT 0, kod TEXT UNIQUE, tamat INTEGER);
+    CREATE TABLE IF NOT EXISTS keluarga (id INTEGER PRIMARY KEY AUTOINCREMENT, seq INTEGER NOT NULL DEFAULT 0, kod TEXT UNIQUE, tamat INTEGER, nama TEXT);
     CREATE TABLE IF NOT EXISTS ahli (id INTEGER PRIMARY KEY AUTOINCREMENT, keluarga INTEGER NOT NULL REFERENCES keluarga ON DELETE CASCADE, nama TEXT NOT NULL, admin INTEGER NOT NULL, token TEXT NOT NULL UNIQUE, nampak INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS acara (keluarga INTEGER NOT NULL REFERENCES keluarga ON DELETE CASCADE, id TEXT NOT NULL, seq INTEGER NOT NULL, data TEXT, oleh TEXT NOT NULL, PRIMARY KEY (keluarga, id));
     CREATE INDEX IF NOT EXISTS acara_seq ON acara (keluarga, seq);
@@ -56,6 +57,9 @@ export function cipta(folder, had = {}) {
     for (const a of q('SELECT id, keluarga, nama FROM ahli ORDER BY id').all()) q('UPDATE ahli SET warna = ? WHERE id = ?').run(warnaBaru(a.keluarga, a.nama), a.id)
   })
 
+  if (!q("SELECT 1 FROM pragma_table_info('keluarga') WHERE name = 'nama'").get()) db.exec('ALTER TABLE keluarga ADD COLUMN nama TEXT')
+  const namaKalendar = (k) => q('SELECT nama FROM keluarga WHERE id = ?').get(k).nama ?? 'Keluarga' // dibuat sebelum kalendar ada nama
+
   const kodBaru = (k) => {
     const kod = Array.from({ length: 8 }, () => HURUF[randomInt(HURUF.length)]).join('')
     q('UPDATE keluarga SET kod = ?, tamat = ? WHERE id = ?').run(kod, Date.now() + H.kod, k)
@@ -68,33 +72,42 @@ export function cipta(folder, had = {}) {
   const keadaan = (saya) => {
     const k = q('SELECT kod, tamat FROM keluarga WHERE id = ?').get(saya.keluarga)
     return {
+      nama: namaKalendar(saya.keluarga),
       ahli: q('SELECT id, nama, admin, warna FROM ahli WHERE keluarga = ? ORDER BY id').all(saya.keluarga).map((a) => ({ id: a.id, nama: a.nama, admin: !!a.admin, saya: a.id === saya.id, warna: a.warna })),
       kod: saya.admin && k.kod && k.tamat > Date.now() ? { kod: k.kod, tamat: k.tamat } : null,
     }
   }
 
+  // pas = setiap keahlian phone ini, atau null untuk app versi lama yang hanya tahu satu kalendar
   const buat = {
-    baru(saya, x) {
+    senarai(_, __, pas) {
+      if (!pas) throw new Ralat(404, 'tiada')
+      return { kalendar: pas.map((p) => ({ id: p.keluarga, nama: namaKalendar(p.keluarga), lama: p.lama })), kuki: pas.filter((p) => p.lama).map((p) => [p.keluarga, p.token]) }
+    },
+    baru(saya, x, pas) {
       if (saya) throw new Ralat(409, 'sudah')
-      const nama = teks(x.nama, 30)
-      if (!nama) throw new Ralat(400, 'nama')
+      const nama = teks(x.nama, 30), kalendar = teks(x.kalendar, 20)
+      if (!nama || (pas && !kalendar)) throw new Ralat(400, 'nama')
+      if (pas?.length >= H.phone) throw new Ralat(409, 'had')
       return urus(() => {
         // Keluarga kosong yang ditinggalkan tak patut menghabiskan had
         for (const k of q('SELECT id FROM keluarga k WHERE NOT EXISTS (SELECT 1 FROM acara WHERE keluarga = k.id AND data IS NOT NULL) AND NOT EXISTS (SELECT 1 FROM ahli WHERE keluarga = k.id AND nampak > ?)').all(Date.now() - 30 * HARI)) buangKeluarga(k.id)
         if (q('SELECT count(*) n FROM keluarga').get().n >= H.keluarga) throw new Ralat(503, 'penuh')
-        const k = Number(q('INSERT INTO keluarga DEFAULT VALUES').run().lastInsertRowid)
+        const k = Number(q('INSERT INTO keluarga (nama) VALUES (?)').run(kalendar || null).lastInsertRowid)
         kodBaru(k)
-        return { token: ahliBaru(k, nama, true) }
+        return { id: k, nama: namaKalendar(k), token: ahliBaru(k, nama, true) }
       })
     },
-    masuk(saya, x) {
+    masuk(saya, x, pas) {
       const nama = teks(x.nama, 30), kod = teks(x.kod, 40).toUpperCase().replace(/[^A-Z0-9]/g, '')
       if (!nama) throw new Ralat(400, 'nama')
       const k = kod.length === 8 && q('SELECT id FROM keluarga WHERE kod = ? AND tamat > ?').get(kod, Date.now())
       if (!k) throw new Ralat(404, 'kod')
       if (saya) throw new Ralat(409, 'sudah')
+      if (pas?.some((p) => p.keluarga === k.id)) return { id: k.id, nama: namaKalendar(k.id) }
+      if (pas?.length >= H.phone) throw new Ralat(409, 'had')
       if (q('SELECT count(*) n FROM ahli WHERE keluarga = ?').get(k.id).n >= H.ahli) throw new Ralat(503, 'penuh')
-      return { token: ahliBaru(k.id, nama, false) }
+      return { id: k.id, nama: namaKalendar(k.id), token: ahliBaru(k.id, nama, false) }
     },
     segerak(saya, x) {
       const k = saya.keluarga, ubah = Array.isArray(x.ubah) ? x.ubah : [], id = new Set()
@@ -141,7 +154,7 @@ export function cipta(folder, had = {}) {
         if (!lain) buangKeluarga(saya.keluarga)
         else q('UPDATE ahli SET admin = 1 WHERE id = ?').run(lain.id) // sentiasa ada seorang admin
       })
-      return { token: '' }
+      return {}
     },
   }
   const dirujuk = (k, g) => q("SELECT 1 FROM acara, json_each(acara.data, '$.gambar') g WHERE keluarga = ? AND data IS NOT NULL AND g.value = ?").get(k, g)
@@ -170,28 +183,44 @@ export function cipta(folder, had = {}) {
     w.writeHead(204).end()
   }
 
-  const server = http.createServer(async (r, w) => {
-    const jawab = (kod, isi, token) => {
-      const h = { 'content-type': 'application/json', 'cache-control': 'no-store' }
-      if (token !== undefined) h['set-cookie'] = `kalendarku=${token}; Path=/api/keluarga; HttpOnly; Secure; SameSite=Strict; Max-Age=${token ? 34560000 : 0}`
-      w.writeHead(kod, h).end(JSON.stringify(isi))
+  const ahliPas = (token) => q('SELECT id, keluarga, nama, admin FROM ahli WHERE token = ?').get(cincang(token))
+  /** Setiap cookie yang masih sah. Nama cookie bukan bukti: kalendar diambil daripada tokennya, dan kedua-duanya mesti sama. */
+  const semuaPas = (kuki = '') => {
+    const m = new Map()
+    for (const [, id, token] of kuki.matchAll(/(?:^|; )kalendarku(?:-(\d{1,9}))?=([\w-]{43})(?=;|$)/g)) {
+      const a = ahliPas(token)
+      if (a && (!id || +id === a.keluarga) && !(m.has(a.keluarga) && !id)) m.set(a.keluarga, { ...a, token, lama: !id })
     }
+    return [...m.values()].sort((x, y) => x.keluarga - y.keluarga)
+  }
+  const kuki = (id, token) => `kalendarku${id === null ? '' : '-' + id}=${token}; Path=/api/keluarga; HttpOnly; Secure; SameSite=Strict; Max-Age=${token ? 34560000 : 0}`
+
+  const server = http.createServer(async (r, w) => {
+    const jawab = (kod, isi, cookie = []) => w.writeHead(kod, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(cookie.length && { 'set-cookie': cookie }) }).end(JSON.stringify(isi))
     try {
       if (r.url === '/healthz') { q('SELECT 1').get(); return jawab(200, { ok: true }) }
-      const token = r.headers.cookie?.match(/(?:^|; )kalendarku=([\w-]{43})(?:;|$)/)?.[1]
-      const saya = token && q('SELECT id, keluarga, nama, admin FROM ahli WHERE token = ?').get(cincang(token))
+      const h = r.headers['x-kalendar'], lama = h === undefined
+      if (!lama && !/^\d{1,9}$/.test(h)) throw new Ralat(400, 'kalendar')
+      const pas = lama ? null : semuaPas(r.headers.cookie), token = lama && r.headers.cookie?.match(/(?:^|; )kalendarku=([\w-]{43})(?:;|$)/)?.[1]
+      const saya = lama ? token && ahliPas(token) : pas.find((p) => p.keluarga === +h)
       const gambar = r.url.match(/^\/api\/keluarga\/gambar\/([a-z0-9-]{8,60})$/)?.[1]
       if (gambar && (r.method === 'GET' || r.method === 'PUT')) { if (!saya) throw new Ralat(401, 'ahli'); return await foto(r, w, saya, gambar) }
       const nama = r.method === 'POST' && r.url.match(/^\/api\/keluarga\/(\w+)$/)?.[1]
       if (!nama || !Object.hasOwn(buat, nama)) throw new Ralat(404, 'tiada')
       if (!/^application\/json/i.test(r.headers['content-type'] ?? '')) throw new Ralat(415, 'jenis')
-      if (!saya && nama !== 'baru' && nama !== 'masuk') throw new Ralat(401, 'ahli')
+      if (!saya && !['baru', 'masuk', 'senarai'].includes(nama)) throw new Ralat(401, 'ahli')
       let x
       try { x = JSON.parse((await badan(r, nama === 'segerak' ? 5e5 : 2000)).toString('utf8')) } catch (e) { throw e instanceof Ralat ? e : new Ralat(400, 'json') }
       if (!x || typeof x !== 'object') throw new Ralat(400, 'json')
-      const h = buat[nama](saya, x)
-      if (h.token !== undefined) jawab(200, { ok: true }, h.token)
-      else jawab(200, h, nama === 'segerak' ? token : undefined) // cookie diperbaharui supaya phone yang selalu guna tak terkeluar
+      const { token: tokenBaru, kuki: tambahan = [], ...isi } = buat[nama](saya, x, pas)
+      const cookie = tambahan.map(([id, t]) => kuki(id, t))
+      if (tokenBaru) cookie.push(kuki(lama ? null : isi.id, tokenBaru))
+      if (nama === 'segerak') cookie.push(kuki(lama ? null : saya.keluarga, lama ? token : saya.token)) // diperbaharui supaya phone yang selalu guna tak terkeluar
+      if (nama === 'keluar') { // cookie lama mungkin pas yang sama
+        if (!lama) cookie.push(kuki(saya.keluarga, ''))
+        if (lama || r.headers.cookie.includes('kalendarku=' + saya.token)) cookie.push(kuki(null, ''))
+      }
+      jawab(200, { ok: true, ...isi }, cookie)
     } catch (e) {
       if (!(e instanceof Ralat)) console.error(e)
       if (w.headersSent) return w.destroy()

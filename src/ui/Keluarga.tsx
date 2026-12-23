@@ -1,54 +1,103 @@
 import { useState } from 'preact/hooks'
-import { warnaAhli } from '../lib/ahli'
+import type { Acara } from '../lib/acara'
+import { saya as sayaDalam, warnaAhli } from '../lib/ahli'
 import { bacaKod, keluar, linkJemputan, sertai, urusAhli, type Hasil } from '../lib/keluarga'
-import { muatAcara, type Keluarga as K } from '../lib/simpanan'
+import { pelekat } from '../lib/pelekat'
+import { muatAcara, type Kalendar } from '../lib/simpanan'
 import { hariIni, pendek } from '../lib/tarikh'
+import { bertembung } from '../lib/tembung'
+import { Ikon } from './Lukisan'
+import { Pelekat } from './Pelekat'
 
-type Props = { k: K | null; hasil: Hasil | null; kod?: string; ubah(): void }
+const HITAM = ['#2b252a']
+/** Tanda satu kalendar, dipilih daripada namanya. Dua tanda bertindih = Semua; orang = acara peribadi. */
+export const Tanda = ({ kals, id }: { kals: Kalendar[]; id: number | null | undefined }) => {
+  const k = id === null ? kals.slice(0, 2) : kals.filter((x) => x.id === id)
+  return <span class={'tanda-kal' + (id === null ? ' dua' : '')}>{k.length ? k.map((x) => <Pelekat key={x.id} jenis={/^(ke|se)?keluarga/i.test(x.nama) ? 'rumah' : pelekat(x.nama)} warna={HITAM} />) : <Ikon nama="orang" />}</span>
+}
+export const namaKal = (kals: Kalendar[], id: number | null | undefined) => (id === null ? 'Semua' : kals.find((k) => k.id === id)?.nama ?? 'Saya sahaja')
+export const LabelKal = ({ kals, a }: { kals: Kalendar[]; a: Acara }) => <span class="label-kal"><Tanda kals={kals} id={a.kal} />{namaKal(kals, a.kal)}</span>
+export const Tembung = ({ a, semua, kals }: { a: Acara; semua: Acara[]; kals: Kalendar[] }) => { const t = bertembung(a, semua, kals); return t.length ? <span class="tembung"><Ikon nama="awas" /><span>Bertembung dengan {t.map((b) => b.nama).join(', ')}</span></span> : null }
 
-/** Bahagian keluarga dalam Tetapan: cipta atau masuk, kemudian kod jemputan dan senarai ahli. */
-export function Keluarga(p: Props) {
-  return <section class="keluarga" aria-label="Keluarga"><h3>Kongsi dengan keluarga</h3>{p.k ? <Ahli {...p} k={p.k} /> : <Sertai {...p} />}</section>
+/** Pilih kalendar untuk dilihat, atau (tanpa `urus`) kalendar untuk acara baru. */
+export function Tukar({ kals, aktif, pilih, urus }: { kals: Kalendar[]; aktif?: number | null; pilih(id: number | null): void; urus?(): void }) {
+  return <>
+    <div class="tukar" role="radiogroup" aria-label="Kalendar">
+      {[...(urus ? [null] : []), ...kals.map((k) => k.id)].map((id) => (
+        <button key={id} role="radio" aria-checked={id === aktif} onClick={() => pilih(id)}>
+          <Tanda kals={kals} id={id} />
+          <span><b>{namaKal(kals, id)}</b><small>{id === null ? 'Semua acara sekali' : [...new Set(kals.find((k) => k.id === id)!.ahli.map((a) => a.nama))].join(', ')}</small></span>
+          {id === aktif && <Ikon nama="siap" />}
+        </button>
+      ))}
+    </div>
+    {urus && <button class="kedua" onClick={urus}>Ahli dan kod jemputan</button>}
+  </>
 }
 
-function Sertai({ kod, hasil, ubah }: Props) {
+type Props = { kals: Kalendar[]; hasil: Map<number, Hasil>; dibuang: string[]; kod?: string; ubah(): void; buka(id: number): void }
+/** Bahagian kalendar dalam Tetapan. */
+export function Keluarga(p: Props) {
+  const { kals, dibuang, kod } = p, lain = <Lain key={kod} {...p} />
+  return (
+    <section class="keluarga" aria-label="Kalendar">
+      {dibuang.map((n) => <p key={n} role="status" class="semak">Phone ini bukan lagi ahli {n}. Acara yang sudah ada masih disimpan di sini.</p>)}
+      {kod && lain}
+      {kals.length === 1 && <><h3>Kongsi dengan {kals[0].nama}</h3><Ahli {...p} k={kals[0]} /></>}
+      {kals.length > 1 && <>
+        <h3>Kalendar saya</h3>
+        <div class="tukar">{kals.map((k) => <button key={k.id} onClick={() => p.buka(k.id)}><Tanda kals={kals} id={k.id} /><span><b>{k.nama}</b><small>{k.ahli.length} ahli</small></span><Ikon nama="kanan" /></button>)}</div>
+      </>}
+      {!kod && lain}
+    </section>
+  )
+}
+
+/** Buat kalendar baru, atau masuk dengan kod. */
+function Lain({ kals, kod, ubah, buka }: Props) {
   const [mod, setMod] = useState<'' | 'baru' | 'masuk'>(kod ? 'masuk' : ''), [ralat, setRalat] = useState(''), [sibuk, setSibuk] = useState(false)
-  const ada = muatAcara().length
+  const pertama = !kals.length, peribadi = muatAcara().filter((a) => a.kal === undefined).length
   const hantar = async (e: Event) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget as HTMLFormElement), nama = String(f.get('ahli') ?? '').trim()
+    const f = new FormData(e.currentTarget as HTMLFormElement), isi = (k: string) => String(f.get(k) ?? '').trim(), kalendar = isi('kalendar')
     if (sibuk) return
-    if (!nama) return setRalat('Isi nama dahulu.')
+    if (mod === 'baru' && !kalendar) return setRalat('Isi nama kalendar dahulu.')
+    if (mod === 'baru' && kals.some((k) => k.nama.toLowerCase() === kalendar.toLowerCase())) return setRalat('Nama ini sudah ada. Guna nama lain.')
+    if (!isi('ahli')) return setRalat('Isi nama anda dahulu.')
     setSibuk(true); setRalat('')
-    const r = await sertai(nama, mod === 'baru' ? null : String(f.get('kod') ?? ''), f.has('semua'))
+    const r = await sertai({ nama: isi('ahli'), kod: mod === 'baru' ? null : isi('kod'), kalendar, kongsiSemua: f.has('semua') })
     setSibuk(false)
-    if (r) setRalat(r); else ubah()
+    if ('ralat' in r) return setRalat(r.ralat)
+    setMod(''); ubah()
+    if (!pertama) buka(r.id)
   }
-  if (!mod) return <>
-    {hasil === 'keluar' && <p role="status" class="semak">Phone ini bukan lagi ahli keluarga. Acara yang sudah ada masih disimpan di sini.</p>}
-    <p>Satu keluarga boleh tengok dan tambah acara yang sama.</p>
-    <button class="kedua" onClick={() => setMod('baru')}>Buat kod jemputan</button>
-    <button class="kedua" onClick={() => setMod('masuk')}>Saya ada kod</button>
-  </>
+  if (!mod) return <div class="lain">
+    <h3>{pertama ? 'Kongsi kalendar' : kals.length === 1 ? 'Nak kalendar lain?' : 'Tambah kalendar'}</h3>
+    <p>{pertama ? 'Keluarga atau kawan boleh tengok dan tambah acara yang sama.' : 'Contohnya untuk kawan sarapan. Ahli satu kalendar tak nampak kalendar yang lain.'}</p>
+    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button><button class="kedua" onClick={() => setMod('masuk')}>Saya ada kod</button></div>
+  </div>
   return (
-    <form class="borang" onSubmit={hantar} noValidate>
-      {mod === 'masuk' && <label>Kod jemputan<input name="kod" type="text" maxLength={12} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="ABCD-EFGH" defaultValue={kod ? bacaKod(kod) : ''} /></label>}
-      <label>Nama anda<input name="ahli" type="text" maxLength={30} autocomplete="off" placeholder="Contohnya: Mak" /></label>
-      {ada > 0 && <label class="tanda"><input type="checkbox" name="semua" defaultChecked={mod === 'baru'} />Kongsi juga {ada} acara yang sudah ada dalam phone ini</label>}
+    <form class="borang lain" onSubmit={hantar} noValidate>
+      <h3>{mod === 'baru' ? 'Buat kalendar' : 'Masuk dengan kod'}</h3>
+      {mod === 'baru' ? <label>Nama kalendar<input name="kalendar" type="text" maxLength={20} autocomplete="off" placeholder="Contoh: Sarapan" defaultValue={pertama ? 'Keluarga' : ''} /></label>
+        : <label>Kod jemputan<input name="kod" type="text" maxLength={12} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="ABCD-EFGH" defaultValue={kod ? bacaKod(kod) : ''} /></label>}
+      <label>Nama anda<input name="ahli" type="text" maxLength={30} autocomplete="off" placeholder="Contohnya: Mak" defaultValue={sayaDalam(kals[0]?.ahli) ?? ''} /></label>
+      {peribadi > 0 && <label class="tanda"><input type="checkbox" name="semua" defaultChecked={pertama && mod === 'baru'} />Kongsi juga {peribadi} acara peribadi dalam phone ini</label>}
       {ralat && <p role="alert" class="ralat">{ralat}</p>}
-      <button class="utama" disabled={sibuk}>{sibuk ? 'Tunggu sekejap…' : mod === 'baru' ? 'Buat kod' : 'Masuk'}</button>
+      <button class="utama" disabled={sibuk}>{sibuk ? 'Tunggu sekejap…' : mod === 'baru' ? 'Buat' : 'Masuk'}</button>
       <button type="button" class="teks" onClick={() => { setMod(''); setRalat('') }}>Kembali</button>
     </form>
   )
 }
 
-function Ahli({ k, hasil, ubah }: Props & { k: K }) {
-  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState('')
+/** Kod jemputan dan senarai ahli satu kalendar. */
+export function Ahli({ k, hasil: semua, ubah }: Pick<Props, 'hasil' | 'ubah'> & { k: Kalendar }) {
+  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState(''), hasil = semua.get(k.id)
   const saya = k.ahli.find((a) => a.saya), admin = k.ahli.filter((a) => a.admin).map((a) => a.nama).join(' atau '), kod = k.kod && k.kod.tamat > Date.now() ? k.kod : null
   const buat = async (f: () => Promise<boolean>, siap = '') => { setMesej(''); const ok = await f(); setPasti(null); setMesej(ok ? siap : 'Tak berjaya. Semak internet dan cuba lagi.'); if (ok) ubah() }
   const salin = async (t: string) => { try { await navigator.clipboard.writeText(t); setMesej('Sudah disalin.') } catch { setMesej('Tak dapat salin. Tekan lama pada kod untuk salin.') } }
   const jemput = async (c: string) => {
-    const text = `Jom masuk kalendar keluarga kita.\nKod: ${bacaKod(c)}\n${linkJemputan(c)}`
+    const text = `Jom masuk kalendar ${k.nama}.\nKod: ${bacaKod(c)}\n${linkJemputan(c)}`
     if (!navigator.share) return salin(text)
     try { await navigator.share({ text }) } catch (e) { if ((e as Error).name !== 'AbortError') await salin(text) }
   }
@@ -56,22 +105,22 @@ function Ahli({ k, hasil, ubah }: Props & { k: K }) {
     {hasil === 'luar' && <p role="status" class="semak">{k.belum.length ? `${k.belum.length} perubahan belum dihantar.` : 'Tiada sambungan ke server.'} App akan cuba lagi sendiri.</p>}
     {hasil === 'penuh' && <p role="status" class="semak">Ruang server penuh, jadi ada acara atau gambar yang belum dikongsi.</p>}
     {kod ? <>
-      <div class="kod"><small>Kod jemputan</small><b>{bacaKod(kod.kod)}</b><small>Boleh guna sampai {pendek(hariIni(new Date(kod.tamat)))}</small></div>
+      <div class="kod"><small>Kod jemputan {k.nama}</small><b>{bacaKod(kod.kod)}</b><small>Boleh guna sampai {pendek(hariIni(new Date(kod.tamat)))}</small></div>
       <div class="dua-pilih"><button class="kedua" onClick={() => jemput(kod.kod)}>Hantar kod</button><button class="kedua" onClick={() => salin(bacaKod(kod.kod))}>Salin kod</button></div>
-      <button class="teks" onClick={() => buat(() => urusAhli('kod'), 'Kod baru siap. Kod lama tak boleh digunakan lagi.')}>Tukar kod baru</button>
-    </> : saya?.admin ? <button class="kedua" onClick={() => buat(() => urusAhli('kod'))}>Buat kod jemputan baru</button> : admin && <p class="kecil">Nak jemput orang lain? Minta kod daripada {admin}.</p>}
+      <button class="teks" onClick={() => buat(() => urusAhli(k.id, 'kod'), 'Kod baru siap. Kod lama tak boleh digunakan lagi.')}>Tukar kod baru</button>
+    </> : saya?.admin ? <button class="kedua" onClick={() => buat(() => urusAhli(k.id, 'kod'))}>Buat kod jemputan baru</button> : admin && <p class="kecil">Nak jemput orang lain? Minta kod daripada {admin}.</p>}
     <div>
       {k.ahli.map((a) => (
         <div class="ahli" key={a.id}>
           <i style={{ background: warnaAhli(a.nama, k.ahli) }} /><span>{a.nama}{a.saya && ' (anda)'}{a.admin && <small>Admin</small>}</span>
           {saya?.admin && !a.saya && <>
-            {!a.admin && <button class="teks" aria-label={`Jadikan ${a.nama} admin`} onClick={() => buat(() => urusAhli('ahli', { id: a.id, aksi: 'admin' }))}>Jadikan admin</button>}
-            <button class="teks padam" aria-label={pasti === a.id ? `Betul buang ${a.nama}?` : `Buang ${a.nama}`} onClick={() => (pasti === a.id ? buat(() => urusAhli('ahli', { id: a.id, aksi: 'buang' }), 'Sudah dibuang, dan kod jemputan ditukar.') : setPasti(a.id))}>{pasti === a.id ? 'Betul buang?' : 'Buang'}</button>
+            {!a.admin && <button class="teks" aria-label={`Jadikan ${a.nama} admin`} onClick={() => buat(() => urusAhli(k.id, 'ahli', { id: a.id, aksi: 'admin' }))}>Jadikan admin</button>}
+            <button class="teks padam" aria-label={pasti === a.id ? `Betul buang ${a.nama}?` : `Buang ${a.nama}`} onClick={() => (pasti === a.id ? buat(() => urusAhli(k.id, 'ahli', { id: a.id, aksi: 'buang' }), 'Sudah dibuang, dan kod jemputan ditukar.') : setPasti(a.id))}>{pasti === a.id ? 'Betul buang?' : 'Buang'}</button>
           </>}
         </div>
       ))}
     </div>
     {mesej && <p role="status">{mesej}</p>}
-    <button class="teks padam" onClick={() => (pasti === 0 ? buat(keluar) : setPasti(0))}>{pasti === 0 ? (k.ahli.length > 1 ? 'Betul keluar? Acara kekal dalam phone ini.' : 'Betul keluar? Keluarga ini akan dipadam dari server.') : 'Keluar dari keluarga'}</button>
+    <button class="teks padam" onClick={() => (pasti === 0 ? buat(() => keluar(k.id)) : setPasti(0))}>{pasti === 0 ? (k.ahli.length > 1 ? 'Betul keluar? Acara kekal dalam phone ini.' : `Betul keluar? ${k.nama} akan dipadam dari server.`) : `Keluar dari ${k.nama}`}</button>
   </>
 }

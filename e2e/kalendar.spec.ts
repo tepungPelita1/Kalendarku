@@ -24,13 +24,13 @@ test.afterEach(() => expect(ralat).toEqual([]))
 
 test('hari ini dan cuti seterusnya ikut waktu Malaysia', async ({ page }) => {
   await buka(page, '2026-12-21T00:30:00+08:00') // masih 20 Disember di New York
-  await expect(page.locator('.atas')).toHaveText('4 hari lagi cuti Krismas')
+  await expect(page.locator('.senarai button', { hasText: 'Krismas' })).toContainText('4 hari lagi')
   await expect(page.locator('[aria-current=date]')).toHaveAccessibleName(/^Isnin, 21 Disember 2026.*hari ini$/)
 })
 
 test('hari cuti disebut pada hari itu', async ({ page }) => {
   await buka(page, '2026-12-25T09:00:00+08:00')
-  await expect(page.locator('.atas')).toContainText('Hari ini cuti Krismas')
+  await expect(page.locator('.senarai button', { hasText: 'Krismas' })).toContainText('hari ini')
 })
 
 test('nama hari sebaris dengan nombor dalam setiap bulan', async ({ page }) => {
@@ -64,7 +64,7 @@ test('tukar bulan dengan butang dan leret', async ({ page }) => {
   await expect(h1).toHaveText('Januari 2028')
   await expect(page.getByText('Data cuti 2028 belum ada.')).toBeVisible()
   await expect(page.locator('.tarikh')).toHaveCount(31)
-  await page.getByRole('button', { name: 'Balik hari ini' }).click()
+  await page.getByRole('button', { name: 'Hari ini', exact: true }).click()
   await expect(h1).toHaveText('Disember 2026')
 })
 
@@ -108,7 +108,7 @@ test('cuti sekolah boleh ditutup dan pilihan diingat', async ({ page }) => {
   await maju(page, 3)
   await expect(page.locator('.jalur')).toHaveCount(9)
   await expect(page.locator('.senarai')).toContainText('6 hingga 14 Mac (9 hari)')
-  await page.getByRole('button', { name: 'Tetapan' }).click()
+  await page.getByRole('button', { name: 'Tetapan', exact: true }).click()
   await page.getByRole('switch', { name: 'Cuti sekolah' }).click()
   await page.getByRole('switch', { name: 'Hari gaji kerajaan' }).click()
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
@@ -195,7 +195,7 @@ test('Ramadan dan Syawal berwarna, dan ikut suis tarikh Islam', async ({ page })
   await expect(page.locator('.mini .ramadan')).toHaveCount(30)
   await expect(page.locator('.mini .syawal')).toHaveCount(29)
   await page.getByRole('button', { name: 'Bulan', exact: true }).click()
-  await page.getByRole('button', { name: 'Tetapan' }).click()
+  await page.getByRole('button', { name: 'Tetapan', exact: true }).click()
   await page.getByText('Tarikh Islam').click()
   await page.getByRole('button', { name: 'Tutup' }).click()
   await expect(page.locator('.pentas').locator('.ramadan, .syawal')).toHaveCount(0)
@@ -289,9 +289,9 @@ test('beritahu kalau phone tak dapat simpan', async ({ page }) => {
 test('paparan setahun dan cuti panjang', async ({ page }) => {
   await buka(page)
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()
-  await expect(page.locator('.dua-belas > button')).toHaveCount(12)
+  await expect(page.locator('.bulan-bulan > button')).toHaveCount(12)
   await expect(page.locator('.mini .cuti')).toHaveCount(22)
-  await page.getByRole('button', { name: 'Senarai cuti panjang' }).click()
+  await page.getByRole('button', { name: 'Cuti panjang', exact: true }).click()
   await expect(page.getByRole('dialog')).toContainText('4 hari, Tahun Baru Cina')
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tahun seterusnya' }).click()
@@ -333,7 +333,7 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
-  await page.getByRole('button', { name: 'Tetapan' }).click()
+  await page.getByRole('button', { name: 'Tetapan', exact: true }).click()
   await expect(page.getByRole('switch', { name: 'Tulisan lebih besar' })).toHaveCount(0)
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Saya ada kod' }).click()

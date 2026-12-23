@@ -22,7 +22,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 
 ## Yang sudah ada
 
-- Tarikh hari ini dan cuti seterusnya di atas
+- Tarikh hari ini, dan berapa hari lagi cuti seterusnya
 - Cuti umum Johor, Disember 2026 hingga Disember 2027 (merah)
 - Cuti sekolah Kumpulan B (kuning)
 - Susunan macam kalendar kuda: hari ke bawah, minggu ke kanan. Minggu bermula Isnin, dan Sabtu Ahad berwarna lain
@@ -31,6 +31,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Ramadan dan Syawal diwarnakan khas
 - Hari keputeraan Sultan, Raja dan TYT dengan bendera negeri
 - Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan. Setiap ahli ada warna tetap, dan satu acara boleh melibatkan beberapa ahli
+- Beberapa kalendar dalam satu phone, contohnya keluarga dan kawan sarapan. Setiap satu ada ahli, kod dan pas sendiri, jadi ahlinya tak nampak kalendar yang lain
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
 - Gambar pada acara
 - Scan QR atau gambar kad jemputan untuk mengisi acara
@@ -39,7 +40,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 
 ## Pasang di server
 
-Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada tiga container: kalendar, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara keluarga dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy, dan **belum ada backup automatik**. Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada tiga container: kalendar, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara setiap kalendar dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy. Selepas ada phone yang menyertai dua kalendar, jangan pasang semula versi sebelum 23 Disember 2026: server lama hanya kenal satu pas, jadi acara kalendar kedua boleh masuk ke kalendar pertama. **Belum ada backup automatik.** Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
 
 ## Tambah data tahun baru
 

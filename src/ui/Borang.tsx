@@ -1,12 +1,14 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { bacaMasa, semak, type Acara } from '../lib/acara'
-import { peserta, warnaAhli } from '../lib/ahli'
+import { peserta, warnaAhli, saya as sayaDalam } from '../lib/ahli'
 import type { GambarBaru } from '../lib/gambar'
 import { kumpulMesej } from '../lib/imbas'
 import { bacaMesej } from '../lib/mesej'
-import type { Ahli } from '../lib/simpanan'
+import type { Kalendar } from '../lib/simpanan'
+import { hariSama } from '../lib/tembung'
 import { beza, hariKe, hariPendek, pendek, tambahHari, type Tarikh } from '../lib/tarikh'
+import { namaKal } from './Keluarga'
 import { MedanTempat } from './Tempat'
 import { PilihGambar, type Pilihan } from './Gambar'
 import { mesej, type Isi } from './Imbas'
@@ -32,13 +34,15 @@ function Halaman({ buka, tajuk, segar, siap, tutup, children }: { buka: boolean;
 
 type Butiran = 'masa' | 'tempat' | 'rujukan'
 type Bahagian = '' | 'mula' | 'tamat' | Butiran
-type Props = { mula: Tarikh; dariHari?: boolean; kini: Tarikh; asal?: Acara; isi?: Isi; ahli?: Ahli[]; imbas(): void; lapis(tutup: (() => void) | null): void; simpan(a: Acara, baru: GambarBaru[]): Promise<boolean> }
+type Props = { mula: Tarikh; dariHari?: boolean; kini: Tarikh; asal?: Acara; isi?: Isi; /** Semua acara dan kalendar phone ini; kal = kalendar untuk acara baru. */ acara: Acara[]; kals: Kalendar[]; kal?: number; imbas(): void; lapis(tutup: (() => void) | null): void; simpan(a: Acara, baru: GambarBaru[]): Promise<boolean> }
 
-export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, simpan }: Props) {
-  const awal = asal ?? isi?.hasil, ulang = asal?.ulang ?? '', saya = ahli?.find((a) => a.saya)?.nama ?? '', nama = [...new Set(ahli?.map((a) => a.nama))]
+export function Borang({ mula, dariHari, kini, asal, isi, acara, kals, kal: kalBaru, imbas, lapis, simpan }: Props) {
+  // Acara tak bertukar kalendar. Yang peribadi boleh dikongsi kemudian kalau hanya ada satu kalendar untuk dituju
+  const ramai = kals.length > 1, kal = asal ? asal.kal ?? (ramai ? undefined : kals[0]?.id) : kalBaru, ahli = kals.find((k) => k.id === kal)?.ahli
+  const awal = asal ?? isi?.hasil, ulang = asal?.ulang ?? '', saya = sayaDalam(ahli) ?? '', nama = [...new Set(ahli?.map((a) => a.nama))]
   const [x, setX] = useState(() => { const m = awal ? awal.mula ?? '' : mula; return { nama: awal?.nama ?? '', mula: m, tamat: awal?.tamat && awal.tamat > m ? awal.tamat : m, masa: awal?.masa ?? '', tempat: awal?.tempat ?? '', nota: awal?.nota ?? '' } })
   const [gambar, setGambar] = useState<Pilihan[]>(() => isi?.gambar ?? asal?.gambar?.map((id) => ({ id })) ?? [])
-  const [siapa, setSiapa] = useState(() => (asal?.kongsi ? peserta(asal, ahli) : saya ? [saya] : [])), [kongsi, setKongsi] = useState(!!ahli && (!asal || !!asal.kongsi))
+  const [siapa, setSiapa] = useState(() => (asal?.kal !== undefined ? peserta(asal, kals) : saya ? [saya] : [])), [kongsi, setKongsi] = useState(!!ahli && (!asal || asal.kal !== undefined))
   const [buka, setBuka] = useState<Bahagian>(''), [ralat, setRalat] = useState(''), [nota, setNota] = useState(isi?.mesej ?? ''), [kerja, setKerja] = useState(false)
   const sibuk = useRef(false), henti = useRef(new AbortController()), medanNama = useRef<HTMLInputElement>(null), medanTempat = useRef<HTMLInputElement>(null), pilih = useRef<HTMLDivElement>(null), tarikhDipilih = useRef(!!dariHari || !!awal)
   useEffect(() => () => henti.current.abort(), [])
@@ -91,7 +95,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, si
     if (halaman) return tutup() // Enter dalam halaman kecil bermakna Siap, bukan Simpan
     if (sibuk.current || kerja) return
     if (kongsi && nama.length && !siapa.length) return setRalat('Pilih siapa yang ikut.')
-    const h = semak({ id: asal?.id, ...x, ulang, gambar: gambar.map((g) => g.id), kongsi: kongsi || undefined, oleh: asal?.oleh, siapa })
+    const h = semak({ id: asal?.id, ...x, ulang, gambar: gambar.map((g) => g.id), kal: kongsi ? kal : undefined, oleh: asal?.oleh, siapa })
     if ('ralat' in h) return setRalat(h.ralat)
     sibuk.current = true
     const ok = await simpan(h.acara, gambar.filter((g): g is GambarBaru => !!g.blob))
@@ -115,6 +119,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, si
   ]
   const ada = butiran.filter((b) => b.nilai), kosong = butiran.filter((b) => !b.nilai)
 
+  const sama = ramai && !ulang && x.mula ? hariSama({ id: asal?.id ?? '', mula: x.mula, tamat: x.tamat }, acara, kals) : []
   return (
     <form class="borang" onSubmit={hantar} noValidate>
       <div class="medan-nama">
@@ -140,6 +145,8 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, si
         )}
       </div>
 
+      {sama.length > 0 && <p class="tembung" role="status"><Ikon nama="awas" /><span>Tarikh ini sudah ada: {sama.map((a) => `${a.nama} (${namaKal(kals, a.kal)})`).join(', ')}</span></p>}
+
       {kongsi && nama.length > 1 && <div class="siapa" role="group" aria-label="Siapa ikut">
         <span class="label">Siapa ikut?</span>
         <div>{[...new Set([...nama, ...siapa])].map((n) => { const ada = siapa.includes(n); return <button key={n} type="button" aria-pressed={ada} aria-label={n} style={{ '--w': warnaAhli(n, ahli) }} onClick={() => { setSiapa(ada ? siapa.filter((s) => s !== n) : [...siapa, n]); setRalat('') }}><Ikon nama={ada ? 'siap' : 'tambah'} />{n}</button> })}</div>
@@ -163,7 +170,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, ahli, imbas, lapis, si
         <PilihGambar gambar={gambar} ubah={setGambar} />
         <label>Nota<textarea name="nota" rows={x.nota.includes('\n') ? 5 : 3} maxLength={1000} autocomplete="off" value={x.nota} onInput={(e) => letak({ nota: e.currentTarget.value })} /></label>
       </Halaman>
-      {ahli && !asal?.kongsi && <label class="tanda"><input type="checkbox" checked={kongsi} onChange={(e) => setKongsi(e.currentTarget.checked)} />Kongsi dengan keluarga</label>}
+      {ahli && asal?.kal === undefined && <label class="tanda"><input type="checkbox" checked={kongsi} onChange={(e) => setKongsi(e.currentTarget.checked)} />Kongsi dengan {namaKal(kals, kal)}</label>}
       <div class="kaki">
         {ralat && <p role="alert" class="ralat">{ralat}</p>}
         <button class="utama">Simpan</button>

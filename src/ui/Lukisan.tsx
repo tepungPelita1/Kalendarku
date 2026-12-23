@@ -2,13 +2,6 @@ import type { ComponentChildren } from 'preact'
 import { warnaAhli } from '../lib/ahli'
 import type { Ahli } from '../lib/simpanan'
 import { BULAN, HARI, haribulan, hariKe, hujungMinggu, type Tarikh } from '../lib/tarikh'
-import { BENTUK } from './bentuk'
-
-/** Potongan kertas kuning di belakang nama bulan. */
-export const Bentuk = ({ bulan }: { bulan: number }) => {
-  const b = BENTUK[bulan - 1]
-  return <svg class="bentuk" viewBox="0 0 80 60" aria-hidden="true"><path class={b.garis && 'garis'} d={b.d} /></svg>
-}
 
 /** Gambar potongan kertas setiap bulan, Januari hingga Disember. */
 const GAMBAR = ['jan', 'feb', 'mac', 'apr', 'mei', 'jun', 'jul', 'ogo', 'sep', 'okt', 'nov', 'dis']
@@ -24,6 +17,8 @@ const IKON = {
   peta: 'M13 23.5C8.6 18.4 5.8 14.6 5.8 10.6a7.2 7.2 0 0 1 14.4-.2C20.3 14.5 17.5 18.3 13 23.5zM15.6 10.5a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0',
   imbas: 'M3.5 9V4.2l5-.2M17.5 4l5 .2V9M22.5 17v4.8l-5 .2M8.5 22l-5-.2V17M3.5 13.2l19-.3',
   tetapan: 'M3 7.5h8M18 7.3h5M3 18.4h4M14.5 18.6h8.5M17.7 7.4a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0M13.7 18.5a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 1 1 6.4 0',
+  orang: 'M17.3 8.3a4.3 4.3 0 1 1-8.6 0a4.3 4.3 0 1 1 8.6 0M4.5 22.5c.3-5 3.7-7.6 8.5-7.6s8.200 2.6 8.5 7.6',
+  awas: 'M13 3.8 23.5 22H2.5zM13 10.5v5M13 18.7v.1',
   jam: 'M22.500 13a9.500 9.500 0 1 1-19 0a9.500 9.500 0 1 1 19 0M13 7.300V13l4 2.600',
   rujukan: 'M21.500 12.200l-8.700 8.700a5.300 5.300 0 0 1-7.500-7.500l9.200-9.200a3.500 3.500 0 0 1 5 5l-9.200 9.200a1.800 1.800 0 0 1-2.500-2.500l8-8',
   tolak: 'M5 13h16',

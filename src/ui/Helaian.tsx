@@ -7,9 +7,11 @@ import { pelekatButir } from '../lib/pelekat'
 import type { Tetapan as T } from '../lib/simpanan'
 import { beza, BULAN, HARI, haribulan, hariKe, hujungMinggu, pendek, type Tarikh } from '../lib/tarikh'
 import { Bendera } from './Bendera'
+import { ahliAcara } from '../lib/ahli'
 import { Peta } from './Tempat'
 import { Foto } from './Gambar'
 import { Ikon, Orang } from './Lukisan'
+import { LabelKal, Tembung } from './Keluarga'
 import { Pelekat, TaliDatar } from './Pelekat'
 
 /** Helaian dari bawah. <dialog> mengunci fokus dan menutup dengan Esc. */
@@ -37,17 +39,18 @@ const adaLink = (s: string) => s.split(/(https?:\/\/[^\s<>()]+)/).map((x, i) => 
 const Hujung = ({ d }: { d: Tarikh }) => <span class={'hujung' + (hujungMinggu(d) ? ' cuti-minggu' : '')}>{HARI[hariKe(d)]}<b>{haribulan(d)}</b>{BULAN[+d.slice(5, 7) - 1]}</span>
 const muda = (w: string) => `color-mix(in srgb, ${w} 13%, #fff)`
 
-export function Hari({ d, tambah, ubah, padam, lihat, ...x }: Sumber & { d: Tarikh; lihat(a: Acara, i: number): void; tambah(): void; ubah(a: Acara): void; padam(a: Acara): boolean }) {
-  const [pasti, setPasti] = useState(''), [gagal, setGagal] = useState(false), h = islam(d, x.data.islam)
+export function Hari({ d, tambah, ubah, padam, lihat, gabung, ...x }: Sumber & { d: Tarikh; gabung: boolean; lihat(a: Acara, i: number): void; tambah(): void; ubah(a: Acara): void; padam(a: Acara): boolean }) {
+  const [pasti, setPasti] = useState(''), [gagal, setGagal] = useState(false), kals = x.kals ?? [], h = islam(d, x.data.islam)
   return <>
     <p class="tarikh-islam">{h.hari} {BULAN_ISLAM[h.bulan - 1]} {h.tahun}</p>
     {butirHari(d, x).map((b, i) => {
       const a = b.acara
       if (!a) return <div key={i} class={'butir-hari ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}</div>{b.negeri && <Bendera negeri={b.negeri} />}</div>
-      const tambahan = a.kongsi && a.oleh && !b.siapa?.includes(a.oleh) && `Ditambah oleh ${a.oleh}`
+      const tambahan = a.kal !== undefined && a.oleh && !b.siapa?.includes(a.oleh) && `Ditambah oleh ${a.oleh}`
       return (
         <section key={a.id} class="acara" style={{ background: b.warna!.length > 1 ? `linear-gradient(115deg, ${b.warna!.map(muda).join(', ')})` : muda(b.warna![0]) }}>
-          <div class="muka"><Pelekat {...pelekatButir(b)} /><div><h3>{a.nama}</h3><Orang siapa={b.siapa} ahli={x.ahli} /></div></div>
+          <div class="muka"><Pelekat {...pelekatButir(b)} /><div><h3>{a.nama}</h3>{gabung && <LabelKal kals={kals} a={a} />}<Orang siapa={b.siapa} ahli={ahliAcara(a, kals)} /></div></div>
+          {gabung && <Tembung a={a} semua={x.acara} kals={kals} />}
           <i class="koyakan" />
           {a.mula !== a.tamat && <div class="jalan"><Hujung d={a.mula} /><span class="berapa-hari"><b>{beza(a.mula, a.tamat) + 1} hari</b><TaliDatar warna={b.warna!} /></span><Hujung d={a.tamat} /></div>}
           {a.masa && <p class="fakta"><Ikon nama="jam" />{bacaMasa(a.masa)}</p>}

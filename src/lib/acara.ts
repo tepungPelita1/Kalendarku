@@ -1,8 +1,8 @@
 import { haribulan, hariDalamBulan, sah, ym, type Tarikh } from './tarikh'
 
 export type Ulang = '' | 'bulan' | 'tahun'
-/** oleh = siapa yang menambah; siapa = nama ahli yang ikut serta. Warna datang daripada ahli (lihat ahli.ts); `warna` hanya tinggalan versi lama. */
-export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna?: string; gambar?: string[]; kongsi?: true; oleh?: string; siapa?: string[] }
+/** kal = id kalendar yang berkongsi acara ini (0 = belum diketahui, lihat simpanan.ts); tiada = peribadi. oleh = siapa yang menambah; siapa = nama ahli yang ikut serta. Warna datang daripada ahli (lihat ahli.ts); `warna` hanya tinggalan versi lama. */
+export type Acara = { id: string; nama: string; mula: Tarikh; tamat: Tarikh; masa: string; tempat: string; nota: string; ulang: Ulang; warna?: string; gambar?: string[]; kal?: number; oleh?: string; siapa?: string[] }
 /** Bermula dengan masa, supaya gambar lama tanpa acara boleh dikenal pasti (lihat gambar.ts). */
 export const idBaru = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 
@@ -24,7 +24,7 @@ export function semak(x: Omit<Acara, 'id'> & { id?: string }): { ralat: string }
   if (!sah(x.mula)) return { ralat: 'Pilih tarikh.' }
   const tamat = x.ulang || !x.tamat ? x.mula : x.tamat
   if (!sah(tamat) || tamat < x.mula) return { ralat: 'Tarikh tamat mesti selepas tarikh mula.' }
-  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, gambar: x.gambar?.length ? x.gambar : undefined, kongsi: x.kongsi || undefined, oleh: x.oleh, siapa: x.kongsi && x.siapa?.length ? x.siapa : undefined } }
+  return { acara: { id: x.id || idBaru(), nama, mula: x.mula, tamat, masa: x.masa, tempat: x.tempat.trim(), nota: x.nota.trim(), ulang: x.ulang, gambar: x.gambar?.length ? x.gambar : undefined, kal: x.kal, oleh: x.oleh, siapa: x.kal !== undefined && x.siapa?.length ? x.siapa : undefined } }
 }
 
 /** Alamat Google Maps untuk acara. Link peta dari QR kad lebih tepat daripada carian nama, jadi ia didahulukan. */

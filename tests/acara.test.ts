@@ -27,7 +27,7 @@ test('semakan borang', () => {
   expect(semak({ ...asas, ulang: 'bulan', tamat: '2027-02-05' })).toMatchObject({ acara: { tamat: '2027-01-31' } })
 })
 test('siapa ikut disimpan untuk acara kongsi sahaja', () => {
-  expect(semak({ ...asas, kongsi: true, siapa: ['Mak', 'Ayah'] })).toMatchObject({ acara: { siapa: ['Mak', 'Ayah'] } })
+  expect(semak({ ...asas, kal: 0, siapa: ['Mak', 'Ayah'] })).toMatchObject({ acara: { siapa: ['Mak', 'Ayah'] } })
   expect(semak({ ...asas, siapa: ['Mak'] })).toMatchObject({ acara: { siapa: undefined } })
 })
 test('masa dalam bahasa Melayu', () => expect(['', '00:00', '09:30', '12:00', '15:05', '20:30'].map(bacaMasa)).toEqual(['', '12 pagi', '9.30 pagi', '12 tengah hari', '3.05 petang', '8.30 malam']))

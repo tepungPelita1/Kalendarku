@@ -31,7 +31,7 @@ test('tekan pantas tak tertinggal', async ({ page }) => {
 })
 
 test('helaian meluncur naik dan turun, dan app terus boleh ditekan', async ({ page }) => {
-  await page.getByRole('button', { name: 'Tetapan' }).click()
+  await page.getByRole('button', { name: 'Tetapan', exact: true }).click()
   await expect(page.locator('.helaian')).toHaveCSS('translate', '0px')
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   expect(await page.locator('.helaian').count()).toBe(1) // masih meluncur turun
@@ -39,7 +39,7 @@ test('helaian meluncur naik dan turun, dan app terus boleh ditekan', async ({ pa
   await expect(page.locator('.tahun')).toBeVisible()
   await expect(page.locator('.helaian')).toHaveCount(0)
   // Buka, tutup dan buka semula sebelum ia habis turun
-  await page.evaluate(() => { (document.querySelector('.gear') as HTMLElement).click() })
+  await page.evaluate(() => { (document.querySelector('.ke-tetapan') as HTMLElement).click() })
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
   await page.getByLabel('Aktiviti').fill('Uji')

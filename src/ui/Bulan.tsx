@@ -1,14 +1,18 @@
 import type { RefObject } from 'preact'
 import { useMemo, useRef } from 'preact/hooks'
+import { acaraPada } from '../lib/acara'
+import { ahliAcara, saya as sayaDalam, warnaAhli } from '../lib/ahli'
 import { pelekat, pelekatButir } from '../lib/pelekat'
+import type { Kalendar } from '../lib/simpanan'
 import { cutiPada, cutiSeterusnya } from '../lib/cuti'
 import { BULAN_ISLAM, ISLAM_PENDEK, islam } from '../lib/islam'
 import { butirHari, hariKhas, jalur, lorong, petak, senaraiBulan, type Sumber } from '../lib/kandungan'
-import { beza, BULAN, haribulan, hariDalamBulan, hariPendek, hujungMinggu, MINGGU, panjang, ucapan, ym, type Tarikh } from '../lib/tarikh'
+import { beza, BULAN, haribulan, hariDalamBulan, hariPendek, hujungMinggu, MINGGU, panjang, ym, type Tarikh } from '../lib/tarikh'
 import { Foto } from './Gambar'
 import { Bendera } from './Bendera'
 import { useLeret, useLuncur } from './gerak'
-import { Bentuk, gambarBulan, Hiasan, Ikon, Orang } from './Lukisan'
+import { gambarBulan, Hiasan, Ikon, Orang } from './Lukisan'
+import { LabelKal, Tembung } from './Keluarga'
 import { Pelekat, Tali } from './Pelekat'
 
 const TAHAN = 600 // ms tekan lama
@@ -16,17 +20,19 @@ export const belumAda = (tahun: string | number) => `Data cuti ${tahun} belum ad
 
 type Props = Sumber & {
   bulan: string; kini: Tarikh; buih: Tarikh | null; awal: string
+  /** punca = kalendar yang memberi nama dan warna label. gabung = Semua, jadi setiap acara dilabel. kalendar = nama yang ditulis di sebelah label. */
+  punca?: Kalendar; gabung: boolean; kalendar: string
   setBuih(d: Tarikh | null): void; buka(d: Tarikh): void; pergi(n: number): boolean; balik(): void; tetapkan(): void
   halaman: RefObject<HTMLElement | null>
 }
 
-export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, tetapkan, halaman, ...x }: Props) {
-  const [tahun, m] = bulan.split('-').map(Number), hari = hariDalamBulan(bulan), { data, tetapan, ahli } = x
+export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, tetapkan, halaman, punca, gabung, kalendar, ...x }: Props) {
+  const [tahun, m] = bulan.split('-').map(Number), hari = hariDalamBulan(bulan), { data, tetapan, kals = [] } = x
   const tekan = useRef({ jam: 0, x: 0, y: 0, lama: false }).current
   const lepas = () => clearTimeout(tekan.jam)
-  const saya = ahli?.find((a) => a.saya)?.nama, nx = cutiSeterusnya(kini, data), a = islam(hari[0], data.islam), z = islam(hari[hari.length - 1], data.islam)
+  const saya = sayaDalam(punca?.ahli), nx = cutiSeterusnya(kini, data), a = islam(hari[0], data.islam), z = islam(hari[hari.length - 1], data.islam)
   const lain = bulan !== ym(kini), lagi = nx && (nx.tarikh === kini ? 'hari ini' : `${beza(kini, nx.tarikh)} hari lagi`)
-  const senarai = senaraiBulan(bulan, x), khas = hariKhas(bulan, x), jalan = useMemo(() => lorong(bulan, x), [bulan, x.acara, ahli])
+  const senarai = senaraiBulan(bulan, x), khas = hariKhas(bulan, x), jalan = useMemo(() => lorong(bulan, x), [bulan, x.acara, kals])
   const namaIslam = (b: number) => <span class={b === 9 ? 'ramadan' : b === 10 ? 'syawal' : ''}>{BULAN_ISLAM[b - 1]}</span>
 
   const helai = useLuncur(bulan, () => halaman.current!), leret = useLeret(() => helai.current, pergi, () => !buih)
@@ -38,21 +44,21 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
 
   return (
     <main class="skrin bulan" ref={halaman} {...leret}>
-      <header class="atas">
-        <div class="sapaan">
-          {saya && <p class="sapa">{!lain && ucapan() + ', '}<b>{saya}</b></p>}
-          {lain ? <button class="balik" onClick={balik}>Balik hari ini</button> : !saya && <p>{!nx ? belumAda(+kini.slice(0, 4) + 1) : nx.tarikh === kini ? `Hari ini cuti ${nx.nama}` : `${lagi} cuti ${nx.nama}`}</p>}
-        </div>
-        <div class="gambar"><img src="/art/suria.png" alt="" /><img key={m} src={gambarBulan(m)} alt="" /></div>
-        <button class="gear" aria-label="Tetapan" onClick={tetapkan}><Ikon nama="tetapan" /></button>
-      </header>
-
       <div class="geser">
-      <button class="panah" aria-label="Bulan sebelum" disabled={bulan <= awal} onClick={() => pergi(-1)}><Ikon nama="kiri" /></button>
-      <button class="panah depan" aria-label="Bulan seterusnya" onClick={() => pergi(1)}><Ikon nama="kanan" /></button>
+      <div class="anak-panah">
+        <button aria-label="Bulan sebelum" disabled={bulan <= awal} onClick={() => pergi(-1)}><Ikon nama="kiri" /></button>
+        <button aria-label="Bulan seterusnya" onClick={() => pergi(1)}><Ikon nama="kanan" /></button>
+      </div>
       <div class="helai" key={bulan} ref={helai as RefObject<HTMLDivElement>}>
-      <h1><span class="nama"><Bentuk bulan={m} />{BULAN[m - 1]}</span> <span class="krayon">{tahun}</span></h1>
-      <div class="julat">{tetapan.islam && <>{namaIslam(a.bulan)}{a.tahun !== z.tahun && ' ' + a.tahun}{a.bulan !== z.bulan && <> – {namaIslam(z.bulan)}</>} {z.tahun}</>}</div>
+      <header class="judul">
+        <img src={gambarBulan(m)} alt="" />
+        <div>
+          {saya && <p class="label-nama"><button aria-label={`${saya}. Buka tetapan`} onClick={tetapkan}><span style={{ background: warnaAhli(saya, punca!.ahli) }}>{saya}</span></button>{kalendar && <small key={kalendar}>{kalendar}</small>}</p>}
+          <h1>{BULAN[m - 1]} <span class="krayon">{tahun}</span></h1>
+          {lain && <button class="balik" onClick={balik}><span>Hari ini</span></button>}
+        </div>
+      </header>
+      <div class="julat"><span>{tetapan.islam && <>{namaIslam(a.bulan)}{a.tahun !== z.tahun && ' ' + a.tahun}{a.bulan !== z.bulan && <> – {namaIslam(z.bulan)}</>} {z.tahun}</>}</span></div>
 
       <div class="grid">
         {MINGGU.map((h, i) => <div key={h} class={'nama-hari' + (i > 4 ? ' cuti-minggu' : '')} style={{ gridRow: i + 1 }}>{hariPendek(h)}</div>)}
@@ -60,6 +66,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
           const { baris, lajur } = petak(d), butir = butirHari(d, x), h = islam(d, data.islam), j = tetapan.sekolah && jalur(d, data), ini = d === kini, k = khas.get(d), [satu, dua] = jalan.get(d) ?? []
           // Pelekat kedua digantung di bawah yang pertama; hanya tali kedua yang pindah ke kiri nombor
           const tempat = dua && (dua.atas || dua.bawah) ? 'kiri' : satu?.atas && !satu.bawah ? 'bawah hujung-tali' : 'bawah'
+          const lebih = acaraPada(d, x.acara).length - +!!satu - +!!dua
           const cuti = cutiPada(d, data).length > 0, negeri = butir.find((b) => b.negeri)?.negeri, bayar = butir.some((b) => b.label === 'Gaji' || b.label === 'Pencen')
           return (
             <div key={d} class={'petak' + (buih === d ? ' ada-buih' : '')} style={{ gridRow: baris + 1, gridColumn: lajur + 2 }}>
@@ -74,11 +81,12 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
                 {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '') + (k ? ' khas ' + k : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
                 {[satu, dua].map((l, i) => l && (l.atas || l.bawah) && <Tali key={i} warna={l.warna} atas={l.atas} bawah={l.bawah} kiri={i === 1} />)}
                 {[satu, dua].map((l, i) => l?.pelekat && <Pelekat key={i} jenis={pelekat(l.acara.nama)} warna={l.warna} kelas={i ? tempat : ''} />)}
+                {lebih > 0 && <span class="lebih">+{lebih}</span>}
                 {!(satu && dua) && (negeri || bayar) && <span class={'tanda' + (satu ? ' ' + tempat : '')}>{negeri ? <Bendera negeri={negeri} /> : <Pelekat jenis="duit" warna={['#6b656b']} />}</span>}
               </button>
               {buih === d && (
                 <div role="status" class="buih" style={{ left: `${-lajur * 100}%`, '--ekor': `${lajur * 20 + 10}%` }} ref={(e) => e?.scrollIntoView({ block: 'nearest' })}>
-                  {butir.map((b, i) => <div key={i} class={'isi ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}<Orang siapa={b.siapa} ahli={ahli} /></div>{b.acara?.gambar && <Foto id={b.acara.gambar[0]} />}</div>)}
+                  {butir.map((b, i) => <div key={i} class={'isi ' + b.jenis}><Pelekat {...pelekatButir(b)} /><div><b>{b.nama}</b>{b.nota && <small>{b.nota}</small>}{b.acara && <>{gabung && <LabelKal kals={kals} a={b.acara} />}<Orang siapa={b.siapa} ahli={ahliAcara(b.acara, kals)} /></>}</div>{b.acara?.gambar && <Foto id={b.acara.gambar[0]} />}</div>)}
                   <svg class="ekor" viewBox="0 0 26 15" aria-hidden="true" style={{ left: `${lajur * 20 + 10}%` }}><path d="M2 0 13 13 24 0" /></svg>
                 </div>
               )}
@@ -90,12 +98,13 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
         {senarai.map((s, i) => (
           <button key={s.hari + s.nama + i} onClick={() => buka(s.hari)}>
             <span class={'cop ' + s.jenis + (s.teks.length > 2 ? ' tempoh' : '') + (s.jenis === 'lain' && hujungMinggu(s.hari) ? ' cuti-minggu' : '')}>{s.jenis === 'acara' && <Pelekat jenis={pelekat(s.nama)} warna={s.warna!} />}<span>{s.teks}</span></span>
-            <span class="butir"><b>{s.nama}</b><small>{s.nota}{s.jenis === 'cuti' && s.hari === nx?.tarikh && `, ${lagi}`}</small><Orang siapa={s.siapa} ahli={ahli} /></span>
+            <span class="butir"><b>{s.nama}</b><small>{s.nota}{s.jenis === 'cuti' && s.hari === nx?.tarikh && `, ${lagi}`}</small>{s.acara && <>{gabung && <><LabelKal kals={kals} a={s.acara} /><Tembung a={s.acara} semua={x.acara} kals={kals} /></>}<Orang siapa={s.siapa} ahli={ahliAcara(s.acara, kals)} /></>}</span>
             {s.gambar ? <Foto id={s.gambar} /> : s.negeri ? <Bendera negeri={s.negeri} /> : (s.jenis === 'ramadan' || s.jenis === 'syawal') && <Hiasan jenis={s.jenis} />}
           </button>
         ))}
         {!data.tahun.has(tahun) ? <p>{belumAda(tahun)}</p> : !senarai.length && <p>Tiada cuti umum bulan ini.</p>}
       </div>
+      <button class="ke-tetapan" onClick={tetapkan}><Ikon nama="tetapan" />Tetapan</button>
       </div>
       </div>
     </main>

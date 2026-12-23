@@ -158,3 +158,101 @@ test('database lama tanpa warna dinaik taraf, dan ahli serta acara kekal', async
     if (!i) await semula()
   }
 })
+
+/** Phone dengan app baru: beberapa cookie, dan header yang memilih kalendar. */
+const phoneBaru = (kuki: Record<string, string> = {}) => {
+  const minta = async (kal: number | string, jalan: string, o: RequestInit = {}) => {
+    const r = await fetch(asas + jalan, { ...o, headers: { cookie: Object.entries(kuki).map(([k, v]) => `${k}=${v}`).join('; '), 'x-kalendar': String(kal), ...o.headers } })
+    for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split('='); if (v) kuki[k] = v; else delete kuki[k] }
+    return r
+  }
+  const post = async (kal: number | string, jalan: string, isi: unknown = {}) => { const r = await minta(kal, jalan, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(isi) }); return { s: r.status, ...(await r.json()) } }
+  return { kuki, minta, post, segerak: (kal: number, ubah: unknown[] = []) => post(kal, 'segerak', { sejak: 0, ubah }) }
+}
+const duaKalendar = async () => {
+  const ayah = phoneBaru(), ali = phoneBaru()
+  const k = (await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: 'Keluarga' })).id as number, s = (await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: ' Sarapan ' })).id as number
+  const kod = (await ayah.segerak(s)).kod.kod as string
+  await ali.post(0, 'masuk', { nama: 'Pak Ali', kod })
+  await ayah.segerak(k, [{ id: 'acara-rumah', acara: A('acara-rumah', { gambar: ['gambar-rumah'] }) }])
+  await ayah.minta(k, 'gambar/gambar-rumah', { method: 'PUT', body: JPG })
+  await ayah.segerak(s, [{ id: 'acara-sarapan', acara: A('acara-sarapan') }])
+  return { ayah, ali, k, s, kod }
+}
+
+test('satu phone, dua kalendar yang terasing', async () => {
+  const { ayah, ali, k, s } = await duaKalendar()
+  expect((await ayah.post(0, 'senarai')).kalendar).toEqual([{ id: k, nama: 'Keluarga', lama: false }, { id: s, nama: 'Sarapan', lama: false }])
+  const id = (x: { acara: { id: string }[] }) => x.acara.map((a) => a.id)
+  expect([id(await ayah.segerak(k) as never), id(await ayah.segerak(s) as never), id(await ali.segerak(s) as never)]).toEqual([['acara-rumah'], ['acara-sarapan'], ['acara-sarapan']])
+  expect((await ali.segerak(s)).nama).toBe('Sarapan')
+})
+
+test('pas satu kalendar ditolak oleh kalendar lain, walaupun cookie dinamakan semula', async () => {
+  const { ayah, ali, k, s } = await duaKalendar(), idAyah = (await ayah.segerak(k)).ahli[0].id
+  const curi = phoneBaru({ ...ali.kuki, ['kalendarku-' + k]: ali.kuki['kalendarku-' + s], kalendarku: ali.kuki['kalendarku-' + s] })
+  for (const p of [ali, curi]) {
+    expect((await p.segerak(k, [{ id: 'acara-rumah', acara: null }])).s).toBe(401)
+    expect((await p.minta(k, 'gambar/gambar-rumah')).status).toBe(401)
+    expect((await p.minta(k, 'gambar/gambar-rumah', { method: 'PUT', body: JPG })).status).toBe(401)
+    expect((await p.minta(s, 'gambar/gambar-rumah')).status).toBe(404)
+    for (const j of ['kod', 'keluar']) expect((await p.post(k, j)).s).toBe(401)
+    expect((await p.post(k, 'ahli', { id: idAyah, aksi: 'buang' })).s).toBe(401)
+  }
+  expect((await ayah.post(s, 'ahli', { id: idAyah, aksi: 'buang' })).ahli).toHaveLength(2) // id ahli kalendar lain tak terkesan
+  expect((await ayah.segerak(k)).acara[0].acara.nama).toBe('Kenduri')
+  for (const h of ['x', '-1', '1.5', '1e3', ' ', '9'.repeat(30)]) expect((await ayah.post(h, 'segerak')).s).toBe(400)
+  expect((await ayah.post(999, 'segerak')).s).toBe(401)
+  expect((await ayah.post(0, 'segerak')).s).toBe(401)
+})
+
+test('masuk dua kali kekal seorang ahli; kalendar keenam ditolak', async () => {
+  const { ali, ayah, s, kod } = await duaKalendar()
+  expect(await ali.post(0, 'masuk', { nama: 'Ali lagi', kod })).toMatchObject({ s: 200, id: s, nama: 'Sarapan' })
+  expect((await ali.segerak(s)).ahli).toHaveLength(2)
+  expect((await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: ' ' })).s).toBe(400)
+  for (const n of ['Tiga', 'Empat', 'Lima']) expect((await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: n })).s).toBe(200)
+  expect(await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: 'Enam' })).toMatchObject({ s: 409, ralat: 'had' })
+  expect((await ayah.post(0, 'masuk', { nama: 'Ayah', kod })).s).toBe(200) // sudah ahli, jadi had tak berkaitan
+})
+
+test('keluar dari satu kalendar tak menyentuh yang lain', async () => {
+  const { ayah, k, s } = await duaKalendar()
+  await ayah.post(s, 'keluar')
+  expect(Object.keys(ayah.kuki)).toEqual(['kalendarku-' + k])
+  expect((await ayah.segerak(s)).s).toBe(401)
+  expect((await ayah.segerak(k)).acara).toHaveLength(1)
+})
+
+test('phone lama: kelakuan kekal, dan pasnya diterima oleh app baru', async () => {
+  const { a, b } = await duaPhone(), lain = phoneBaru()
+  await lain.post(0, 'baru', { nama: 'Jiran', kalendar: 'Jiran' })
+  const kod = (await lain.segerak((await lain.post(0, 'senarai')).kalendar[0].id)).kod.kod
+  expect((await b.post('masuk', { nama: 'Mak', kod })).s).toBe(409) // tanpa header: cookie lama tak boleh ditimpa
+  expect((await b.post('baru', { nama: 'Mak' })).s).toBe(409)
+  expect((await b.post('senarai')).s).toBe(404)
+  await a.segerak(0, [{ id: 'acara-satu', acara: A('acara-satu') }])
+  // App dikemas kini: cookie yang sama, kini dengan header
+  let lama = ''
+  await b.minta('segerak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).then((r) => { lama = r.headers.get('set-cookie')!.split(';')[0].split('=')[1] })
+  const baru = phoneBaru({ kalendarku: lama }), [k] = (await baru.post(0, 'senarai')).kalendar
+  expect(k).toMatchObject({ nama: 'Keluarga', lama: true })
+  expect(baru.kuki['kalendarku-' + k.id]).toBe(lama)
+  expect((await phoneBaru({ kalendarku: lama }).segerak(k.id)).acara).toHaveLength(1)
+  expect((await phoneBaru({ kalendarku: lama }).segerak(k.id + 1)).s).toBe(401)
+  expect((await baru.post(0, 'masuk', { nama: 'Mak', kod })).s).toBe(200)
+  expect((await baru.post(0, 'senarai')).kalendar).toHaveLength(2)
+  expect((await b.segerak()).acara).toHaveLength(1)
+  await baru.post(k.id, 'keluar')
+  expect(Object.keys(baru.kuki)).toHaveLength(1) // cookie lama turut dibuang
+})
+
+test('database lama tanpa nama kalendar dinaik taraf', async () => {
+  const { a } = await duaPhone(), tutup = async () => { server.closeAllConnections(); await new Promise((s) => server.close(s)) }
+  await a.segerak(0, [{ id: 'acara-satu', acara: A('acara-satu') }])
+  await tutup()
+  const db = new DatabaseSync(folder + '/keluarga.db')
+  db.exec('ALTER TABLE keluarga DROP COLUMN nama'); db.close()
+  await hidup(); await tutup(); await hidup()
+  expect(await a.segerak()).toMatchObject({ s: 200, nama: 'Keluarga', acara: [{ id: 'acara-satu' }] })
+})
