@@ -69,7 +69,10 @@ test('kod salah, tamat atau diganti ditolak', async () => {
   expect((await b.post('kod')).s).toBe(403)
   const baru = (await a.post('kod')).kod.kod
   expect((await phone().post('masuk', { nama: 'X', kod })).s).toBe(404)
-  vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 8 * 864e5 })
+  const kini = Date.now()
+  vi.useFakeTimers({ toFake: ['Date'], now: kini + 59 * 60_000 })
+  expect((await phone().post('masuk', { nama: 'Sempat', kod: baru })).s).toBe(200)
+  vi.setSystemTime(kini + 61 * 60_000) // QR, link dan kod mati selepas sejam
   expect((await phone().post('masuk', { nama: 'X', kod: baru })).s).toBe(404)
   expect((await a.segerak()).kod).toBeNull()
 })
@@ -322,4 +325,15 @@ test('arahan izin: senarai jelas, dan id salah tak mengubah apa-apa', async () =
   izin(folder, 'beri', String(idAhli('Ayah', 'Keluarga')))
   expect(izin(folder).split('\n').filter((b) => b.includes('BOLEH'))).toHaveLength(1)
   expect(() => izin(folder + '/tiada')).toThrow() // jangan cipta database kosong
+})
+
+test('kod dari versi lama yang sah seminggu dipotong kepada sejam', async () => {
+  const { a, kod } = await duaPhone(), db = new DatabaseSync(folder + '/keluarga.db')
+  db.prepare('UPDATE keluarga SET tamat = ?').run(Date.now() + 7 * 864e5); db.close()
+  await kunci()
+  const x = (await a.segerak()).kod
+  expect(x.kod).toBe(kod)
+  expect(x.tamat - Date.now()).toBeLessThanOrEqual(3600_000)
+  await kunci()
+  expect((await a.segerak()).kod.tamat).toBe(x.tamat) // hidup semula tak memanjangkannya
 })

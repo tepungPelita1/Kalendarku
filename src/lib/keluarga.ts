@@ -176,3 +176,7 @@ export async function gambarKeluarga(id: string): Promise<Blob | undefined> {
 }
 export const bacaKod = (k: string) => `${k.slice(0, 4)}-${k.slice(4)}`
 export const linkJemputan = (kod: string) => `${location.origin}/#kod=${kod}`
+/** Kod dalam link atau QR jemputan app ini sahaja. */
+export const kodPautan = (alamat: string): string | undefined => {
+  try { const u = new URL(alamat.trim()); return u.origin === location.origin ? u.hash.match(/^#kod=([a-z0-9]{8})$/i)?.[1].toUpperCase() : undefined } catch { return undefined }
+}

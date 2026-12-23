@@ -8,8 +8,8 @@ import http from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
-const HARI = 864e5, HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // tiada I, L, O, 0 dan 1 kerana mudah tersalah baca
-const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, phone: 5, kod: 7 * HARI, terbuka: false }
+const HARI = 864e5, JAM = 36e5, HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // tiada I, L, O, 0 dan 1 kerana mudah tersalah baca
+const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, phone: 5, kod: JAM, terbuka: false }
 
 class Ralat extends Error { constructor(kod, ralat) { super(ralat); this.kod = kod } }
 const cincang = (s) => createHash('sha256').update(s).digest('hex')
@@ -60,6 +60,8 @@ export function cipta(folder, had = {}) {
   if (!q("SELECT 1 FROM pragma_table_info('keluarga') WHERE name = 'nama'").get()) db.exec('ALTER TABLE keluarga ADD COLUMN nama TEXT')
   // Siapa boleh buat kalendar: tiada sesiapa sehingga ditanda dengan izin.mjs
   if (!q("SELECT 1 FROM pragma_table_info('ahli') WHERE name = 'cipta'").get()) db.exec('ALTER TABLE ahli ADD COLUMN cipta INTEGER NOT NULL DEFAULT 0')
+  // Kod yang dibuat semasa ia masih sah seminggu
+  q('UPDATE keluarga SET tamat = ? WHERE tamat > ?').run(Date.now() + H.kod, Date.now() + H.kod)
   const namaKalendar = (k) => q('SELECT nama FROM keluarga WHERE id = ?').get(k).nama ?? 'Keluarga' // dibuat sebelum kalendar ada nama
 
   const kodBaru = (k) => {

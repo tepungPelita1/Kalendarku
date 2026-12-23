@@ -10,6 +10,8 @@ export const warnaAhli = (nama: string, ahli: Ahli[] = []) => {
   const i = ahli.findIndex((x) => x.nama === nama)
   return i < 0 ? TIADA : WARNA[(ahli[i].warna ?? i) % WARNA.length]
 }
+/** Warna muda untuk latar tiket. */
+export const muda = (w: string) => `color-mix(in srgb, ${w} 13%, #fff)`
 export const saya = (ahli?: Ahli[]) => ahli?.find((x) => x.saya)?.nama
 /** Nama dan warna ikut kalendar acara itu, kerana dua kalendar boleh ada orang yang sama nama. */
 export const ahliAcara = (a: Acara, kals: Kalendar[] = []) => kals.find((k) => k.id === a.kal)?.ahli

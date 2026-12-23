@@ -9,6 +9,9 @@ const dari = (n: number): Tarikh => new Date(n).toISOString().slice(0, 10)
 const dua = (n: number) => String(n).padStart(2, '0')
 
 const formatMY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' })
+const jamMY = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+/** Jam di Malaysia, contohnya 17:42. */
+export const jamKini = (t: number) => jamMY.format(t)
 export const hariIni = (kini = new Date()): Tarikh => formatMY.format(kini)
 
 export const sah = (d: unknown): d is Tarikh => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !Number.isNaN(ms(d)) && dari(ms(d)) === d

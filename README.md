@@ -30,7 +30,7 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 - Tambah acara sendiri, atau tampal mesej jemputan WhatsApp untuk isi borang
 - Ramadan dan Syawal diwarnakan khas
 - Hari keputeraan Sultan, Raja dan TYT dengan bendera negeri
-- Kongsi acara dan gambar dengan keluarga melalui kod jemputan, dalam Tetapan. Setiap ahli ada warna tetap, dan satu acara boleh melibatkan beberapa ahli
+- Kongsi acara dan gambar dengan keluarga melalui QR, link atau kod jemputan yang tamat selepas 1 jam, dalam Tetapan. Setiap ahli ada warna tetap, dan satu acara boleh melibatkan beberapa ahli
 - Beberapa kalendar dalam satu phone, contohnya keluarga dan kawan sarapan. Setiap satu ada ahli, kod dan pas sendiri, jadi ahlinya tak nampak kalendar yang lain
 - Tekan tarikh untuk butiran, tekan lama untuk tengok acara
 - Gambar pada acara

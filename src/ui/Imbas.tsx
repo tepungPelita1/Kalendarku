@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { kanvas, kecilkan, type GambarBaru } from '../lib/gambar'
 import { bacaTeks, cariQR, kumpul } from '../lib/imbas'
+import { kodPautan } from '../lib/keluarga'
 import { bacaQR, cariDariTeks, type Hasil, type IsiQR } from '../lib/kad'
 import type { Tarikh } from '../lib/tarikh'
 
@@ -13,7 +14,8 @@ export const mesej = (h: Hasil, tambahan: string) => {
   return [tambahan, tiada.length === PERLU.length ? 'Butiran acara tak dapat dibaca. Isi sendiri di bawah.' : `Sudah diisi. Semak dahulu sebelum simpan.${tiada.length ? ` Tak jumpa: ${tiada.join(', ')}.` : ''}`].filter(Boolean).join(' ')
 }
 
-export function Imbas({ kini, siap }: { kini: Tarikh; siap(x: Isi): void }) {
+/** jemput = QR itu jemputan masuk kalendar, bukan kad acara. */
+export function Imbas({ kini, siap, jemput }: { kini: Tarikh; siap(x: Isi): void; jemput(kod: string): void }) {
   const video = useRef<HTMLVideoElement>(null), henti = useRef(new AbortController())
   const [kamera, setKamera] = useState<'buka' | 'hidup' | 'tiada' | 'rehat'>('buka'), [kerja, setKerja] = useState(''), [nota, setNota] = useState('')
   useEffect(() => () => henti.current.abort(), [])
@@ -39,6 +41,8 @@ export function Imbas({ kini, siap }: { kini: Tarikh; siap(x: Isi): void }) {
         c.drawImage(v, 0, 0, k.width, k.height)
         const q = (await cariQR(k, 1).catch(() => []))[0], isi = q && bacaQR(q)
         if (!hidup) return
+        const kod = q && kodPautan(q)
+        if (kod) return jemput(kod)
         if (isi && isi.jenis === 'bayaran') setNota('Itu QR bayaran, bukan jemputan. Ambil gambar kad sahaja.')
         else if (isi) { setKerja('Membaca QR…'); void tamat([isi], {}, []); return }
       }
@@ -61,7 +65,10 @@ export function Imbas({ kini, siap }: { kini: Tarikh; siap(x: Isi): void }) {
     const s = henti.current.signal
     setKerja('Membaca kad…'); setNota('')
     try {
-      const k = await kanvas(f, 2400), gambar = [await kecilkan(f)], isi = (await cariQR(k)).map(bacaQR)
+      const k = await kanvas(f, 2400), qr = await cariQR(k), kod = qr.map(kodPautan).find(Boolean)
+      if (s.aborted) return
+      if (kod) return jemput(kod)
+      const gambar = [await kecilkan(f)], isi = qr.map(bacaQR)
       if (isi.some((x) => x.jenis === 'acara' && x.hasil.mula && x.hasil.nama)) return await tamat(isi, {}, gambar)
       let teks = '', tambahan = ''
       try { teks = await bacaTeks(k, (n) => setKerja(`Membaca kad… ${Math.round(n * 100)}%`), AbortSignal.any([s, AbortSignal.timeout(90_000)])) } catch { tambahan = 'Tulisan pada kad tak dapat dibaca. Pastikan ada internet untuk scan kali pertama.' }

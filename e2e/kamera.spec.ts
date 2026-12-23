@@ -46,3 +46,16 @@ test('tanpa kebenaran kamera, gambar masih boleh dipilih', async ({ page }) => {
   await expect(page.getByText('Kamera tak dapat dibuka.')).toBeVisible()
   await expect(page.getByLabel('Pilih gambar dari phone')).toBeEnabled()
 })
+
+denganKamera('halakan kamera pada QR jemputan membuka tempat masuk kalendar', 'jemput', 'http://127.0.0.1:4173/#kod=ABCDEFGH', async (page) => {
+  await page.goto('/')
+  await bukaScan(page)
+  await expect(page.getByLabel('Kod jemputan')).toHaveValue('ABCD-EFGH', { timeout: 12_000 })
+})
+denganKamera('QR laman lain yang meniru jemputan tak diterima sebagai kod', 'tiru', 'https://jahat.example/#kod=ABCDEFGH', async (page) => {
+  await page.route('**/api/pautan', (r) => r.fulfill({ status: 502, json: { ralat: 'gagal' } }))
+  await page.goto('/')
+  await bukaScan(page)
+  await expect(page.getByRole('dialog', { name: 'Semak acara' })).toBeVisible({ timeout: 12_000 })
+  await expect(page.getByLabel('Kod jemputan')).toHaveCount(0)
+})

@@ -7,7 +7,7 @@ import { pelekatButir } from '../lib/pelekat'
 import type { Tetapan as T } from '../lib/simpanan'
 import { beza, BULAN, HARI, haribulan, hariKe, hujungMinggu, pendek, type Tarikh } from '../lib/tarikh'
 import { Bendera } from './Bendera'
-import { ahliAcara } from '../lib/ahli'
+import { ahliAcara, muda } from '../lib/ahli'
 import { Peta } from './Tempat'
 import { Foto } from './Gambar'
 import { Ikon, Orang } from './Lukisan'
@@ -37,7 +37,6 @@ const Baris = ({ a, b, kelas }: { a: string; b: ComponentChildren; kelas?: strin
 const adaLink = (s: string) => s.split(/(https?:\/\/[^\s<>()]+)/).map((x, i) => (i % 2 ? <a href={x} target="_blank" rel="noopener noreferrer">{x}</a> : x))
 
 const Hujung = ({ d }: { d: Tarikh }) => <span class={'hujung' + (hujungMinggu(d) ? ' cuti-minggu' : '')}>{HARI[hariKe(d)]}<b>{haribulan(d)}</b>{BULAN[+d.slice(5, 7) - 1]}</span>
-const muda = (w: string) => `color-mix(in srgb, ${w} 13%, #fff)`
 
 export function Hari({ d, tambah, ubah, padam, lihat, gabung, ...x }: Sumber & { d: Tarikh; gabung: boolean; lihat(a: Acara, i: number): void; tambah(): void; ubah(a: Acara): void; padam(a: Acara): boolean }) {
   const [pasti, setPasti] = useState(''), [gagal, setGagal] = useState(false), kals = x.kals ?? [], h = islam(d, x.data.islam)

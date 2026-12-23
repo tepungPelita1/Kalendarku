@@ -37,7 +37,7 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 | Scan gambar kad: baca nama, tarikh, masa dan tempat | Siap, belum dicuba dengan kad sebenar |
 | Tampal mesej jemputan WhatsApp untuk isi borang | Siap |
 | Butang "Buka di Google Maps" selepas scan jumpa tempat, dan pada butiran acara | Siap |
-| Kongsi dengan keluarga melalui kod jemputan, termasuk gambar | Siap |
+| Kongsi dengan keluarga melalui QR, link atau kod, termasuk gambar | Siap, QR belum dicuba dengan kamera phone sebenar |
 | Beberapa kalendar dalam satu phone, contohnya keluarga dan kawan sarapan, tanpa ahli satu kalendar nampak yang lain | Siap |
 | Amaran acara bertembung merentas kalendar | Siap |
 | Reminder | Dirancang, fasa 4 |
@@ -145,11 +145,13 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 - **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Bahagian kalendar di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
 - **Kalendar yang dikongsi (dalam Tetapan):**
   - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Saya ada kod".
-  - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
+  - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain scan QR, tekan link yang dihantar, atau taip kod 8 huruf. Tiada email atau password.
   - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi.
   - Orang yang menambah acara boleh menanda sesiapa yang ikut, contohnya Ayah dan Mak. Mereka berkongsi satu acara dan tarikh yang sama, bukan salinan. Kalau orang yang menambah tak ikut, butiran hari menyebut "Ditambah oleh ...".
   - Kiraan cuti seterusnya disebut pada cuti itu dalam senarai di bawah grid.
-  - Orang yang membuat kalendar ialah admin: boleh tukar kod, buang ahli dan jadikan orang lain admin. Kod tamat selepas 7 hari, dan ditukar sendiri bila ada ahli dibuang.
+  - Orang yang membuat kalendar ialah admin: boleh buat QR baru, buang ahli dan jadikan orang lain admin.
+  - Jemputan ialah tiket yang sama gaya dengan kad acara, dalam warna orang yang menjemput: pelekat dan nama kalendar, garisan koyak, QR atas lembar kertas, garisan koyak, kemudian kod dan masa tamat. QR paling besar kerana ia cara jemput yang utama. Hanya admin kalendar itu nampak tiket ini. QR, link dan kod ialah kod yang sama, tamat selepas 1 jam, dan ditukar bila ada ahli dibuang. Selepas tamat, QR hilang dan butang "Tunjuk QR" membuat yang baru.
+  - QR jemputan boleh discan dengan kamera phone atau scanner dalam app, termasuk dari gambar.
   - Acara lama tak dikongsi tanpa ditanya. Setiap acara baru ada pilihan "Kongsi dengan" nama kalendar itu, ditanda secara default bila sudah masuk.
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
   - Bila keluar atau dibuang, acara yang sudah ada kekal dalam phone itu.
@@ -191,7 +193,7 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 - Latar putih, tenang dan mudah dibaca. Bukan krim atau pastel, dan jangan flashy.
 - Satu gambar besar potongan kertas setiap bulan: beg sekolah, limau, ketupat, kopi, teratai, durian, kucing, bunga raya, wau, pelita, payung, pantai.
 - Nombor sentiasa paling besar pada setiap tarikh.
-- Tulisan: Rubik untuk semua. Mali hanya pada nama bulan, label nama dan angka tahun. App ikut saiz tulisan phone, dan disemak sampai 200%.
+- Tulisan: Rubik untuk semua. Mali hanya pada nama bulan, label nama, angka tahun dan tajuk tiket. App ikut saiz tulisan phone, dan disemak sampai 200%.
 - Bendera negeri dilukis ringkas untuk saiz kecil. Jata Kedah dan Kelantan dipermudahkan.
 
 | Guna | Warna |
@@ -256,6 +258,8 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 22 Dis 2026 | Cadangan tempat semasa menaip dibuang: servis percuma Photon tak dijamin hidup dan hanya untuk carian sekali-sekala |
 | 23 Dis 2026 | Satu phone boleh ada beberapa kalendar. Setiap kalendar ada pas sendiri, bukan satu akaun untuk semua |
 | 23 Dis 2026 | Penukar kalendar di hujung menu bawah, hanya bila ada dua kalendar atau lebih |
+| 23 Dis 2026 | Hanya phone ayah boleh buat kalendar baru |
+| 23 Dis 2026 | Jemput melalui QR dalam bentuk tiket. QR, link dan kod tamat selepas 1 jam, bukan 7 hari |
 | 23 Dis 2026 | Borang tiada pilihan kalendar; orang mesti masuk kalendar itu dahulu |
 | 23 Dis 2026 | Baris sapaan, suria dan icon Tetapan di atas dibuang. Nama jadi label potongan kertas di atas nama bulan, dan potongan kertas kuning di belakang nama bulan dibuang |
 | 23 Dis 2026 | Menu bawah icon sahaja, tanpa tulisan |
