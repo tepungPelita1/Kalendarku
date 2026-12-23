@@ -144,7 +144,8 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
 - **Tambah:** lihat "Borang Tambah" di bawah. Padam perlu tekan dua kali. Pilihan ulang tiada dalam borang; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
 - **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Bahagian kalendar di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji dan hari pencen.
 - **Kalendar yang dikongsi (dalam Tetapan):**
-  - Seorang tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
+  - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Saya ada kod".
+  - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain masuk dengan kod 8 huruf itu, atau tekan link yang dihantar. Tiada email atau password.
   - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi.
   - Orang yang menambah acara boleh menanda sesiapa yang ikut, contohnya Ayah dan Mak. Mereka berkongsi satu acara dan tarikh yang sama, bukan salinan. Kalau orang yang menambah tak ikut, butiran hari menyebut "Ditambah oleh ...".
   - Kiraan cuti seterusnya disebut pada cuti itu dalam senarai di bawah grid.

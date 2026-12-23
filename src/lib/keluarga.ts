@@ -48,10 +48,18 @@ export const lupakan = (kal: number) => {
   simpanKalendar(muatKalendar().filter((k) => k.id !== kal))
 }
 
-const senarai = async () => {
-  const { s, x } = await hantar<{ kalendar: { id: number; nama: string; lama: boolean }[] }>(0, 'senarai')
+const tanya = async () => {
+  const { s, x } = await hantar<{ boleh: boolean; kalendar: { id: number; nama: string; lama: boolean }[] }>(0, 'senarai')
   if (s !== 200) throw new Error(String(s))
-  return x.kalendar
+  return x
+}
+const senarai = async () => (await tanya()).kalendar
+/** boleh = phone ini dibenarkan buat kalendar. pulih = simpanan phone hilang tetapi pasnya masih ada, jadi kalendarnya disambung semula. */
+export async function semak(): Promise<{ boleh: boolean; pulih: boolean }> {
+  try {
+    const { boleh, kalendar } = await tanya()
+    return { boleh, pulih: !muatKalendar().length && kalendar.length > 0 && simpanKalendar(kalendar.map((k) => kosong(k.id, k.nama))) }
+  } catch { return { boleh: false, pulih: false } }
 }
 /** Tukar id 0 (keahlian dari versi lama) kepada id sebenar. Pulangkan namanya kalau server tak kenal phone ini lagi. */
 async function kenal(): Promise<string | undefined> {
@@ -119,7 +127,7 @@ export const segerak = (): Promise<Segerak> => {
   })())
 }
 
-const RALAT: Record<number, string> = { 404: 'Kod ini salah atau sudah tamat. Minta kod baru.', 409: 'Phone ini sudah ada 5 kalendar. Keluar dari satu dahulu.', 429: 'Terlalu banyak cubaan. Tunggu seminit, kemudian cuba lagi.', 503: 'Server sudah penuh. Beritahu orang yang jaga kalendar ini.' }
+const RALAT: Record<number, string> = { 403: 'Phone ini tak boleh buat kalendar. Minta kod jemputan.', 404: 'Kod ini salah atau sudah tamat. Minta kod baru.', 409: 'Phone ini sudah ada 5 kalendar. Keluar dari satu dahulu.', 429: 'Terlalu banyak cubaan. Tunggu seminit, kemudian cuba lagi.', 503: 'Server sudah penuh. Beritahu orang yang jaga kalendar ini.' }
 const PENUH = { ralat: 'Ruang phone penuh.' }
 /** Buat kalendar baru (kod null), atau masuk dengan kod. kongsiSemua hanya mengambil acara peribadi. */
 export async function sertai({ nama, kod, kalendar, kongsiSemua }: { nama: string; kod: string | null; kalendar?: string; kongsiSemua?: boolean }): Promise<{ ralat: string } | { id: number }> {

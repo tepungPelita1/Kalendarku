@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { cipta } from '../server/keluarga.mjs'
 import type { Acara } from '../src/lib/acara'
-import { beza, gambarKeluarga, kalSah, keluar, segerak, sertai, tandaBelum, urusAhli } from '../src/lib/keluarga'
+import { beza, gambarKeluarga, kalSah, keluar, segerak, semak, sertai, tandaBelum, urusAhli } from '../src/lib/keluarga'
 import { muatAcara, muatKalendar, muatPilihan, simpanAcara, simpanPilihan } from '../src/lib/simpanan'
 
 const A = (id: string, lain: Partial<Acara> = {}): Acara => ({ id, nama: id, mula: '2027-01-02', tamat: '2027-01-02', masa: '', tempat: '', nota: '', ulang: '', ...lain })
@@ -16,7 +16,7 @@ let server: ReturnType<typeof cipta>, folder: string, asas: string, p: Phone, pu
 const guna = <T,>(q: Phone, buat: () => Promise<T>) => { const dulu = p; p = q; return buat().finally(() => { p = dulu }) }
 
 beforeEach(async () => {
-  folder = mkdtempSync(join(tmpdir(), 'dua-')); server = cipta(folder, { bebas: 0 }); p = phone(); log = []; putus = false
+  folder = mkdtempSync(join(tmpdir(), 'dua-')); server = cipta(folder, { bebas: 0, terbuka: true }); p = phone(); log = []; putus = false
   await new Promise<void>((s) => server.listen(0, '127.0.0.1', s))
   asas = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   const asli = fetch
@@ -184,4 +184,23 @@ test('phone versi lama: internet kembali semasa ia masih bertanya id kalendarnya
   await lama
   expect(muatKalendar()[0]).toMatchObject({ belum: [] })
   expect(muatKalendar()[0].id).toBeGreaterThan(0)
+})
+
+test('phone tanpa kebenaran: butang tahu, dan server memberi sebab', async () => {
+  server.closeAllConnections(); await new Promise((s) => server.close(s))
+  server = cipta(folder, { bebas: 0 }); await new Promise<void>((s) => server.listen(0, '127.0.0.1', s)); asas = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+  expect(await semak()).toEqual({ boleh: false, pulih: false })
+  expect(await sertai({ nama: 'X', kod: null, kalendar: 'X' })).toEqual({ ralat: 'Phone ini tak boleh buat kalendar. Minta kod jemputan.' })
+  putus = true
+  expect(await semak()).toEqual({ boleh: false, pulih: false })
+})
+
+test('simpanan hilang: disambung semula tanpa perlu buat kalendar', async () => {
+  const k = await buat('Keluarga')
+  expect(await semak()).toEqual({ boleh: true, pulih: false })
+  tulis(() => [A('acara-rumah', { kal: k })]); await segerak()
+  p.stor.clear()
+  expect(await semak()).toEqual({ boleh: true, pulih: true })
+  await segerak()
+  expect([muatKalendar().map((x) => x.nama), id(k)]).toEqual([['Keluarga'], ['acara-rumah']])
 })

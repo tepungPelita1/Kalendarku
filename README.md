@@ -13,7 +13,7 @@ Perlukan Node 22.
 ```sh
 npm install
 npm run dev      # semasa mengubah kod
-DATA=./data-uji HOST=127.0.0.1 node server/keluarga.mjs  # server keluarga, kalau perlu
+TERBUKA=1 DATA=./data-uji HOST=127.0.0.1 node server/keluarga.mjs  # server keluarga, kalau perlu
 npm run build    # hasilkan dist/, termasuk service worker untuk offline
 npm run preview  # tengok hasil build
 npm test         # ujian kiraan tarikh, cuti dan acara
@@ -41,6 +41,18 @@ npm run e2e      # ujian dalam Chrome pada saiz phone; jalankan build dahulu
 ## Pasang di server
 
 Tulis `SERVER=<nama ssh>` dalam `deploy/.env`, commit semua perubahan, kemudian `bash deploy/deploy.sh`. Skrip menjalankan semua ujian dahulu, dan menghidupkan semula versi lama kalau versi baru tak sihat. Ada tiga container: kalendar, `server/index.mjs` yang membuka link dari QR kad (alamat dalaman ditolak), dan `server/keluarga.mjs` yang menyimpan acara setiap kalendar dalam volume `kalendarku-data`. Volume itu tak disentuh oleh deploy. Selepas ada phone yang menyertai dua kalendar, jangan pasang semula versi sebelum 23 Disember 2026: server lama hanya kenal satu pas, jadi acara kalendar kedua boleh masuk ke kalendar pertama. **Belum ada backup automatik.** Hanya kalendar yang boleh dicapai, di `127.0.0.1:3030`; letak reverse proxy atau tunnel di hadapannya.
+
+## Siapa boleh buat kalendar
+
+Tiada sesiapa, sehingga ditanda di server. Orang lain hanya boleh masuk dengan kod.
+
+```sh
+docker exec kalendarku-keluarga node /app/izin.mjs            # senarai ahli dan nombornya
+docker exec kalendarku-keluarga node /app/izin.mjs beri 3     # phone ahli nombor 3 boleh buat kalendar
+docker exec kalendarku-keluarga node /app/izin.mjs tarik 3    # tarik balik
+```
+
+Tanda ikut phone, jadi phone baru perlu ditanda semula. Kalendar yang dibuat atau dimasuki oleh phone itu turut ditanda, jadi untuk menarik balik, tarik setiap baris orang itu yang bertanda BOLEH. Di server baru yang belum ada kalendar, hidupkan servis dengan `TERBUKA=1` untuk membuat kalendar pertama, kemudian hidupkan semula tanpanya.
 
 ## Tambah data tahun baru
 

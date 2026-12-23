@@ -20,6 +20,7 @@ services:
     healthcheck: { test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3002/healthz >/dev/null || exit 1"], interval: 30s, timeout: 5s, start_period: 5s, retries: 3 }
     restart: unless-stopped
     volumes: ["data:/data"]
+    environment: { TERBUKA: "${TERBUKA:-}" } # 1 = sesiapa boleh buat kalendar; hanya untuk kalendar pertama di server baru
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]

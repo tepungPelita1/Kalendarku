@@ -1,7 +1,7 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import type { Acara } from '../lib/acara'
 import { saya as sayaDalam, warnaAhli } from '../lib/ahli'
-import { bacaKod, keluar, linkJemputan, sertai, urusAhli, type Hasil } from '../lib/keluarga'
+import { bacaKod, keluar, linkJemputan, semak, sertai, urusAhli, type Hasil } from '../lib/keluarga'
 import { pelekat } from '../lib/pelekat'
 import { muatAcara, type Kalendar } from '../lib/simpanan'
 import { hariIni, pendek } from '../lib/tarikh'
@@ -53,9 +53,10 @@ export function Keluarga(p: Props) {
   )
 }
 
-/** Buat kalendar baru, atau masuk dengan kod. */
+/** Masuk dengan kod, atau buat kalendar baru kalau server membenarkan phone ini. */
 function Lain({ kals, kod, ubah, buka }: Props) {
-  const [mod, setMod] = useState<'' | 'baru' | 'masuk'>(kod ? 'masuk' : ''), [ralat, setRalat] = useState(''), [sibuk, setSibuk] = useState(false)
+  const [mod, setMod] = useState<'' | 'baru' | 'masuk'>(kod ? 'masuk' : ''), [ralat, setRalat] = useState(''), [sibuk, setSibuk] = useState(false), [boleh, setBoleh] = useState(false)
+  useEffect(() => { void semak().then((r) => { setBoleh(r.boleh); if (r.pulih) ubah() }) }, [])
   const pertama = !kals.length, peribadi = muatAcara().filter((a) => a.kal === undefined).length
   const hantar = async (e: Event) => {
     e.preventDefault()
@@ -72,9 +73,9 @@ function Lain({ kals, kod, ubah, buka }: Props) {
     if (!pertama) buka(r.id)
   }
   if (!mod) return <div class="lain">
-    <h3>{pertama ? 'Kongsi kalendar' : kals.length === 1 ? 'Nak kalendar lain?' : 'Tambah kalendar'}</h3>
-    <p>{pertama ? 'Keluarga atau kawan boleh tengok dan tambah acara yang sama.' : 'Contohnya untuk kawan sarapan. Ahli satu kalendar tak nampak kalendar yang lain.'}</p>
-    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button><button class="kedua" onClick={() => setMod('masuk')}>Saya ada kod</button></div>
+    <h3>{pertama ? 'Kongsi kalendar' : !boleh ? 'Ada kod jemputan lain?' : kals.length === 1 ? 'Nak kalendar lain?' : 'Tambah kalendar'}</h3>
+    <p>{pertama ? 'Keluarga atau kawan boleh tengok dan tambah acara yang sama.' : boleh ? 'Contohnya untuk kawan sarapan. Ahli satu kalendar tak nampak kalendar yang lain.' : 'Ahli satu kalendar tak nampak kalendar yang lain.'}{!boleh && ' Masuk dengan kod yang anda terima.'}</p>
+    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('masuk')}>Saya ada kod</button>{boleh && <button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button>}</div>
   </div>
   return (
     <form class="borang lain" onSubmit={hantar} noValidate>

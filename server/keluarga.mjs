@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 
 const HARI = 864e5, HURUF = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789' // tiada I, L, O, 0 dan 1 kerana mudah tersalah baca
-const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, phone: 5, kod: 7 * HARI }
+const HAD = { keluarga: 50, ahli: 30, acara: 3000, ubah: 100, foto: 1e6, ruangKeluarga: 5e9, ruang: 20e9, bebas: 20e9, phone: 5, kod: 7 * HARI, terbuka: false }
 
 class Ralat extends Error { constructor(kod, ralat) { super(ralat); this.kod = kod } }
 const cincang = (s) => createHash('sha256').update(s).digest('hex')
@@ -58,15 +58,17 @@ export function cipta(folder, had = {}) {
   })
 
   if (!q("SELECT 1 FROM pragma_table_info('keluarga') WHERE name = 'nama'").get()) db.exec('ALTER TABLE keluarga ADD COLUMN nama TEXT')
+  // Siapa boleh buat kalendar: tiada sesiapa sehingga ditanda dengan izin.mjs
+  if (!q("SELECT 1 FROM pragma_table_info('ahli') WHERE name = 'cipta'").get()) db.exec('ALTER TABLE ahli ADD COLUMN cipta INTEGER NOT NULL DEFAULT 0')
   const namaKalendar = (k) => q('SELECT nama FROM keluarga WHERE id = ?').get(k).nama ?? 'Keluarga' // dibuat sebelum kalendar ada nama
 
   const kodBaru = (k) => {
     const kod = Array.from({ length: 8 }, () => HURUF[randomInt(HURUF.length)]).join('')
     q('UPDATE keluarga SET kod = ?, tamat = ? WHERE id = ?').run(kod, Date.now() + H.kod, k)
   }
-  const ahliBaru = (k, nama, admin) => {
+  const ahliBaru = (k, nama, admin, cipta) => {
     const token = randomBytes(32).toString('base64url')
-    q('INSERT INTO ahli (keluarga, nama, admin, token, nampak, warna) VALUES (?, ?, ?, ?, ?, ?)').run(k, nama, admin ? 1 : 0, cincang(token), Date.now(), warnaBaru(k, nama))
+    q('INSERT INTO ahli (keluarga, nama, admin, token, nampak, warna, cipta) VALUES (?, ?, ?, ?, ?, ?, ?)').run(k, nama, admin ? 1 : 0, cincang(token), Date.now(), warnaBaru(k, nama), cipta ? 1 : 0)
     return token
   }
   const keadaan = (saya) => {
@@ -79,13 +81,16 @@ export function cipta(folder, had = {}) {
   }
 
   // pas = setiap keahlian phone ini, atau null untuk app versi lama yang hanya tahu satu kalendar
+  /** Tanda ikut phone: kalendar yang dibuat atau dimasukinya turut ditanda, jadi keluar dari satu kalendar tak menghilangkannya. */
+  const ditanda = (pas) => !!pas?.some((p) => p.cipta)
   const buat = {
     senarai(_, __, pas) {
       if (!pas) throw new Ralat(404, 'tiada')
-      return { kalendar: pas.map((p) => ({ id: p.keluarga, nama: namaKalendar(p.keluarga), lama: p.lama })), kuki: pas.filter((p) => p.lama).map((p) => [p.keluarga, p.token]) }
+      return { boleh: H.terbuka || ditanda(pas), kalendar: pas.map((p) => ({ id: p.keluarga, nama: namaKalendar(p.keluarga), lama: p.lama })), kuki: pas.filter((p) => p.lama).map((p) => [p.keluarga, p.token]) }
     },
     baru(saya, x, pas) {
       if (saya) throw new Ralat(409, 'sudah')
+      if (!H.terbuka && !ditanda(pas)) throw new Ralat(403, 'cipta')
       const nama = teks(x.nama, 30), kalendar = teks(x.kalendar, 20)
       if (!nama || (pas && !kalendar)) throw new Ralat(400, 'nama')
       if (pas?.length >= H.phone) throw new Ralat(409, 'had')
@@ -95,7 +100,7 @@ export function cipta(folder, had = {}) {
         if (q('SELECT count(*) n FROM keluarga').get().n >= H.keluarga) throw new Ralat(503, 'penuh')
         const k = Number(q('INSERT INTO keluarga (nama) VALUES (?)').run(kalendar || null).lastInsertRowid)
         kodBaru(k)
-        return { id: k, nama: namaKalendar(k), token: ahliBaru(k, nama, true) }
+        return { id: k, nama: namaKalendar(k), token: ahliBaru(k, nama, true, true) }
       })
     },
     masuk(saya, x, pas) {
@@ -107,7 +112,7 @@ export function cipta(folder, had = {}) {
       if (pas?.some((p) => p.keluarga === k.id)) return { id: k.id, nama: namaKalendar(k.id) }
       if (pas?.length >= H.phone) throw new Ralat(409, 'had')
       if (q('SELECT count(*) n FROM ahli WHERE keluarga = ?').get(k.id).n >= H.ahli) throw new Ralat(503, 'penuh')
-      return { id: k.id, nama: namaKalendar(k.id), token: ahliBaru(k.id, nama, false) }
+      return { id: k.id, nama: namaKalendar(k.id), token: ahliBaru(k.id, nama, false, ditanda(pas)) }
     },
     segerak(saya, x) {
       const k = saya.keluarga, ubah = Array.isArray(x.ubah) ? x.ubah : [], id = new Set()
@@ -183,7 +188,7 @@ export function cipta(folder, had = {}) {
     w.writeHead(204).end()
   }
 
-  const ahliPas = (token) => q('SELECT id, keluarga, nama, admin FROM ahli WHERE token = ?').get(cincang(token))
+  const ahliPas = (token) => q('SELECT id, keluarga, nama, admin, cipta FROM ahli WHERE token = ?').get(cincang(token))
   /** Setiap cookie yang masih sah. Nama cookie bukan bukti: kalendar diambil daripada tokennya, dan kedua-duanya mesti sama. */
   const semuaPas = (kuki = '') => {
     const m = new Map()
@@ -234,7 +239,7 @@ export function cipta(folder, had = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const server = cipta(process.env.DATA ?? '/data')
+  const server = cipta(process.env.DATA ?? '/data', { terbuka: process.env.TERBUKA === '1' })
   server.listen(+(process.env.PORT ?? 3002), process.env.HOST ?? '0.0.0.0')
   process.on('SIGTERM', () => { server.close(() => process.exit(0)); server.closeIdleConnections() })
 }

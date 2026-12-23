@@ -28,5 +28,6 @@ if ! docker compose -f deploy/compose.yml up -d --wait --wait-timeout 60; then
 fi
 [ "$(curl -s -m 10 -H 'content-type: application/json' -d '{"url":"http://127.0.0.1/"}' http://127.0.0.1:3030/api/pautan)" = '{"ralat":"alamat"}' ] || echo "Amaran: pembuka link tak menjawab."
 [ "$(curl -s -m 10 -H 'content-type: application/json' -d '{}' http://127.0.0.1:3030/api/keluarga/segerak)" = '{"ralat":"ahli"}' ] || echo "Amaran: servis keluarga tak menjawab."
+curl -s -m 10 -H 'content-type: application/json' -H 'x-kalendar: 0' -d '{}' http://127.0.0.1:3030/api/keluarga/senarai | grep -q '"boleh":false' || echo "Amaran: orang luar boleh buat kalendar."
 curl -fsS http://127.0.0.1:3030/healthz && echo " versi $VERSI hidup"
 JAUH

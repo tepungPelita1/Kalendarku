@@ -4,13 +4,14 @@ import { DatabaseSync } from 'node:sqlite'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { izin } from '../server/izin.mjs'
 import { bersih, cipta } from '../server/keluarga.mjs'
 
 const A = (id: string, lain = {}) => ({ id, nama: 'Kenduri', mula: '2027-01-02', tamat: '2027-01-02', masa: '', tempat: '', nota: '', ulang: '', warna: '#0b8a45', ...lain })
 const JPG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
 let server: ReturnType<typeof cipta>, folder: string, asas: string
 const hidup = async (had = {}) => {
-  server = cipta(folder, { bebas: 0, ...had })
+  server = cipta(folder, { bebas: 0, terbuka: true, ...had })
   await new Promise<void>((s) => server.listen(0, '127.0.0.1', s))
   asas = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/keluarga/`
 }
@@ -255,4 +256,70 @@ test('database lama tanpa nama kalendar dinaik taraf', async () => {
   db.exec('ALTER TABLE keluarga DROP COLUMN nama'); db.close()
   await hidup(); await tutup(); await hidup()
   expect(await a.segerak()).toMatchObject({ s: 200, nama: 'Keluarga', acara: [{ id: 'acara-satu' }] })
+})
+
+/** Server ditutup, kemudian dihidupkan semula dengan had sebenar: hanya phone yang ditanda boleh membuat kalendar. */
+const kunci = async () => { server.closeAllConnections(); await new Promise((s) => server.close(s)); await hidup({ terbuka: false }) }
+/** Kalendar yang dibuat sebelum had ini wujud: tiada siapa ditanda. */
+const sebelumHad = async () => {
+  const x = await duaKalendar()
+  server.closeAllConnections(); await new Promise((s) => server.close(s))
+  const db = new DatabaseSync(folder + '/keluarga.db')
+  db.exec('ALTER TABLE ahli DROP COLUMN cipta'); db.close()
+  await hidup({ terbuka: false })
+  return x
+}
+const idAhli = (nama: string, kalendar: string) => Number(izin(folder).split('\n').find((b) => b.includes(nama) && b.includes(kalendar))!.trim().split(/\s+/)[0])
+
+test('orang luar, ahli biasa dan app lama tak boleh buat kalendar', async () => {
+  const { ayah, ali, k, s, kod } = await sebelumHad(), luar = phoneBaru()
+  for (const p of [luar, ali, ayah]) {
+    expect(await p.post(0, 'baru', { nama: 'Ayah', kalendar: 'Baru' })).toEqual({ s: 403, ralat: 'cipta' })
+    expect((await p.post(0, 'senarai')).boleh).toBe(false)
+  }
+  expect((await phone().post('baru', { nama: 'Ayah' })).s).toBe(403) // tanpa header x-kalendar
+  expect((await phoneBaru({ 'kalendarku-1': 'a'.repeat(43) }).post(0, 'baru', { nama: 'X', kalendar: 'X' })).s).toBe(403)
+  // Yang sedia ada kekal, dan orang masih boleh masuk dengan kod
+  expect([(await ayah.segerak(k)).acara.length, (await ali.segerak(s)).acara.length]).toEqual([1, 1])
+  expect((await luar.post(0, 'masuk', { nama: 'Ayah', kod })).s).toBe(200)
+  expect((await luar.post(0, 'baru', { nama: 'Ayah', kalendar: 'Baru' })).s).toBe(403) // nama bukan bukti
+})
+
+test('phone yang ditanda boleh buat kalendar, dan admin kalendar tak boleh memberi kebenaran itu', async () => {
+  const { ayah, ali, k, s } = await sebelumHad()
+  expect(izin(folder, 'beri', String(idAhli('Ayah', 'Keluarga')))).toContain('Ayah')
+  expect((await ayah.post(0, 'senarai')).boleh).toBe(true)
+  const id = (await ali.segerak(s)).ahli.find((a: { saya: boolean }) => a.saya).id
+  await ayah.post(s, 'ahli', { id, aksi: 'admin' })
+  await ayah.post(s, 'ahli', { id, aksi: 'beri' })
+  expect((await ali.post(0, 'baru', { nama: 'Ali', kalendar: 'Ali' })).s).toBe(403)
+  const baru = await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: 'Memancing' })
+  expect(baru.s).toBe(200)
+  await ali.post(0, 'masuk', { nama: 'Ali', kod: (await ayah.segerak(baru.id)).kod.kod })
+  expect((await ali.post(0, 'senarai')).boleh).toBe(false) // masuk kalendar ayah tak memberi kebenaran
+  await ayah.post(k, 'keluar') // tanda ikut phone, bukan satu kalendar
+  expect((await ayah.post(0, 'senarai')).boleh).toBe(true)
+  expect(izin(folder, 'tarik', String(idAhli('Ayah', 'Memancing')))).toContain('Ayah')
+  expect((await ayah.post(0, 'baru', { nama: 'Ayah', kalendar: 'Lagi' })).s).toBe(403)
+})
+
+test('tanda ikut ke kalendar yang dimasuki dengan kod', async () => {
+  const { ayah, k } = await duaKalendar(), jiran = phoneBaru()
+  const j = (await jiran.post(0, 'baru', { nama: 'Jiran', kalendar: 'Jiran' })).id, kod = (await jiran.segerak(j)).kod.kod
+  await kunci()
+  await ayah.post(0, 'masuk', { nama: 'Ayah', kod })
+  for (const { id } of (await ayah.post(0, 'senarai')).kalendar) if (id !== j) await ayah.post(id, 'keluar')
+  expect((await ayah.segerak(k)).s).toBe(401)
+  expect((await ayah.post(0, 'senarai')).boleh).toBe(true)
+})
+
+test('arahan izin: senarai jelas, dan id salah tak mengubah apa-apa', async () => {
+  await sebelumHad()
+  const asal = izin(folder)
+  expect(asal).toMatch(/Ayah.*Keluarga/); expect(asal).toMatch(/Pak Ali.*Sarapan/); expect(asal).not.toContain('BOLEH')
+  for (const a of [['beri'], ['beri', 'Ayah'], ['beri', '999'], ['beri', '1 OR 1=1'], ['padam', '1']]) expect(() => izin(folder, ...a)).toThrow()
+  expect(izin(folder)).toBe(asal)
+  izin(folder, 'beri', String(idAhli('Ayah', 'Keluarga')))
+  expect(izin(folder).split('\n').filter((b) => b.includes('BOLEH'))).toHaveLength(1)
+  expect(() => izin(folder + '/tiada')).toThrow() // jangan cipta database kosong
 })
