@@ -14,7 +14,7 @@ import { Hari, Helaian, Panjang, Tetapan } from './Helaian'
 import { Penuh } from './Gambar'
 import { tenang, useLuncur } from './gerak'
 import { Imbas, type Isi } from './Imbas'
-import { Ahli, Keluarga, namaKal, Tanda, Tukar } from './Keluarga'
+import { Ahli, Keluarga, Masuk, namaKal, Tanda, Tukar } from './Keluarga'
 import { Ikon, Krayon } from './Lukisan'
 import { Tahun } from './Tahun'
 
@@ -22,7 +22,7 @@ const DATA = gabung([d26, d27] as DataTahun[])
 const AWAL = '2026-12' // data 2026 hanya ada Disember
 const TAHUN_AWAL = 2027
 
-type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; dariHari?: boolean; asal?: Acara; isi?: Isi } | { jenis: 'imbas' } | { jenis: 'tetapan'; kod?: string } | { jenis: 'panjang' }
+type Skrin = { jenis: 'hari'; d: Tarikh } | { jenis: 'borang'; d: Tarikh; dariHari?: boolean; asal?: Acara; isi?: Isi } | { jenis: 'imbas' } | { jenis: 'tetapan' } | { jenis: 'masuk'; kod?: string } | { jenis: 'baru' } | { jenis: 'panjang' }
   /** tukar = pilih kalendar untuk dilihat; pilih = pilih kalendar sebelum menambah acara; urus = ahli satu kalendar */
   | { jenis: 'tukar' } | { jenis: 'pilih'; d: Tarikh; dariHari?: boolean; isi?: Isi } | { jenis: 'urus'; id: number }
 
@@ -137,7 +137,7 @@ export function App() {
     setBulan((b) => (b === lama ? ym(kini) : b))
   }, [kini])
   useEffect(() => {
-    const f = () => { const kod = kodLink(); if (kod) setSkrin({ jenis: 'tetapan', kod }) }
+    const f = () => { const kod = kodLink(); if (kod) setSkrin({ jenis: 'masuk', kod }) }
     f()
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
@@ -178,9 +178,10 @@ export function App() {
     if (s.jenis === 'hari') return panjang(s.d)
     if (s.jenis === 'borang') return s.asal ? 'Ubah acara' : s.isi ? 'Semak acara' : ramai ? `Tambah: ${namaKal(kals, aktif)}` : 'Tambah'
     if (s.jenis === 'urus') return namaKal(kals, s.id)
-    return { imbas: 'Scan jemputan', tetapan: 'Tetapan', panjang: 'Cuti panjang', tukar: 'Tengok kalendar', pilih: 'Masuk kalendar dahulu' }[s.jenis]
+    return { imbas: 'Scan jemputan', tetapan: 'Tetapan', masuk: 'Masukkan kod', baru: 'Kalendar baru', panjang: 'Cuti panjang', tukar: 'Tengok kalendar', pilih: 'Masuk kalendar dahulu' }[s.jenis]
   }
 
+  const sertaSiap = (id: number) => { kongsi.muat(); setSkrin({ jenis: 'urus', id }) }, keTetapan = () => setSkrin({ jenis: 'tetapan' })
   const diurus = papar?.jenis === 'urus' ? kals.find((k) => k.id === papar.id) : undefined
 
   return <>
@@ -199,11 +200,13 @@ export function App() {
       <Helaian buka={!!skrin} kunci={papar} tajuk={tajuk(papar)} tutup={() => setSkrin(null)}>
         {papar.jenis === 'hari' && <Hari {...x} d={papar.d} lihat={(a, i) => setFoto({ a, i })} tambah={() => tambah(papar.d, { dariHari: true })} ubah={(a) => setSkrin({ jenis: 'borang', d: a.mula, asal: a })} padam={(a) => tulis((s) => s.filter((y) => y.id !== a.id))} />}
         {papar.jenis === 'borang' && <Borang mula={papar.d} dariHari={papar.dariHari} kini={kini} asal={papar.asal} isi={papar.isi} acara={acara} kals={kals} kal={aktif ?? kals[0]?.id} imbas={() => setSkrin({ jenis: 'imbas' })} lapis={(tutup) => setDalam(tutup && { tutup })} simpan={simpan} />}
-        {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => tambah(isi.hasil.mula ?? kini, { isi })} jemput={(kod) => setSkrin({ jenis: 'tetapan', kod })} />}
-        {papar.jenis === 'tetapan' && <><Keluarga kals={kals} hasil={kongsi.hasil} dibuang={kongsi.dibuang} kod={papar.kod} ubah={kongsi.muat} buka={(id) => setSkrin({ jenis: 'urus', id })} imbas={() => setSkrin({ jenis: 'imbas' })} /><Tetapan t={tetapan} tukar={tukar} /></>}
+        {papar.jenis === 'imbas' && <Imbas kini={kini} siap={(isi) => tambah(isi.hasil.mula ?? kini, { isi })} jemput={(kod) => setSkrin({ jenis: 'masuk', kod })} />}
+        {papar.jenis === 'tetapan' && <><Keluarga kals={kals} hasil={kongsi.hasil} dibuang={kongsi.dibuang} ubah={kongsi.muat} buka={(id) => setSkrin({ jenis: 'urus', id })} baru={() => setSkrin({ jenis: 'baru' })} masuk={() => setSkrin({ jenis: 'masuk' })} /><Tetapan t={tetapan} tukar={tukar} /></>}
+        {papar.jenis === 'baru' && <Masuk baru kals={kals} siap={sertaSiap} kembali={keTetapan} />}
+        {papar.jenis === 'masuk' && <Masuk key={papar.kod} kals={kals} kod={papar.kod} siap={sertaSiap} imbas={() => setSkrin({ jenis: 'imbas' })} kembali={keTetapan} />}
         {papar.jenis === 'tukar' && <Tukar kals={kals} aktif={aktif} pilih={(id) => { pilih(id); setSkrin(null) }} urus={() => setSkrin({ jenis: 'tetapan' })} />}
         {papar.jenis === 'pilih' && <Tukar kals={kals} pilih={(id) => { pilih(id); setSkrin({ ...papar, jenis: 'borang' }) }} />}
-        {papar.jenis === 'urus' && diurus && <section class="keluarga tamat" aria-label={diurus.nama}><Ahli k={diurus} hasil={kongsi.hasil} ubah={() => { kongsi.muat(); if (!muatKalendar().some((k) => k.id === diurus.id)) setSkrin({ jenis: 'tetapan' }) }} /></section>}
+        {papar.jenis === 'urus' && diurus && <section key={diurus.id} class="keluarga tamat" aria-label={diurus.nama}><Ahli k={diurus} hasil={kongsi.hasil} ubah={() => { kongsi.muat(); if (!muatKalendar().some((k) => k.id === diurus.id)) setSkrin({ jenis: 'tetapan' }) }} /></section>}
         {papar.jenis === 'panjang' && <Panjang data={DATA} tahun={tahun ?? TAHUN_AWAL} />}
       </Helaian>
     )}

@@ -145,15 +145,15 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - Tekan icon Tahun sekali lagi untuk balik ke atas.
 - **Butiran hari:** setiap acara dalam satu tiket: pelekat, nama dan siapa yang ikut di atas garisan koyak, kemudian tarikh mula dan tamat yang disambung tali, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Perlawanan JDT ada tiket sendiri berwarna biru JDT: logo, pertandingan, lawan, masa Malaysia dan stadium, tanpa Ubah atau Padam. Butang "Tambah pada tarikh ini" di bawah.
 - **Tambah:** lihat "Borang Tambah" di bawah. Padam perlu tekan dua kali. Pilihan ulang tiada dalam borang; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
-- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Di atas ada satu baris bagi setiap kalendar, contohnya "Keluarga, 3 ahli", dan butang "Masukkan kod". Tekan baris itu untuk masuk ke halaman kalendar: jemput, senarai ahli dan keluar. Di bawahnya, suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji, hari pencen dan perlawanan JDT.
+- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Di atas ada satu baris bagi setiap kalendar, contohnya "Keluarga, 3 ahli", dan butang "Masukkan kod". Tekan baris itu untuk masuk ke halaman kalendar: QR, senarai ahli dan keluar. "Kalendar baru" hanya keluar pada phone yang dibenarkan. Di bawahnya, suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji, hari pencen dan perlawanan JDT.
 - **Kalendar yang dikongsi (dalam Tetapan):**
-  - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Masukkan kod".
-  - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain scan QR, tekan link yang dihantar, atau taip kod 8 huruf. Tiada email atau password.
+  - Hanya phone yang ditanda oleh orang yang jaga server nampak "Kalendar baru" (keputusan 23 Disember 2026: dua phone sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Masukkan kod".
+  - Phone yang ditanda tekan "Kalendar baru", isi nama kalendar dan namanya sendiri, kemudian terus sampai ke QR jemputannya. Pelekat di atas borang bertukar ikut nama yang ditaip. Yang lain scan QR, tekan link yang dihantar, atau taip kod 8 huruf. Tiada email atau password.
   - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi.
   - Orang yang menambah acara boleh menanda sesiapa yang ikut, contohnya Ayah dan Mak. Mereka berkongsi satu acara dan tarikh yang sama, bukan salinan. Kalau orang yang menambah tak ikut, butiran hari menyebut "Ditambah oleh ...".
   - Kiraan cuti seterusnya disebut pada cuti itu dalam senarai di bawah grid.
   - Orang yang membuat kalendar ialah admin: boleh buat QR baru, buang ahli dan jadikan orang lain admin.
-  - QR jemputan disorok di belakang baris "Jemput ahli" dalam halaman kalendar, dan hanya admin nampak baris itu. Tekan untuk buka, tekan lagi untuk tutup. Tiketnya dalam warna orang yang menjemput: QR atas lembar kertas, garisan koyak, kemudian kod dan masa tamat, tanpa ayat lain. QR, link dan kod ialah kod yang sama, tamat selepas 1 jam, dan ditukar bila ada ahli dibuang. Kalau kod sudah tamat, menekan "Jemput ahli" membuat yang baru.
+  - QR jemputan keluar terus bila halaman kalendar dibuka, dan hanya admin nampak. Tiketnya dalam warna orang yang menjemput: QR atas lembar kertas, garisan koyak, kemudian kod dan masa tamat, tanpa ayat lain. QR, link dan kod ialah kod yang sama, tamat selepas 1 jam, dan ditukar bila ada ahli dibuang. Membuka halaman itu membuat kod baru kalau yang lama sudah tamat. Kalau ia tamat semasa halaman terbuka, butang "Tunjuk QR" membuat yang baru.
   - QR jemputan boleh discan dengan kamera phone atau scanner dalam app, termasuk dari gambar.
   - Acara lama tak dikongsi tanpa ditanya. Setiap acara baru ada pilihan "Kongsi dengan" nama kalendar itu, ditanda secara default bila sudah masuk.
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
@@ -262,7 +262,7 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 22 Dis 2026 | Cadangan tempat semasa menaip dibuang: servis percuma Photon tak dijamin hidup dan hanya untuk carian sekali-sekala |
 | 23 Dis 2026 | Satu phone boleh ada beberapa kalendar. Setiap kalendar ada pas sendiri, bukan satu akaun untuk semua |
 | 23 Dis 2026 | Penukar kalendar di hujung menu bawah, hanya bila ada dua kalendar atau lebih |
-| 23 Dis 2026 | Hanya phone ayah boleh buat kalendar baru |
+| 23 Dis 2026 | Hanya phone ayah boleh buat kalendar baru (kemudian ditambah satu phone lagi) |
 | 23 Dis 2026 | Jemput melalui QR dalam bentuk tiket. QR, link dan kod tamat selepas 1 jam, bukan 7 hari |
 | 23 Dis 2026 | Borang tiada pilihan kalendar; orang mesti masuk kalendar itu dahulu |
 | 23 Dis 2026 | Baris sapaan, suria dan icon Tetapan di atas dibuang. Nama jadi label potongan kertas di atas nama bulan, dan potongan kertas kuning di belakang nama bulan dibuang |
@@ -270,5 +270,6 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Tahun disusun semula: satu bulan sebaris, nama hari penuh, garisan setiap baris dan senarai cuti di bawah setiap bulan |
 | 23 Dis 2026 | Perlawanan JDT masuk sendiri dalam kalendar. Petak tunjuk logo sahaja; lawan siapa keluar bila tarikh ditekan. Jadual ini lapisan berasingan macam cuti, bukan acara keluarga |
 | 23 Dis 2026 | Pasukan bola jadi satu tetapan (`server/pasukan.json`), supaya senang ditukar. Satu pasukan pada satu masa |
-| 23 Dis 2026 | Ahli dan QR pindah dari Tetapan ke halaman kalendar masing-masing, walaupun phone itu ada satu kalendar sahaja. QR keluar bila ditekan |
+| 23 Dis 2026 | Ahli dan QR pindah dari Tetapan ke halaman kalendar masing-masing, walaupun phone itu ada satu kalendar sahaja. Tekan kalendar itu dan QR terus keluar |
 | 23 Dis 2026 | Ayat pengisi dibuang dari semua skrin |
+| 23 Dis 2026 | "Kalendar baru" ada halaman sendiri, dan hanya keluar pada dua phone |

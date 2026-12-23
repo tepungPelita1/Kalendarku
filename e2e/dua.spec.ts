@@ -16,11 +16,11 @@ const penukar = (page: Page) => page.getByRole('button', { name: /Tukar kalendar
 const masuk = async (page: Page, kalendar: string) => { await penukar(page).click(); await page.getByRole('radio', { name: new RegExp('^' + kalendar) }).click(); await expect(page.getByRole('dialog')).toHaveCount(0) }
 const buat = async (page: Page, kalendar: string, nama: string) => {
   await butang(page, 'Tetapan').click()
-  await butang(page, 'Buat kalendar').click()
+  await butang(page, 'Kalendar baru').click()
   await page.getByLabel('Nama kalendar').fill(kalendar)
   await page.getByLabel('Nama anda').fill(nama)
   await butang(page, 'Buat').click()
-  await page.getByRole('dialog', { name: kalendar, exact: true }).getByRole('button', { name: 'Jemput ahli' }).click()
+  await page.getByRole('dialog', { name: kalendar, exact: true }).locator('.kod').waitFor()
   const kod = (await page.locator('.kod b').textContent())!.replace('-', '')
   await tutup(page)
   return kod
@@ -106,7 +106,7 @@ for (const saiz of [{ width: 360, height: 740 }, { width: 320, height: 640 }]) t
   await gambar(ayah, 'tetapan')
 
   // Nama kalendar yang sama ditolak
-  await butang(ayah, 'Buat kalendar').click()
+  await butang(ayah, 'Kalendar baru').click()
   await ayah.getByLabel('Nama kalendar').fill('sarapan')
   await butang(ayah, 'Buat').click()
   await expect(ayah.getByRole('alert')).toHaveText('Nama ini sudah ada. Guna nama lain.')

@@ -159,15 +159,13 @@ nav .tanda-kal.dua .pelekat { width: 27px }
 .tukar > button > .ikon { color: var(--biru); stroke-width: 3.4 }
 .tukar [aria-checked=true] { border-radius: 18px; border-color: transparent; background: #e8f0fb }
 .keluarga .tukar button { padding-inline: 2px }
-.lain { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding: 16px; border-radius: 20px; background: #f7f5f6 }
-.lain .kedua { background: #fff }
-.lain.ringkas { margin: 0; padding: 0; background: none }
-.lain.ringkas .kedua { background: #e8f0fb }
-.jemput { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; border-radius: 20px; text-align: left }
-.jemput > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600 }
-.jemput .ikon { flex: none; width: 1.625rem }
-.jemput .ikon:last-child { width: 1.25rem; color: var(--kelabu); rotate: 90deg; transition: rotate .2s }
-.jemput[aria-expanded=true] .ikon:last-child { rotate: -90deg }
+.tukar .aksi { min-height: 62px; font-weight: 600; color: var(--biru) }
+.tukar .aksi > i { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #e8f0fb }
+.tukar .aksi .ikon { width: 1.25rem }
+.tukar > :last-child { border-bottom: 0 }
+.tanda-baru { display: grid; place-items: center; padding: 18px; border-radius: 22px; background: #f0e9fb }
+.tanda-baru .pelekat { width: 5rem; rotate: -7deg; filter: drop-shadow(0 2px 2px rgb(35 31 32 / .18)) }
+.masuk .teks { min-height: 44px; font-size: 1rem; font-weight: 600; color: var(--biru) }
 .label-kal { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 1rem; font-weight: 600; color: var(--hitam) }
 .label-kal .tanda-kal { width: 1.25rem; height: 1.25rem }
 .label-kal .tanda-kal .pelekat { width: 100%; rotate: none; filter: none }
@@ -316,7 +314,6 @@ section.acara, .tiket { display: flex; flex-direction: column; gap: 14px; paddin
 .keratan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 0 4px; font-size: 1.25rem; line-height: 1.6rem; font-weight: 600 }
 .keratan small { line-height: 1.3; font-weight: 400 }
 .keratan b { font-weight: 700; letter-spacing: .05em; white-space: nowrap; user-select: all; -webkit-user-select: all }
-.dua-pilih { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 10px }
 .ahli { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 52px; border-bottom: 1px solid var(--garis) }
 .ahli > i { flex: none; width: 20px; height: 20px; border-radius: 50% }
 .ahli > span { flex: 1 1 5rem; min-width: 0; overflow-wrap: anywhere; font-weight: 500 }

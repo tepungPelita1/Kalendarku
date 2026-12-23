@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'preact/hooks'
 import { bacaMasa, type Acara } from '../lib/acara'
 import { muda, saya as sayaDalam, warnaAhli } from '../lib/ahli'
-import { bacaKod, keluar, linkJemputan, semak, sertai, urusAhli, type Hasil } from '../lib/keluarga'
+import { bacaKod, keluar, linkJemputan, segerak, semak, sertai, urusAhli, type Hasil } from '../lib/keluarga'
 import { pelekat } from '../lib/pelekat'
-import { muatAcara, type Kalendar } from '../lib/simpanan'
+import { muatAcara, muatKalendar, type Kalendar } from '../lib/simpanan'
 import { jamKini } from '../lib/tarikh'
 import { bertembung } from '../lib/tembung'
 import { Ikon } from './Lukisan'
@@ -37,72 +37,79 @@ export function Tukar({ kals, aktif, pilih, urus }: { kals: Kalendar[]; aktif?: 
   </>
 }
 
-type Props = { kals: Kalendar[]; hasil: Map<number, Hasil>; dibuang: string[]; kod?: string; ubah(): void; buka(id: number): void; imbas(): void }
-/** Bahagian kalendar dalam Tetapan. */
-export function Keluarga(p: Props) {
-  const { kals, dibuang, kod } = p, lain = <Lain key={kod} {...p} />
+type Props = { kals: Kalendar[]; hasil: Map<number, Hasil>; dibuang: string[]; ubah(): void; buka(id: number): void; baru(): void; masuk(): void }
+/** Bahagian kalendar dalam Tetapan: satu baris setiap kalendar. "Kalendar baru" hanya pada phone yang dibenarkan server. */
+export function Keluarga({ kals, dibuang, ubah, buka, baru, masuk }: Props) {
+  const [boleh, setBoleh] = useState(false)
+  useEffect(() => { void semak().then((r) => { setBoleh(r.boleh); if (r.pulih) ubah() }) }, [])
   return (
     <section class="keluarga" aria-label="Kalendar">
       {dibuang.map((n) => <p key={n} role="status" class="semak">Phone ini bukan lagi ahli {n}. Acara yang sudah ada masih disimpan di sini.</p>)}
-      {kod && lain}
-      {kals.length > 0 && <>
-        <h3>Kalendar</h3>
-        <div class="tukar">{kals.map((k) => <button key={k.id} onClick={() => p.buka(k.id)}><Tanda kals={kals} id={k.id} /><span><b>{k.nama}</b><small>{k.ahli.length} ahli</small></span><Ikon nama="kanan" /></button>)}</div>
-      </>}
-      {!kod && lain}
+      <h3>Kalendar</h3>
+      <div class="tukar">
+        {kals.map((k) => <button key={k.id} onClick={() => buka(k.id)}><Tanda kals={kals} id={k.id} /><span><b>{k.nama}</b><small>{k.ahli.length} ahli</small></span><Ikon nama="kanan" /></button>)}
+        {boleh && <button class="aksi" onClick={baru}><i><Ikon nama="tambah" /></i><span>Kalendar baru</span></button>}
+        <button class="aksi" onClick={masuk}><i><Ikon nama="imbas" /></i><span>Masukkan kod</span></button>
+      </div>
     </section>
   )
 }
 
-/** Masuk dengan kod, atau buat kalendar baru kalau server membenarkan phone ini. */
-function Lain({ kals, kod, ubah, buka, imbas }: Props) {
-  const [mod, setMod] = useState<'' | 'baru' | 'masuk'>(kod ? 'masuk' : ''), [ralat, setRalat] = useState(''), [sibuk, setSibuk] = useState(false), [boleh, setBoleh] = useState(false)
-  useEffect(() => { void semak().then((r) => { setBoleh(r.boleh); if (r.pulih) ubah() }) }, [])
-  const pertama = !kals.length, peribadi = muatAcara().filter((a) => a.kal === undefined).length
+/** Halaman untuk buat kalendar baru, atau masuk dengan kod. */
+export function Masuk({ baru, kals, kod, siap, imbas, kembali }: { baru?: boolean; kals: Kalendar[]; kod?: string; siap(id: number): void; imbas?(): void; kembali(): void }) {
+  const [ralat, setRalat] = useState(''), [sibuk, setSibuk] = useState(false), pertama = !kals.length, [nama, setNama] = useState(baru && pertama ? 'Keluarga' : '')
+  const peribadi = muatAcara().filter((a) => a.kal === undefined).length
   const hantar = async (e: Event) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget as HTMLFormElement), isi = (k: string) => String(f.get(k) ?? '').trim(), kalendar = isi('kalendar')
+    const f = new FormData(e.currentTarget as HTMLFormElement), isi = (k: string) => String(f.get(k) ?? '').trim(), kalendar = nama.trim()
     if (sibuk) return
-    if (mod === 'baru' && !kalendar) return setRalat('Isi nama kalendar dahulu.')
-    if (mod === 'baru' && kals.some((k) => k.nama.toLowerCase() === kalendar.toLowerCase())) return setRalat('Nama ini sudah ada. Guna nama lain.')
+    if (baru && !kalendar) return setRalat('Isi nama kalendar dahulu.')
+    if (baru && kals.some((k) => k.nama.toLowerCase() === kalendar.toLowerCase())) return setRalat('Nama ini sudah ada. Guna nama lain.')
     if (!isi('ahli')) return setRalat('Isi nama anda dahulu.')
     setSibuk(true); setRalat('')
-    const r = await sertai({ nama: isi('ahli'), kod: mod === 'baru' ? null : isi('kod'), kalendar, kongsiSemua: f.has('semua') })
+    const r = await sertai({ nama: isi('ahli'), kod: baru ? null : isi('kod'), kalendar, kongsiSemua: f.has('semua') })
     setSibuk(false)
     if ('ralat' in r) return setRalat(r.ralat)
-    setMod(''); ubah()
-    buka(r.id)
+    siap(r.id)
   }
-  if (!mod) return <div class={pertama ? 'lain' : 'lain ringkas'}>
-    {pertama && <h3>Kongsi kalendar</h3>}
-    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('masuk')}>Masukkan kod</button>{boleh && <button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button>}</div>
-  </div>
   return (
-    <form class="borang lain" onSubmit={hantar} noValidate>
-      <h3>{mod === 'baru' ? 'Buat kalendar' : 'Masuk dengan kod'}</h3>
-      {mod === 'masuk' && !kod && <button type="button" class="kedua" onClick={imbas}>Scan QR jemputan</button>}
-      {mod === 'baru' ? <label>Nama kalendar<input name="kalendar" type="text" maxLength={20} autocomplete="off" placeholder="Contoh: Sarapan" defaultValue={pertama ? 'Keluarga' : ''} /></label>
-        : <label>Kod jemputan<input name="kod" type="text" maxLength={12} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="ABCD-EFGH" defaultValue={kod ? bacaKod(kod) : ''} /></label>}
-      <label>Nama anda<input name="ahli" type="text" maxLength={30} autocomplete="off" placeholder="Contohnya: Mak" defaultValue={sayaDalam(kals[0]?.ahli) ?? ''} /></label>
-      {peribadi > 0 && <label class="tanda"><input type="checkbox" name="semua" defaultChecked={pertama && mod === 'baru'} />Kongsi juga {peribadi} acara peribadi dalam phone ini</label>}
+    <form class="borang masuk" onSubmit={hantar} noValidate>
+      {imbas && !kod && <button type="button" class="kedua" onClick={imbas}>Scan QR jemputan</button>}
+      {baru ? <>
+        <div class="tanda-baru"><Pelekat key={jenisKal(nama)} jenis={jenisKal(nama)} warna={['#7440c9']} /></div>
+        <label>Nama kalendar<input name="kalendar" type="text" maxLength={20} autocomplete="off" placeholder="Contoh: Sarapan" value={nama} onInput={(e) => setNama(e.currentTarget.value)} /></label>
+      </> : <label>Kod jemputan<input name="kod" type="text" maxLength={12} autocomplete="off" autocapitalize="characters" spellcheck={false} placeholder="ABCD-EFGH" defaultValue={kod ? bacaKod(kod) : ''} /></label>}
+      <label>Nama anda<input name="ahli" type="text" maxLength={30} autocomplete="off" placeholder="Contoh: Mak" defaultValue={sayaDalam(kals[0]?.ahli) ?? ''} /></label>
+      {peribadi > 0 && <label class="tanda"><input type="checkbox" name="semua" defaultChecked={pertama && baru} />Kongsi juga {peribadi} acara peribadi dalam phone ini</label>}
       {ralat && <p role="alert" class="ralat">{ralat}</p>}
-      <button class="utama" disabled={sibuk}>{sibuk ? 'Tunggu sekejap…' : mod === 'baru' ? 'Buat' : 'Masuk'}</button>
-      <button type="button" class="teks" onClick={() => { setMod(''); setRalat('') }}>Kembali</button>
+      <button class="utama" disabled={sibuk}>{sibuk ? 'Tunggu sekejap…' : baru ? 'Buat' : 'Masuk'}</button>
+      <button type="button" class="teks" onClick={kembali}>Kembali</button>
     </form>
   )
 }
 
 /** Kod jemputan dan senarai ahli satu kalendar. */
 export function Ahli({ k, hasil: semua, ubah }: Pick<Props, 'hasil' | 'ubah'> & { k: Kalendar }) {
-  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState(''), [buka, setBuka] = useState(false), hasil = semua.get(k.id)
+  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState(''), [tunggu, setTunggu] = useState(true), hasil = semua.get(k.id)
   const saya = k.ahli.find((a) => a.saya), kod = k.kod && k.kod.tamat > Date.now() ? k.kod : null
   // Kad hilang tepat pada masanya, walaupun skrin ini dibiarkan terbuka
   const [, segarkan] = useState(0)
-  useEffect(() => { if (!kod) return; const t = setTimeout(() => { setBuka(false); segarkan((n) => n + 1) }, kod.tamat - Date.now() + 100); return () => clearTimeout(t) }, [kod?.tamat])
+  useEffect(() => { if (!kod) return; const t = setTimeout(() => segarkan((n) => n + 1), kod.tamat - Date.now() + 100); return () => clearTimeout(t) }, [kod?.tamat])
   const tamat = kod && bacaMasa(jamKini(kod.tamat)), warna = warnaAhli(saya?.nama ?? '', k.ahli)
-  const buat = async (f: () => Promise<boolean>, siap = '') => { setMesej(''); const ok = await f(); setPasti(null); setMesej(ok ? siap : 'Tak berjaya. Semak internet dan cuba lagi.'); if (ok) ubah(); return ok }
-  // QR disorok sampai ditekan. Kod yang sudah tamat diganti dengan yang baru pada tekan yang sama
-  const tunjuk = async () => { if (buka) setBuka(false); else if (kod || await buat(() => urusAhli(k.id, 'kod'))) setBuka(true) }
+  const buat = async (f: () => Promise<boolean>, siap = '') => { setMesej(''); const ok = await f(); setPasti(null); setMesej(ok ? siap : 'Tak berjaya. Semak internet dan cuba lagi.'); if (ok) ubah() }
+  // QR keluar sebaik halaman dibuka. Kod yang tamat diganti, tetapi segerak dahulu supaya kod yang baru dibuat oleh admin lain tak dibatalkan
+  useEffect(() => {
+    if (!saya?.admin) return
+    void (async () => {
+      if (!kod) {
+        await segerak()
+        const baru = muatKalendar().find((x) => x.id === k.id)?.kod
+        if (!(baru && baru.tamat > Date.now())) await urusAhli(k.id, 'kod')
+        ubah()
+      }
+      setTunggu(false)
+    })()
+  }, [saya?.admin])
   const salin = async (t: string) => { try { await navigator.clipboard.writeText(t); setMesej('Sudah disalin.') } catch { setMesej('Tak dapat salin. Tekan lama pada kod untuk salin.') } }
   const jemput = async (c: string) => {
     const text = `Jom masuk kalendar ${k.nama}.\nTekan link ini sebelum ${tamat}:\n${linkJemputan(c)}\nKod: ${bacaKod(c)}`
@@ -113,17 +120,14 @@ export function Ahli({ k, hasil: semua, ubah }: Pick<Props, 'hasil' | 'ubah'> & 
     {hasil === 'luar' && <p role="status" class="semak">{k.belum.length ? `${k.belum.length} perubahan belum dihantar.` : 'Tiada sambungan ke server.'} App akan cuba lagi sendiri.</p>}
     {hasil === 'penuh' && <p role="status" class="semak">Ruang server penuh, jadi ada acara atau gambar yang belum dikongsi.</p>}
     {saya?.admin ? <>
-      <button class="jemput" aria-expanded={buka && !!kod} style={{ background: muda(warna) }} onClick={tunjuk}>
-        <Ikon nama="imbas" /><span>Jemput ahli</span><Ikon nama="kanan" />
-      </button>
-      {buka && kod && <div class="tiket kod" style={{ background: muda(warna) }}>
+      {kod ? <div class="tiket kod" style={{ background: muda(warna) }}>
         <QR isi={linkJemputan(kod.kod)} nama={`QR jemputan ${k.nama}`} warna={warna} />
         <i class="koyakan" />
         <div class="keratan"><span><small>Kod</small><b>{bacaKod(kod.kod)}</b></span><span><small>Tamat</small>{tamat}</span></div>
         <div class="pilih"><button onClick={() => jemput(kod.kod)}><Ikon nama="hantar" />Hantar link</button><button onClick={() => salin(bacaKod(kod.kod))}><Ikon nama="tampal" />Salin kod</button></div>
-      </div>}
+      </div> : !tunggu && <button class="utama" onClick={() => buat(() => urusAhli(k.id, 'kod'))}><Ikon nama="imbas" />Tunjuk QR</button>}
     </> : null}
-    {buka && kod && saya?.admin && <button class="teks" onClick={() => buat(() => urusAhli(k.id, 'kod'), 'QR dan kod lama tak sah lagi.')}>Buat QR baru</button>}
+    {kod && saya?.admin && <button class="teks" onClick={() => buat(() => urusAhli(k.id, 'kod'), 'QR dan kod lama tak sah lagi.')}>Buat QR baru</button>}
     <div>
       {k.ahli.map((a) => (
         <div class="ahli" key={a.id}>
