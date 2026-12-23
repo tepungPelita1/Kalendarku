@@ -77,7 +77,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, acara, kals, kal: kalB
     if (t.trim()) void bacaRef.current(t); else setNota('Tiada mesej yang disalin. Salin mesej dalam WhatsApp dahulu.')
   }
   // Mesej yang ditampal terus dalam kotak Aktiviti, atau melalui clipboard papan kekunci, dibaca juga. Nama biasa dibiarkan.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const m = medanNama.current!
     const cuba = (e: Event, t: string) => {
       const s = t.trim(), k = s.length >= 25 && bacaMesej(s, kini)
