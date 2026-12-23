@@ -20,7 +20,7 @@ const buat = async (page: Page, kalendar: string, nama: string) => {
   await page.getByLabel('Nama kalendar').fill(kalendar)
   await page.getByLabel('Nama anda').fill(nama)
   await butang(page, 'Buat').click()
-  await expect(page.locator('.kod')).toContainText('Jemputan masuk' + kalendar) // kod kalendar lain mungkin masih di skrin
+  await page.getByRole('dialog', { name: kalendar, exact: true }).getByRole('button', { name: 'Jemput ahli' }).click()
   const kod = (await page.locator('.kod b').textContent())!.replace('-', '')
   await tutup(page)
   return kod

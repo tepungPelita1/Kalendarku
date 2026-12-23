@@ -7,6 +7,9 @@ const phone = async (browser: Browser, jalan = '/') => {
   return page
 }
 const tetapan = (page: Page) => page.getByRole('button', { name: 'Tetapan', exact: true }).click()
+/** Masuk halaman satu kalendar, dan buka QR jemputannya. */
+const keluarga = async (page: Page) => { await tetapan(page); await page.getByRole('dialog').getByRole('button', { name: /^Keluarga/ }).click() }
+const jemput = async (page: Page) => { await page.getByRole('button', { name: 'Jemput ahli' }).click(); await expect(page.locator('.qr path')).toBeAttached() }
 const tutup = async (page: Page) => { await page.getByRole('button', { name: 'Tutup', exact: true }).click(); await expect(page.getByRole('dialog')).toHaveCount(0) }
 const tambah = async (page: Page, nama: string, gambar?: Buffer) => {
   await page.getByRole('button', { name: 'Tambah', exact: true }).click()
@@ -27,6 +30,9 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await a.getByLabel('Nama anda').fill('Abang')
   await a.getByLabel('Kongsi juga 1 acara').uncheck()
   await a.getByRole('button', { name: 'Buat', exact: true }).click()
+  await expect(a.locator('.ahli')).toHaveCount(1)
+  await expect(a.locator('.kod')).toHaveCount(0) // QR hanya keluar bila ditekan
+  await jemput(a)
   const kod = (await a.locator('.kod b').textContent())!
   expect(kod).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/)
   await tutup(a)
@@ -38,7 +44,7 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await b.getByLabel('Nama anda').fill('Mak')
   await b.getByRole('button', { name: 'Masuk', exact: true }).click()
   await expect(b.locator('.ahli')).toHaveText([/Abang.*Admin/, /Mak \(anda\)/])
-  await expect(b.getByText('Minta QR atau kod daripada Abang')).toBeVisible()
+  await expect(b.getByRole('button', { name: 'Jemput ahli' })).toHaveCount(0) // hanya admin menjemput
   await tutup(b)
   await expect(b.locator('.senarai')).toContainText('Kenduri Along')
   await expect(b.locator('.senarai')).not.toContainText('Acara peribadi lama')
@@ -77,7 +83,8 @@ test('dua phone berkongsi acara dan gambar melalui kod', async ({ browser }) => 
   await expect(async () => { await segar(b); await expect(b.locator('.senarai')).not.toContainText('Hari jadi Mak', { timeout: 500 }) }).toPass()
 
   // Dikeluarkan: acara lama kekal, tetapi tiada lagi yang baru
-  await tetapan(a)
+  await keluarga(a)
+  await jemput(a)
   await a.getByRole('button', { name: 'Buang Mak' }).click()
   await a.getByRole('button', { name: 'Betul buang Mak?' }).click()
   await expect(a.locator('.kod b')).not.toHaveText(kod)
@@ -99,18 +106,19 @@ test('perubahan semasa tiada internet dihantar kemudian', async ({ browser }) =>
   await a.getByRole('button', { name: 'Buat kalendar' }).click()
   await a.getByLabel('Nama anda').fill('Abang')
   await a.getByRole('button', { name: 'Buat', exact: true }).click()
+  await jemput(a)
   const kod = (await a.locator('.kod b').textContent())!
   await tutup(a)
   await a.context().setOffline(true)
   await tambah(a, 'Tambah masa offline')
-  await tetapan(a)
+  await keluarga(a)
   await expect(a.getByText('1 perubahan belum dihantar.')).toBeVisible()
   await tutup(a)
   await a.context().setOffline(false)
   await expect.poll(() => a.evaluate(() => JSON.parse(localStorage['kalendarku.kalendar'])[0].belum)).toEqual([])
   const b = await phone(browser)
   await tetapan(b)
-  await b.getByRole('button', { name: 'Saya ada kod' }).click()
+  await b.getByRole('button', { name: 'Masukkan kod' }).click()
   await b.getByLabel('Nama anda').fill('Mak')
   await b.getByLabel('Kod jemputan').fill('AAAA-AAAA')
   await b.getByRole('button', { name: 'Masuk', exact: true }).click()
@@ -127,10 +135,10 @@ test('phone tanpa kebenaran hanya nampak tempat isi kod', async ({ browser }) =>
   const jawab = a.waitForResponse('**/api/keluarga/senarai')
   await tetapan(a)
   await jawab
-  await expect(a.getByRole('button', { name: 'Saya ada kod' })).toBeVisible()
+  await expect(a.getByRole('button', { name: 'Masukkan kod' })).toBeVisible()
   await expect(a.getByRole('button', { name: 'Buat kalendar' })).toHaveCount(0)
   await a.screenshot({ path: 'test-results/tanpa-izin.png' })
-  await a.getByRole('button', { name: 'Saya ada kod' }).click()
+  await a.getByRole('button', { name: 'Masukkan kod' }).click()
   await expect(a.getByLabel('Kod jemputan')).toBeVisible()
 })
 
@@ -140,7 +148,7 @@ test('simpanan phone hilang: kalendar kembali bila Tetapan dibuka', async ({ bro
   await a.getByRole('button', { name: 'Buat kalendar' }).click()
   await a.getByLabel('Nama anda').fill('Ayah')
   await a.getByRole('button', { name: 'Buat', exact: true }).click()
-  await expect(a.locator('.kod')).toBeVisible()
+  await expect(a.locator('.ahli')).toHaveCount(1)
   await tutup(a)
   await tambah(a, 'Kenduri rumah')
   await expect.poll(() => a.evaluate(() => JSON.parse(localStorage['kalendarku.kalendar'])[0].belum)).toEqual([])
@@ -148,7 +156,7 @@ test('simpanan phone hilang: kalendar kembali bila Tetapan dibuka', async ({ bro
   await a.reload()
   await expect(a.locator('.senarai')).not.toContainText('Kenduri rumah')
   await tetapan(a)
-  await expect(a.locator('.kod')).toBeVisible()
+  await expect(a.getByRole('dialog').getByRole('button', { name: /^Keluarga/ })).toBeVisible()
   await expect(a.getByRole('button', { name: 'Buat kalendar' })).toBeVisible()
   await a.screenshot({ path: 'test-results/dengan-izin.png' })
   await tutup(a)
@@ -160,7 +168,7 @@ const buatKeluarga = async (page: Page) => {
   await page.getByRole('button', { name: 'Buat kalendar' }).click()
   await page.getByLabel('Nama anda').fill('Ayah')
   await page.getByRole('button', { name: 'Buat', exact: true }).click()
-  await expect(page.locator('.qr path')).toBeAttached()
+  await jemput(page)
 }
 
 test('QR di skrin boleh discan dari gambar oleh app di phone lain', async ({ browser }) => {
@@ -171,7 +179,7 @@ test('QR di skrin boleh discan dari gambar oleh app di phone lain', async ({ bro
   await a.waitForTimeout(400)
   const gambar = await a.screenshot({ path: 'test-results/qr.png' })
   await tetapan(b)
-  await b.getByRole('button', { name: 'Saya ada kod' }).click()
+  await b.getByRole('button', { name: 'Masukkan kod' }).click()
   await b.getByRole('button', { name: 'Scan QR jemputan' }).click()
   await b.getByLabel('Pilih gambar dari phone').setInputFiles({ name: 'qr.png', mimeType: 'image/png', buffer: gambar })
   await expect(b.getByLabel('Kod jemputan')).toHaveValue(kod)
@@ -193,8 +201,7 @@ test('QR hilang sendiri selepas sejam, dan admin boleh buat yang baru', async ({
   await expect(a.locator('.kod')).toHaveCount(0)
   await a.screenshot({ path: 'test-results/qr-tamat.png' })
   await a.clock.setSystemTime(new Date())
-  await a.getByRole('button', { name: 'Tunjuk QR' }).click()
-  await expect(a.locator('.qr path')).toBeAttached()
+  await jemput(a)
   await expect(a.locator('.kod b')).not.toHaveText(lama!)
 })
 

@@ -53,6 +53,7 @@ Kalendar dinding Malaysia dalam phone, tanpa iklan, yang boleh dikongsi satu fam
 4. **Lembar.** Dalam borang, tarikh Dari dan Sampai dilukis sebagai helai kalendar koyak: nama hari pada jalur atas, nombor besar, bulan di bawah.
 5. Hari turun ke bawah, minggu bergerak ke kanan, macam kalendar kuda. Isnin di atas; Sabtu dan Ahad di bawah.
 6. Satu perkara besar pada satu masa. Butang yang jarang digunakan disimpan dalam baris yang boleh dibuka.
+7. Tiada ayat pengisi. Tulisan hanya untuk nama, data, amaran dan ralat; butang mesti faham sendiri.
 
 ## Warna ahli
 
@@ -144,15 +145,15 @@ Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditet
   - Tekan icon Tahun sekali lagi untuk balik ke atas.
 - **Butiran hari:** setiap acara dalam satu tiket: pelekat, nama dan siapa yang ikut di atas garisan koyak, kemudian tarikh mula dan tamat yang disambung tali, masa, tempat, rujukan, kemudian Ubah dan Padam. Cuti dan tarikh Islam disebut juga. Perlawanan JDT ada tiket sendiri berwarna biru JDT: logo, pertandingan, lawan, masa Malaysia dan stadium, tanpa Ubah atau Padam. Butang "Tambah pada tarikh ini" di bawah.
 - **Tambah:** lihat "Borang Tambah" di bawah. Padam perlu tekan dua kali. Pilihan ulang tiada dalam borang; acara berulang yang lama kekal berulang, dan ulangan pada 29, 30 atau 31 jatuh pada hari terakhir kalau bulan itu lebih pendek.
-- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Bahagian kalendar di atas, kemudian suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji, hari pencen dan perlawanan JDT.
+- **Tetapan:** dibuka dengan butang di hujung bawah skrin Bulan, atau dengan menekan label nama. Di atas ada satu baris bagi setiap kalendar, contohnya "Keluarga, 3 ahli", dan butang "Masukkan kod". Tekan baris itu untuk masuk ke halaman kalendar: jemput, senarai ahli dan keluar. Di bawahnya, suis untuk tarikh Islam, cuti sekolah, perayaan (termasuk keputeraan negeri), cuti panjang, hari gaji, hari pencen dan perlawanan JDT.
 - **Kalendar yang dikongsi (dalam Tetapan):**
-  - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Saya ada kod".
+  - Hanya phone yang ditanda oleh orang yang jaga server nampak "Buat kalendar" (23 Disember 2026: ayah sahaja), dan server menolak yang lain. Tanda itu ikut phone, bukan nama. Admin kalendar tak boleh memberinya. Orang lain hanya nampak "Masukkan kod".
   - Phone yang ditanda tekan "Buat kalendar", kemudian isi nama kalendar dan namanya sendiri. Yang lain scan QR, tekan link yang dihantar, atau taip kod 8 huruf. Tiada email atau password.
   - Semua ahli boleh tengok, tambah, ubah dan padam acara yang dikongsi.
   - Orang yang menambah acara boleh menanda sesiapa yang ikut, contohnya Ayah dan Mak. Mereka berkongsi satu acara dan tarikh yang sama, bukan salinan. Kalau orang yang menambah tak ikut, butiran hari menyebut "Ditambah oleh ...".
   - Kiraan cuti seterusnya disebut pada cuti itu dalam senarai di bawah grid.
   - Orang yang membuat kalendar ialah admin: boleh buat QR baru, buang ahli dan jadikan orang lain admin.
-  - Jemputan ialah tiket yang sama gaya dengan kad acara, dalam warna orang yang menjemput: pelekat dan nama kalendar, garisan koyak, QR atas lembar kertas, garisan koyak, kemudian kod dan masa tamat. QR paling besar kerana ia cara jemput yang utama. Hanya admin kalendar itu nampak tiket ini. QR, link dan kod ialah kod yang sama, tamat selepas 1 jam, dan ditukar bila ada ahli dibuang. Selepas tamat, QR hilang dan butang "Tunjuk QR" membuat yang baru.
+  - QR jemputan disorok di belakang baris "Jemput ahli" dalam halaman kalendar, dan hanya admin nampak baris itu. Tekan untuk buka, tekan lagi untuk tutup. Tiketnya dalam warna orang yang menjemput: QR atas lembar kertas, garisan koyak, kemudian kod dan masa tamat, tanpa ayat lain. QR, link dan kod ialah kod yang sama, tamat selepas 1 jam, dan ditukar bila ada ahli dibuang. Kalau kod sudah tamat, menekan "Jemput ahli" membuat yang baru.
   - QR jemputan boleh discan dengan kamera phone atau scanner dalam app, termasuk dari gambar.
   - Acara lama tak dikongsi tanpa ditanya. Setiap acara baru ada pilihan "Kongsi dengan" nama kalendar itu, ditanda secara default bila sudah masuk.
   - Tanpa internet, perubahan disimpan dalam phone dan dihantar kemudian. Kalau dua orang mengubah acara yang sama, yang terakhir sampai dipakai.
@@ -269,3 +270,5 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Tahun disusun semula: satu bulan sebaris, nama hari penuh, garisan setiap baris dan senarai cuti di bawah setiap bulan |
 | 23 Dis 2026 | Perlawanan JDT masuk sendiri dalam kalendar. Petak tunjuk logo sahaja; lawan siapa keluar bila tarikh ditekan. Jadual ini lapisan berasingan macam cuti, bukan acara keluarga |
 | 23 Dis 2026 | Pasukan bola jadi satu tetapan (`server/pasukan.json`), supaya senang ditukar. Satu pasukan pada satu masa |
+| 23 Dis 2026 | Ahli dan QR pindah dari Tetapan ke halaman kalendar masing-masing, walaupun phone itu ada satu kalendar sahaja. QR keluar bila ditekan |
+| 23 Dis 2026 | Ayat pengisi dibuang dari semua skrin |

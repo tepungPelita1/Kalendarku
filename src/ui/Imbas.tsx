@@ -80,13 +80,10 @@ export function Imbas({ kini, siap, jemput }: { kini: Tarikh; siap(x: Isi): void
       onChange={(e) => { const f = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (f) void bacaGambar(f); else setKamera('buka') }} />
   )
 
-  if (kerja) return <div class="imbas"><p role="status" class="kerja"><i />{kerja}</p><p>Kad kahwin ambil masa sikit, terutama kali pertama.</p></div>
+  if (kerja) return <div class="imbas"><p role="status" class="kerja"><i />{kerja}</p></div>
   return (
     <div class="imbas">
-      {kamera === 'tiada' ? <p>Kamera tak dapat dibuka. Ambil atau pilih gambar kad di bawah.</p> : <>
-        <div class="kamera"><video ref={video} muted playsInline aria-label="Pandangan kamera" /></div>
-        <p>Halakan kamera pada QR. Kad tanpa QR, ambil gambarnya.</p>
-      </>}
+      {kamera === 'tiada' ? <p>Kamera tak dapat dibuka. Ambil atau pilih gambar kad di bawah.</p> : <div class="kamera"><video ref={video} muted playsInline aria-label="Pandangan kamera" /></div>}
       {nota && <p role="alert" class="ralat">{nota}</p>}
       <label class="fail utama">Ambil gambar kad{pilih(true)}</label>
       <label class="fail">Pilih gambar dari phone{pilih(false)}</label>

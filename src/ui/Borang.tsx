@@ -155,7 +155,7 @@ export function Borang({ mula, dariHari, kini, asal, isi, acara, kals, kal: kalB
       <div class="butiran">
         {ada.map((b) => <button key={b.k} type="button" class="terisi" aria-label={`${b.label}: ${b.nilai}`} onClick={() => setBuka(b.k)}><Ikon nama={b.ikon} /><span><small>{b.label}</small><b>{b.nilai}</b></span><Ikon nama="pena" /></button>)}
         {kosong.length > 0 && <>
-          <span class="label">{ada.length ? 'Tambah lagi' : 'Tambah butiran'} <small>(kalau perlu)</small></span>
+          <span class="label">{ada.length ? 'Tambah lagi' : 'Tambah butiran'}</span>
           <div class="jubin">{kosong.map((b) => <button key={b.k} type="button" aria-label={`${b.label}: belum diisi`} onClick={() => setBuka(b.k)}><Ikon nama={b.ikon} />{b.label}</button>)}</div>
         </>}
       </div>

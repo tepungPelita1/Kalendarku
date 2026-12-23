@@ -161,6 +161,13 @@ nav .tanda-kal.dua .pelekat { width: 27px }
 .keluarga .tukar button { padding-inline: 2px }
 .lain { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding: 16px; border-radius: 20px; background: #f7f5f6 }
 .lain .kedua { background: #fff }
+.lain.ringkas { margin: 0; padding: 0; background: none }
+.lain.ringkas .kedua { background: #e8f0fb }
+.jemput { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 10px 16px; border-radius: 20px; text-align: left }
+.jemput > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600 }
+.jemput .ikon { flex: none; width: 1.625rem }
+.jemput .ikon:last-child { width: 1.25rem; color: var(--kelabu); rotate: 90deg; transition: rotate .2s }
+.jemput[aria-expanded=true] .ikon:last-child { rotate: -90deg }
 .label-kal { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 1rem; font-weight: 600; color: var(--hitam) }
 .label-kal .tanda-kal { width: 1.25rem; height: 1.25rem }
 .label-kal .tanda-kal .pelekat { width: 100%; rotate: none; filter: none }
@@ -304,10 +311,7 @@ section.acara, .tiket { display: flex; flex-direction: column; gap: 14px; paddin
 .keluarga p { font-size: 1.0625rem }
 .keluarga form { display: flex; flex-direction: column; gap: 14px }
 /* Jemputan: tiket yang sama dengan kad acara, dalam warna orang yang menjemput. QR dicetak atas lembar kertas */
-.tiket h4 { margin: 0; font: 700 min(1.625rem, 9vw)/1.2 var(--tajuk); overflow-wrap: anywhere }
-.tiket .muka .pelekat { width: min(3.25rem, 17vw) }
 .tiket .pilih { flex-wrap: wrap }
-.tiket p { text-align: center; text-wrap: balance; font-size: 1.0625rem; font-weight: 500 }
 .qr { display: block; width: min(100% - 24px, 15rem); aspect-ratio: 1; margin: 0 auto 8px; border-radius: 12px; background: #fff; fill: var(--hitam); box-shadow: 0 3px 0 #fff, 0 4px 0 #bdb6b9, 0 7px 0 #fff, 0 8px 0 #bdb6b9, 0 12px 18px -6px rgb(35 31 32 / .4) }
 .keratan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 0 4px; font-size: 1.25rem; line-height: 1.6rem; font-weight: 600 }
 .keratan small { line-height: 1.3; font-weight: 400 }

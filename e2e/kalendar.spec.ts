@@ -336,7 +336,7 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await page.getByRole('button', { name: 'Tetapan', exact: true }).click()
   await expect(page.getByRole('switch', { name: 'Tulisan lebih besar' })).toHaveCount(0)
   expect(await semak()).toEqual(bersih)
-  await page.getByRole('button', { name: 'Saya ada kod' }).click()
+  await page.getByRole('button', { name: 'Masukkan kod' }).click()
   expect(await semak()).toEqual(bersih)
   await page.getByRole('button', { name: 'Tutup', exact: true }).click()
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()

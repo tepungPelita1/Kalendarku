@@ -82,9 +82,8 @@ export function Hari({ d, tambah, ubah, padam, lihat, gabung, ...x }: Sumber & {
 }
 
 const SUIS: [keyof T, string][] = [['islam', 'Tarikh Islam'], ['sekolah', 'Cuti sekolah'], ['perayaan', 'Perayaan lain'], ['panjang', 'Cuti panjang'], ['gaji', 'Hari gaji kerajaan'], ['pencen', 'Hari pencen kerajaan'], ['bola', 'Perlawanan ' + PASUKAN.nama]]
-export const Tetapan = ({ t, tukar }: { t: T; tukar(k: keyof T): void }) => <><h3>Nak tunjuk apa?</h3>{SUIS.map(([k, n]) => <button key={k} role="switch" aria-checked={t[k]} class="suis" onClick={() => tukar(k)}><span>{k === 'bola' && <img src={LOGO} alt="" />}{n}</span><i /></button>)}</>
+export const Tetapan = ({ t, tukar }: { t: T; tukar(k: keyof T): void }) => <><h3>Paparan</h3>{SUIS.map(([k, n]) => <button key={k} role="switch" aria-checked={t[k]} class="suis" onClick={() => tukar(k)}><span>{k === 'bola' && <img src={LOGO} alt="" />}{n}</span><i /></button>)}</>
 
 export const Panjang = ({ data, tahun }: { data: Sumber['data']; tahun: number }) => <>
-  <p>Kira hujung minggu Sabtu dan Ahad, dan cuti umum Johor.</p>
   {data.panjang.filter((p) => +p.tamat.slice(0, 4) === tahun).map((p) => <Baris key={p.mula + p.tamat} a={`${haribulan(p.mula)}–${haribulan(p.tamat)} ${BULAN[+p.tamat.slice(5, 7) - 1].slice(0, 3)}`} b={`${p.hari} hari, ${p.nama}${p.ambil ? ` (ambil cuti ${pendek(p.ambil)})` : ''}`} />)}
 </>

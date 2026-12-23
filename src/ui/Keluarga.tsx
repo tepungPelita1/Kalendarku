@@ -28,7 +28,7 @@ export function Tukar({ kals, aktif, pilih, urus }: { kals: Kalendar[]; aktif?: 
       {[...(urus ? [null] : []), ...kals.map((k) => k.id)].map((id) => (
         <button key={id} role="radio" aria-checked={id === aktif} onClick={() => pilih(id)}>
           <Tanda kals={kals} id={id} />
-          <span><b>{namaKal(kals, id)}</b><small>{id === null ? 'Semua acara sekali' : [...new Set(kals.find((k) => k.id === id)!.ahli.map((a) => a.nama))].join(', ')}</small></span>
+          <span><b>{namaKal(kals, id)}</b>{id !== null && <small>{[...new Set(kals.find((k) => k.id === id)!.ahli.map((a) => a.nama))].join(', ')}</small>}</span>
           {id === aktif && <Ikon nama="siap" />}
         </button>
       ))}
@@ -45,9 +45,8 @@ export function Keluarga(p: Props) {
     <section class="keluarga" aria-label="Kalendar">
       {dibuang.map((n) => <p key={n} role="status" class="semak">Phone ini bukan lagi ahli {n}. Acara yang sudah ada masih disimpan di sini.</p>)}
       {kod && lain}
-      {kals.length === 1 && <><h3>Kongsi dengan {kals[0].nama}</h3><Ahli {...p} k={kals[0]} /></>}
-      {kals.length > 1 && <>
-        <h3>Kalendar saya</h3>
+      {kals.length > 0 && <>
+        <h3>Kalendar</h3>
         <div class="tukar">{kals.map((k) => <button key={k.id} onClick={() => p.buka(k.id)}><Tanda kals={kals} id={k.id} /><span><b>{k.nama}</b><small>{k.ahli.length} ahli</small></span><Ikon nama="kanan" /></button>)}</div>
       </>}
       {!kod && lain}
@@ -72,12 +71,11 @@ function Lain({ kals, kod, ubah, buka, imbas }: Props) {
     setSibuk(false)
     if ('ralat' in r) return setRalat(r.ralat)
     setMod(''); ubah()
-    if (!pertama) buka(r.id)
+    buka(r.id)
   }
-  if (!mod) return <div class="lain">
-    <h3>{pertama ? 'Kongsi kalendar' : !boleh ? 'Ada kod jemputan lain?' : kals.length === 1 ? 'Nak kalendar lain?' : 'Tambah kalendar'}</h3>
-    <p>{pertama ? 'Keluarga atau kawan boleh tengok dan tambah acara yang sama.' : boleh ? 'Contohnya untuk kawan sarapan. Ahli satu kalendar tak nampak kalendar yang lain.' : 'Ahli satu kalendar tak nampak kalendar yang lain.'}{!boleh && ' Masuk dengan kod yang anda terima.'}</p>
-    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('masuk')}>Saya ada kod</button>{boleh && <button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button>}</div>
+  if (!mod) return <div class={pertama ? 'lain' : 'lain ringkas'}>
+    {pertama && <h3>Kongsi kalendar</h3>}
+    <div class="dua-pilih"><button class="kedua" onClick={() => setMod('masuk')}>Masukkan kod</button>{boleh && <button class="kedua" onClick={() => setMod('baru')}>Buat kalendar</button>}</div>
   </div>
   return (
     <form class="borang lain" onSubmit={hantar} noValidate>
@@ -96,13 +94,15 @@ function Lain({ kals, kod, ubah, buka, imbas }: Props) {
 
 /** Kod jemputan dan senarai ahli satu kalendar. */
 export function Ahli({ k, hasil: semua, ubah }: Pick<Props, 'hasil' | 'ubah'> & { k: Kalendar }) {
-  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState(''), hasil = semua.get(k.id)
-  const saya = k.ahli.find((a) => a.saya), admin = k.ahli.filter((a) => a.admin).map((a) => a.nama).join(' atau '), kod = k.kod && k.kod.tamat > Date.now() ? k.kod : null
+  const [pasti, setPasti] = useState<number | null>(null), [mesej, setMesej] = useState(''), [buka, setBuka] = useState(false), hasil = semua.get(k.id)
+  const saya = k.ahli.find((a) => a.saya), kod = k.kod && k.kod.tamat > Date.now() ? k.kod : null
   // Kad hilang tepat pada masanya, walaupun skrin ini dibiarkan terbuka
   const [, segarkan] = useState(0)
-  useEffect(() => { if (!kod) return; const t = setTimeout(() => segarkan((n) => n + 1), kod.tamat - Date.now() + 100); return () => clearTimeout(t) }, [kod?.tamat])
+  useEffect(() => { if (!kod) return; const t = setTimeout(() => { setBuka(false); segarkan((n) => n + 1) }, kod.tamat - Date.now() + 100); return () => clearTimeout(t) }, [kod?.tamat])
   const tamat = kod && bacaMasa(jamKini(kod.tamat)), warna = warnaAhli(saya?.nama ?? '', k.ahli)
-  const buat = async (f: () => Promise<boolean>, siap = '') => { setMesej(''); const ok = await f(); setPasti(null); setMesej(ok ? siap : 'Tak berjaya. Semak internet dan cuba lagi.'); if (ok) ubah() }
+  const buat = async (f: () => Promise<boolean>, siap = '') => { setMesej(''); const ok = await f(); setPasti(null); setMesej(ok ? siap : 'Tak berjaya. Semak internet dan cuba lagi.'); if (ok) ubah(); return ok }
+  // QR disorok sampai ditekan. Kod yang sudah tamat diganti dengan yang baru pada tekan yang sama
+  const tunjuk = async () => { if (buka) setBuka(false); else if (kod || await buat(() => urusAhli(k.id, 'kod'))) setBuka(true) }
   const salin = async (t: string) => { try { await navigator.clipboard.writeText(t); setMesej('Sudah disalin.') } catch { setMesej('Tak dapat salin. Tekan lama pada kod untuk salin.') } }
   const jemput = async (c: string) => {
     const text = `Jom masuk kalendar ${k.nama}.\nTekan link ini sebelum ${tamat}:\n${linkJemputan(c)}\nKod: ${bacaKod(c)}`
@@ -112,21 +112,18 @@ export function Ahli({ k, hasil: semua, ubah }: Pick<Props, 'hasil' | 'ubah'> & 
   return <>
     {hasil === 'luar' && <p role="status" class="semak">{k.belum.length ? `${k.belum.length} perubahan belum dihantar.` : 'Tiada sambungan ke server.'} App akan cuba lagi sendiri.</p>}
     {hasil === 'penuh' && <p role="status" class="semak">Ruang server penuh, jadi ada acara atau gambar yang belum dikongsi.</p>}
-    {saya?.admin ? <div class={'tiket' + (kod ? ' kod' : '')} style={{ background: muda(warna) }}>
-      <div class="muka"><Pelekat jenis={jenisKal(k.nama)} warna={[warna]} /><div><small>{kod ? 'Jemputan masuk' : 'Jemput orang masuk'}</small><h4>{k.nama}</h4></div></div>
-      <i class="koyakan" />
-      {kod ? <>
+    {saya?.admin ? <>
+      <button class="jemput" aria-expanded={buka && !!kod} style={{ background: muda(warna) }} onClick={tunjuk}>
+        <Ikon nama="imbas" /><span>Jemput ahli</span><Ikon nama="kanan" />
+      </button>
+      {buka && kod && <div class="tiket kod" style={{ background: muda(warna) }}>
         <QR isi={linkJemputan(kod.kod)} nama={`QR jemputan ${k.nama}`} warna={warna} />
-        <p>Scan dengan kamera phone</p>
         <i class="koyakan" />
         <div class="keratan"><span><small>Kod</small><b>{bacaKod(kod.kod)}</b></span><span><small>Tamat</small>{tamat}</span></div>
         <div class="pilih"><button onClick={() => jemput(kod.kod)}><Ikon nama="hantar" />Hantar link</button><button onClick={() => salin(bacaKod(kod.kod))}><Ikon nama="tampal" />Salin kod</button></div>
-      </> : <>
-        <button class="utama" onClick={() => buat(() => urusAhli(k.id, 'kod'))}><Ikon nama="imbas" />Tunjuk QR</button>
-        <p>Boleh digunakan selama 1 jam</p>
-      </>}
-    </div> : admin && <p class="kecil">Nak jemput orang lain? Minta QR atau kod daripada {admin}.</p>}
-    {kod && saya?.admin && <button class="teks" onClick={() => buat(() => urusAhli(k.id, 'kod'), 'QR baru siap. QR, link dan kod lama tak boleh digunakan lagi.')}>Buat QR baru</button>}
+      </div>}
+    </> : null}
+    {buka && kod && saya?.admin && <button class="teks" onClick={() => buat(() => urusAhli(k.id, 'kod'), 'QR dan kod lama tak sah lagi.')}>Buat QR baru</button>}
     <div>
       {k.ahli.map((a) => (
         <div class="ahli" key={a.id}>
