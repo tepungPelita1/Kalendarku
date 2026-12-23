@@ -31,12 +31,15 @@ test('petak hanya tunjuk logo, lawan keluar bila ditekan', async ({ page }) => {
   await expect(tiket).toContainText('Main di tempat lawan')
 })
 
-test('logo perlawanan yang sudah lepas pudar, hari ini dan akan datang tidak', async ({ page }) => {
+test('logo perlawanan yang sudah lepas kecil dan pudar, hari ini dan akan datang tidak', async ({ page }) => {
   await jadual(page, main('2027-01-04'), main('2027-01-05'), main('2027-01-09'))
   await buka(page)
   for (const p of [page.locator('.logo-bola'), page.locator('.cop.bola img')]) {
     await expect(p).toHaveCount(3)
     expect(await p.evaluateAll((e) => e.map((x) => getComputedStyle(x).opacity))).toEqual(['0.3', '1', '1'])
+    const [lepas, ini, nanti] = await p.evaluateAll((e) => e.map((x) => x.getBoundingClientRect().height))
+    expect(lepas).toBeLessThan(ini * 0.75)
+    expect(nanti).toBeCloseTo(ini, 0)
   }
 })
 

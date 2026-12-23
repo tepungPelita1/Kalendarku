@@ -8,6 +8,7 @@ import { kemasGambar, padamGambar, simpanGambar, type GambarBaru } from '../lib/
 import { beza, kalSah, kodPautan, segerak, tandaBelum, type Hasil } from '../lib/keluarga'
 import { muatAcara, muatKalendar, muatPilihan, muatTetapan, simpanAcara, simpanPilihan, simpanTetapan, type Tetapan as T } from '../lib/simpanan'
 import { geserBulan, hariIni, panjang, ym, type Tarikh } from '../lib/tarikh'
+import { Berjaya, HINGGAP, TUNJUK, type Siap } from './Berjaya'
 import { Borang } from './Borang'
 import { Bulan } from './Bulan'
 import { Hari, Helaian, Panjang, Tetapan } from './Helaian'
@@ -119,6 +120,15 @@ export function App() {
   const [acara, setAcara] = useState(muatAcara), [tetapan, setTetapan] = useState(muatTetapan)
   const [dalam, setDalam] = useState<{ tutup(): void } | null>(null) // halaman kecil dalam borang
   const [foto, setFoto] = useState<{ a: Acara; i: number } | null>(null)
+  const [siap, setSiap] = useState<Siap | null>(null)
+  useEffect(() => {
+    if (!siap) return
+    // Pemasa hanya menyentuh popupnya sendiri: acara lain mungkin baru disimpan
+    if (siap.hinggap) { const j = setTimeout(() => setSiap((s) => (s === siap ? null : s)), HINGGAP); return () => clearTimeout(j) }
+    const hinggap = () => setSiap((s) => (s === siap ? { ...s, hinggap: true } : s)), j = setTimeout(hinggap, TUNJUK)
+    addEventListener('pointerdown', hinggap, { capture: true })
+    return () => { clearTimeout(j); removeEventListener('pointerdown', hinggap, { capture: true }) }
+  }, [siap])
   const { kals, ...kongsi } = useKalendar(() => setAcara(kalauBeza(muatAcara())))
   const [pilihan, setPilihan] = useState(muatPilihan), ramai = kals.length > 1, tahan = useRef(0)
   /** Kalendar yang sedang dibuka; null = Semua, atau satu-satunya kalendar. */
@@ -164,7 +174,9 @@ export function App() {
   const simpan = async (b: Acara, gambar: GambarBaru[]) => {
     if (gambar.length) try { await simpanGambar(gambar) } catch { return false }
     const a = { ...b, kal: kalSah(b.kal) }
+    const baru = !muatAcara().some((y) => y.id === a.id)
     if (!tulis((s) => [...s.filter((y) => y.id !== a.id), a])) return false
+    setSiap((s) => ({ n: (s?.n ?? 0) + 1, a, baru, hinggap: false }))
     if (aktif !== null && a.kal !== aktif) pilih(null) // supaya acara peribadi yang baru disimpan nampak
     setTahun(null)
     if (ym(a.mula) >= AWAL) setBulan(ym(a.mula))
@@ -188,7 +200,8 @@ export function App() {
     <Krayon />
     <div class="pentas">{tahun
       ? <Tahun key="tahun" halaman={halaman} tahun={tahun} awal={TAHUN_AWAL} kini={kini} data={DATA} tetapan={tetapan} setTahun={setTahun} buka={(b) => { setBulan(b); setTahun(null) }} bukaPanjang={() => setSkrin({ jenis: 'panjang' })} />
-      : <Bulan {...x} key="bulan" punca={kals.find((k) => k.id === aktif) ?? kals[0]} kalendar={ramai ? namaKal(kals, aktif) : ''} halaman={halaman} bulan={bulan} kini={kini} buih={buih} awal={AWAL} setBuih={setBuih} buka={(d) => { setBuih(null); setSkrin({ jenis: 'hari', d }) }} pergi={pergi} balik={() => { setBuih(null); setBulan(ym(kini)) }} tetapkan={() => setSkrin({ jenis: 'tetapan' })} />}</div>
+      : <Bulan {...x} key="bulan" siap={siap} punca={kals.find((k) => k.id === aktif) ?? kals[0]} kalendar={ramai ? namaKal(kals, aktif) : ''} halaman={halaman} bulan={bulan} kini={kini} buih={buih} awal={AWAL} setBuih={setBuih} buka={(d) => { setBuih(null); setSkrin({ jenis: 'hari', d }) }} pergi={pergi} balik={() => { setBuih(null); setBulan(ym(kini)) }} tetapkan={() => setSkrin({ jenis: 'tetapan' })} />}</div>
+    <div role="status" class="ruang-berjaya">{siap && <Berjaya key={siap.n} s={siap} kals={kals} />}</div>
     <nav aria-label="Menu" class={ramai ? 'empat' : ''}>
       <button aria-label="Bulan" aria-pressed={!tahun} onClick={() => (tahun ? setTahun(null) : setBulan(ym(kini)))}><i><Ikon nama="bulan" /></i></button>
       <button class="tambah" aria-label="Tambah" onClick={() => tambah(bulan === ym(kini) ? kini : `${bulan}-01`)}><i><Ikon nama="tambah" /></i></button>

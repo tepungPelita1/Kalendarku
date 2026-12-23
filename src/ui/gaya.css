@@ -74,9 +74,16 @@ small { display: block; text-wrap: pretty; font-size: 1rem; color: var(--kelabu)
 .julat :is(.ramadan, .syawal) { padding: 2px 10px; border-radius: 12px; font-weight: 600 }
 .petak { position: relative }
 .ada-buih { z-index: 5 }
-.tarikh { position: relative; display: block; width: 100%; height: 100%; border-radius: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .2s var(--lantun) }
-.ada-buih .tarikh { background: #fff }
-.tarikh:active { transform: scale(1.14) }
+.tarikh { position: relative; display: block; width: 100%; height: 100%; border-radius: 12px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+/* Tekan lama: hanya nombor membesar dan gelang berputar penuh, kemudian tarikh itu duduk dalam bulatan kertas. Petak dan jalur tak ikut membesar */
+.tarikh:active .nombor { scale: 1.12 }
+.tarikh > .nombor { transition: scale .2s var(--lantun) }
+.tahan .nombor::before { content: ''; position: absolute; inset: calc(-.2 * var(--u)); border-radius: 50%; background: conic-gradient(var(--hitam) var(--gelang), transparent 0); mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); animation: gelang .45s .15s linear backwards }
+@property --gelang { syntax: '<angle>'; inherits: false; initial-value: 360deg }
+@keyframes gelang { from { --gelang: 0deg } }
+.ada-buih .tarikh::before { content: ''; position: absolute; left: 50%; top: calc(1.95 * var(--u)); width: calc(4.5 * var(--u)); height: calc(4.5 * var(--u)); translate: -50% -50%; border: 2.5px solid var(--hitam); border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%; background: #fff; box-shadow: 0 6px 14px -4px rgb(35 31 32 / .45); animation: bulat .34s var(--lantun) }
+.ada-buih .tarikh .jalur { display: none }
+@keyframes bulat { from { scale: .72 } }
 .tarikh > span { position: absolute; left: 50%; translate: -50% }
 .tarikh .jalur { top: 0; bottom: 0; width: min(2.75 * var(--u), 100% - 4px); background: var(--kuning) }
 .tarikh .a { border-top-left-radius: 14px; border-top-right-radius: 14px }
@@ -92,11 +99,12 @@ small { display: block; text-wrap: pretty; font-size: 1rem; color: var(--kelabu)
 .islam.khas { width: calc(2.125 * var(--u)); border-radius: 99px; text-align: center; font-size: calc(.875 * var(--u)); font-weight: 600 }
 .islam.khas.satu { width: min(2.75 * var(--u), 100% - 4px); font-size: calc(.8125 * var(--u)) }
 /* Tali turun dari pelekat ke hari terakhir. Acara kedua digantung di bawahnya */
-.tarikh > :is(.pelekat, .tali, .tanda) { --x: calc(1.375 * var(--u)); position: absolute; left: calc(50% + var(--x)); translate: -50% }
-.tarikh > .kiri { --x: calc(-1.375 * var(--u)) }
-.tarikh > .pelekat { top: calc(.0625 * var(--u)); width: calc(1.1875 * var(--u)); rotate: 8deg }
+.tarikh > :is(.pelekat, .tali, .tanda) { --x: min(1.4375 * var(--u), 100% - 1.6 * var(--u)); position: absolute; left: calc(50% + var(--x)); translate: -50% }
+.tarikh > .kiri { --x: calc(-1 * min(1.4375 * var(--u), 100% - 1.6 * var(--u))) }
+/* Pada skrin sempit pelekat mengecil sedikit supaya tak menyentuh nombor di sebelah */
+.tarikh > .pelekat { top: calc(-.0625 * var(--u)); width: min(1.4375 * var(--u), 100% - 1.75 * var(--u)); rotate: 8deg }
 .tarikh > .pelekat.kiri { rotate: -8deg }
-.tarikh > .tanda { top: calc(.1875 * var(--u)); width: var(--u) }
+.tarikh > .tanda { top: calc(.125 * var(--u)); width: min(1.25 * var(--u), 100% - 1.7 * var(--u)) }
 .tarikh > .bawah { top: calc(1.5 * var(--u)) }
 .tarikh > .hujung-tali { top: calc(2.5 * var(--u)) }
 .tarikh .tanda > * { width: 100% }
@@ -125,7 +133,7 @@ small { display: block; text-wrap: pretty; font-size: 1rem; color: var(--kelabu)
 .cop.cuti { color: #fff; background: url(/art/cuti.png) center / 2.5rem no-repeat }
 .cop.sekolah { background: var(--kuning) }
 .cop.acara { height: auto; gap: 4px; font-size: 1.0625rem }
-.cop .pelekat { width: 1.875rem; rotate: -6deg }
+.cop .pelekat { width: 2.125rem; rotate: -6deg }
 .cop.tempoh { font-size: .9375rem }
 .ke-tetapan { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 12px); min-height: 52px; margin: 18px 6px 0; border-radius: 16px; background: #f5f3f4; font-weight: 600 }
 .ke-tetapan .ikon { width: 1.375rem }
@@ -412,9 +420,47 @@ section.acara, .tiket { display: flex; flex-direction: column; gap: 14px; paddin
 .buih { animation: timbul .28s var(--lantun); transform-origin: var(--ekor) 100% }
 .penuh { animation: timbul .28s var(--licin) }
 nav [aria-pressed=true] .ikon { animation: lompat .38s var(--licin) }
+/* Popup selepas simpan. Ia tak menerima tekan: app di bawahnya terus boleh diguna, dan tekan di mana-mana menghantar helaian itu ke tarikhnya */
+.ruang-berjaya { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden }
+.berjaya { position: absolute; inset: 0; display: grid; place-items: center }
+.redup { position: absolute; inset: 0; background: rgb(43 37 42 / .42); animation: muncul .3s backwards; transition: opacity .3s }
+.hinggap :is(.redup, .sinar, .cebis, .kilau) { opacity: 0 }
+.pusat { position: relative; width: min(17.5rem, 100% - 48px) }
+.pusat > i, .kilau { position: absolute; left: 50%; top: 50% }
+.pusat > .sinar { width: 420px; height: 420px; margin: -262px 0 0 -210px; border-radius: 50%; background: repeating-conic-gradient(rgb(255 209 43 / .85) 0 12deg, transparent 0 24deg); mask-image: radial-gradient(closest-side, #000 45%, transparent); animation: mekar .5s .12s var(--lantun) backwards, putar 9s linear infinite; transition: opacity .2s }
+.kad-berjaya { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 20px 20px; border: 2.5px solid var(--hitam); border-radius: 24px 21px 26px 20px; background: #fff; text-align: center; box-shadow: 0 18px 30px -10px rgb(35 31 32 / .5); animation: jatuh .46s .1s var(--lantun) backwards }
+.helai-berjaya { position: relative; margin: -46px 0 22px }
+.helai-berjaya .lembar { --l: 7.25rem; rotate: -3deg; box-shadow: 0 3px 0 #fff, 0 4px 0 #bdb6b9, 0 7px 0 #fff, 0 8px 0 #bdb6b9, 0 0 0 1.5px rgb(43 37 42 / .14), 0 14px 18px -6px rgb(35 31 32 / .45) }
+.helai-berjaya .lembar > b { animation-delay: .3s; animation-fill-mode: backwards }
+.helai-berjaya .pelekat { position: absolute; left: -44px; bottom: -12px; width: 3.75rem; rotate: -12deg; animation: tampal .32s .42s var(--lantun) backwards; filter: drop-shadow(0 2px 2px rgb(35 31 32 / .25)) }
+.cop-siap { position: absolute; right: -36px; top: 22px; width: 3.25rem; rotate: 10deg; fill: none; stroke-linecap: round; stroke-linejoin: round; animation: cop .34s .62s var(--lantun) backwards }
+.gerigi { fill: var(--ramadan); stroke: #fff; stroke-width: 1.4 }
+.cop-siap .betul { stroke: #fff; stroke-width: 3; stroke-dasharray: 1; animation: lukis .24s .82s ease-out backwards }
+.reben-berjaya { align-self: stretch; margin: 0 -34px; padding: 7px 30px 9px; color: #fff; font: 700 1.3125rem/1.25 var(--tajuk); clip-path: polygon(0 6%, 100% 0, 95.500% 48%, 100% 96%, 0 100%, 4.500% 54%); animation: bentang .36s .5s var(--licin) backwards }
+.kad-berjaya .nama { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; max-width: 100%; margin-top: 12px; overflow-wrap: anywhere; font-size: 1.25rem; line-height: 1.3; font-weight: 600 }
+.cebis { width: 10px; height: 8px; margin: -60px 0 0 -5px; border-radius: 2px; background: var(--w); opacity: 0; animation: percik 1.5s calc(.56s + var(--l)) linear }
+.cebis.panjang { width: 7px; height: 15px }
+.cebis.gulung { width: 26px; height: 13px; border: solid var(--w); border-width: 4px 4px 0 0; border-radius: 0 90% 0 0; background: none }
+.kilau { translate: -50% -50%; opacity: 0; animation: kilau .9s calc(.7s + var(--l)) ease-in-out 2 }
+/* Pelekat pada tarikhnya menunggu helaian itu sampai, kemudian ditampal dengan satu riak */
+.tarikh > .tunggu { visibility: hidden }
+.tarikh > .pelekat.baru { z-index: 1; animation: tampal .36s .42s var(--lantun) backwards }
+.tarikh:has(> .pelekat.baru) .nombor::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--biru); border-radius: 50%; opacity: 0; animation: riak .6s .46s ease-out }
+@keyframes muncul { from { opacity: 0 } }
+@keyframes mekar { from { scale: .2; opacity: 0 } }
+@keyframes putar { to { rotate: 1turn } }
+@keyframes jatuh { from { translate: 0 -70px; rotate: -8deg; scale: .7; opacity: 0 } }
+@keyframes bentang { from { scale: 0 1 } }
+@keyframes cop { from { scale: 2.6; rotate: -30deg; opacity: 0 } }
+@keyframes tampal { from { scale: 2.2; opacity: 0 } }
+@keyframes lukis { from { stroke-dashoffset: 1 } }
+@keyframes percik { from { translate: 0 0; rotate: 0deg; opacity: 1; animation-timing-function: cubic-bezier(.1, .8, .3, 1) } 40% { translate: var(--x) var(--y); rotate: var(--p); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .9, .6) } 75% { opacity: 1 } to { translate: calc(var(--x) * 1.15) calc(var(--y) + 190px); rotate: calc(var(--p) * 2); opacity: 0 } }
+@keyframes kilau { from, to { scale: 0; rotate: -30deg; opacity: 0 } 50% { scale: 1; rotate: 0deg; opacity: 1 } }
+@keyframes riak { from { scale: .7; opacity: 1 } to { scale: 1.9; opacity: 0 } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important }
-  button:active, .tarikh:active { scale: none !important; transform: none !important }
+  button:active, .tarikh:active .nombor { scale: none !important }
+  .tarikh > .tunggu { visibility: visible }
   .kerja i { animation: pusing 4s linear infinite !important }
 }
 
@@ -426,6 +472,8 @@ nav [aria-pressed=true] .ikon { animation: lompat .38s var(--licin) }
 .cop.bola { height: auto; gap: 5px; color: var(--pasukan); font-size: 1.0625rem }
 .cop.bola img { height: 2.125rem; max-width: 100%; object-fit: contain }
 :is(.logo-bola, .cop.bola img).lepas { opacity: .3 }
+.tarikh > .logo-bola.lepas { width: min(.625 * var(--u), 100% - 2.1 * var(--u)) }
+.cop.bola img.lepas { height: 1.375rem }
 .isi.bola img { flex: none; height: 2.75rem; max-width: 3.25rem; object-fit: contain }
 .tiket-bola { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px 18px; border-radius: 22px; background: var(--pasukan); color: #fff; box-shadow: inset 0 0 0 4px var(--pasukan), inset 0 0 0 6px #fff, inset 0 0 0 9px var(--pasukan2) }
 .muka-bola { display: flex; align-items: center; gap: 16px; padding: 4px 6px 0 }

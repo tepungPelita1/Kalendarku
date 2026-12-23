@@ -113,7 +113,7 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Ada acara | Pelekat ikut jenis aktiviti dan warna orang yang ikut, dengan tali kalau beberapa hari |
 | Hari gaji atau pencen | Titik kelabu |
 | Hari keputeraan negeri | Bendera kecil di atas kanan nombor. Kalau ada acara, bendera turun ke bawah pelekat |
-| Perlawanan JDT | Logo JDT kecil sahaja di atas kanan nombor. Perlawanan yang sudah lepas pudar, dalam petak dan dalam senarai; hari ini kekal jelas. Kalau ada acara, logo pindah ke kiri. Nama lawan tak ditulis dalam petak |
+| Perlawanan JDT | Logo JDT kecil sahaja di atas kanan nombor. Perlawanan yang sudah lepas lebih kecil dan pudar, dalam petak dan dalam senarai; hari ini kekal jelas. Kalau ada acara, logo pindah ke kiri. Nama lawan tak ditulis dalam petak |
 
 **Senarai di bawah grid** ada nama penuh setiap cuti dan acara, dengan jubin tarikh di kiri. Acara yang dikongsi ada nama orang yang ikut, dan jubinnya dibahagi ikut warna mereka. Acara beberapa hari menyebut kedua-dua hujung: "Rab 23 hingga Ahd 27 Dis (5 hari)". Gambar pertama acara ada di kanan.
 
@@ -132,8 +132,10 @@ Kalau bulan ada enam minggu, hari terakhir mengisi ruang kosong di lajur minggu 
 | Isi helaian bertukar, contohnya butiran ke borang | Isi baru masuk dari kanan; helaian tak ditutup |
 | Tekan mana-mana butang | Mengecil sedikit dan melantun |
 | Gambar bulan, buih dan icon menu | Timbul atau melompat sekali |
+| Acara berjaya disimpan atau dikemas kini | Skrin malap sedikit, helaian kalendar tarikh itu jatuh di tengah, pelekat dan cop hijau ditampal, reben nama warna ahli terbentang, dan reben kertas terpercik sekali. Selepas 2.8 saat, atau bila orang menekan di mana-mana, helaian itu terbang masuk ke tarikhnya. Popup tak menerima tekan, jadi app di bawahnya terus boleh diguna. Kalau tarikhnya tak nampak, popup pudar di tempatnya |
+| Tekan lama pada tarikh yang ada isi | Gelang hitam berputar mengelilingi nombor sehingga penuh, kemudian tarikh itu duduk dalam bulatan kertas putih di bawah buih. Petak dan jalur kuning tak membesar |
 
-Semua bawah setengah saat dan tak menghalang tekan seterusnya. Kalau phone ditetapkan untuk kurangkan gerakan, semua animasi ditutup.
+Setiap gerakan bawah setengah saat dan tak menghalang tekan seterusnya. Popup simpan siap terbentang dalam kira-kira satu saat. Kalau phone ditetapkan untuk kurangkan gerakan, semua animasi ditutup.
 
 ## Skrin lain
 
@@ -274,3 +276,4 @@ Tarikh yang ikut anak bulan boleh berubah.
 | 23 Dis 2026 | Ayat pengisi dibuang dari semua skrin |
 | 23 Dis 2026 | "Kalendar baru" ada halaman sendiri, dan hanya keluar pada dua phone |
 | 23 Dis 2026 | Logo JDT dikecilkan, dan pudar selepas hari perlawanan |
+| 23 Dis 2026 | Popup simpan jadi helaian kalendar yang terbang ke tarikhnya; tekan lama guna gelang dan bulatan, bukan petak. Logo JDT yang sudah lepas dikecilkan lagi, pelekat dan bendera dalam petak dibesarkan sedikit |

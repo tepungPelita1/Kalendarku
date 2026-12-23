@@ -342,3 +342,19 @@ for (const saiz of ['112.5%', '200%']) test(`tulisan ${saiz}: tiada yang bertind
   await page.getByRole('button', { name: 'Tahun', exact: true }).click()
   expect(await semak()).toEqual(bersih)
 })
+
+for (const lebar of [320, 360, 390]) test(`pelekat acara tak menyentuh nombor di sebelah, lebar ${lebar}`, async ({ page }) => {
+  await page.setViewportSize({ width: lebar, height: 740 })
+  await page.addInitScript(() => localStorage.setItem('kalendarku.acara2', JSON.stringify(['08', '15', '22', '29'].map((h) => ({ id: h, nama: 'Kenduri', mula: '2026-12-' + h, tamat: '2026-12-' + h, masa: '', tempat: '', nota: '', ulang: '' })))))
+  await buka(page)
+  const x = await page.evaluate(() => {
+    const angka = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e.querySelector('.nombor')!); return r.getBoundingClientRect() }
+    const semua = [...document.querySelectorAll('.tarikh')].map(angka)
+    return [...document.querySelectorAll('.tarikh > .pelekat')].map((p) => {
+      const k = p.getBoundingClientRect(), a = angka(p.parentElement!)
+      return { lebar: k.width, tepi: innerWidth - k.right, sebelah: Math.min(innerWidth, ...semua.filter((b) => Math.abs(b.top - a.top) < 2 && b.left > a.left + 5).map((b) => b.left)) - k.right }
+    })
+  })
+  expect(x).toHaveLength(4)
+  for (const p of x) { expect(p.lebar).toBeGreaterThan(lebar === 320 ? 20 : 23); expect(p.tepi).toBeGreaterThanOrEqual(0); expect(p.sebelah).toBeGreaterThanOrEqual(0) }
+})

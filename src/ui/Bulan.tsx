@@ -11,6 +11,7 @@ import { butirHari, hariKhas, jalur, lorong, petak, senaraiBulan, type Sumber } 
 import { beza, BULAN, haribulan, hariDalamBulan, hariPendek, hujungMinggu, MINGGU, panjang, ym, type Tarikh } from '../lib/tarikh'
 import { Foto } from './Gambar'
 import { Bendera } from './Bendera'
+import type { Siap } from './Berjaya'
 import { useLeret, useLuncur } from './gerak'
 import { gambarBulan, Hiasan, Ikon, Orang } from './Lukisan'
 import { LabelKal, Tembung } from './Keluarga'
@@ -22,15 +23,16 @@ export const belumAda = (tahun: string | number) => `Data cuti ${tahun} belum ad
 type Props = Sumber & {
   bulan: string; kini: Tarikh; buih: Tarikh | null; awal: string
   /** punca = kalendar yang memberi nama dan warna label. gabung = Semua, jadi setiap acara dilabel. kalendar = nama yang ditulis di sebelah label. */
-  punca?: Kalendar; gabung: boolean; kalendar: string
+  /** siap = acara yang baru disimpan; pelekatnya ditampal pada tarikhnya bila popup sampai */
+  siap?: Siap | null; punca?: Kalendar; gabung: boolean; kalendar: string
   setBuih(d: Tarikh | null): void; buka(d: Tarikh): void; pergi(n: number): boolean; balik(): void; tetapkan(): void
   halaman: RefObject<HTMLElement | null>
 }
 
-export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, tetapkan, halaman, punca, gabung, kalendar, ...x }: Props) {
+export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, tetapkan, halaman, punca, gabung, kalendar, siap, ...x }: Props) {
   const [tahun, m] = bulan.split('-').map(Number), hari = hariDalamBulan(bulan), { data, tetapan, kals = [] } = x
-  const tekan = useRef({ jam: 0, x: 0, y: 0, lama: false }).current
-  const lepas = () => clearTimeout(tekan.jam)
+  const tekan = useRef({ jam: 0, x: 0, y: 0, lama: false, e: null as Element | null }).current
+  const lepas = () => { clearTimeout(tekan.jam); tekan.e?.classList.remove('tahan') }
   const saya = sayaDalam(punca?.ahli), nx = cutiSeterusnya(kini, data), a = islam(hari[0], data.islam), z = islam(hari[hari.length - 1], data.islam)
   const lain = bulan !== ym(kini), lagi = nx && (nx.tarikh === kini ? 'hari ini' : `${beza(kini, nx.tarikh)} hari lagi`)
   const senarai = senaraiBulan(bulan, x), khas = hariKhas(bulan, x), jalan = useMemo(() => lorong(bulan, x), [bulan, x.acara, kals])
@@ -40,7 +42,10 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
   const mulaTekan = (e: PointerEvent, d: Tarikh, ada: boolean) => {
     lepas()
     Object.assign(tekan, { lama: false, x: e.clientX, y: e.clientY })
-    if (ada) tekan.jam = window.setTimeout(() => { tekan.lama = true; setBuih(d) }, TAHAN)
+    if (!ada) return
+    tekan.e = e.currentTarget as Element
+    tekan.e.classList.add('tahan')
+    tekan.jam = window.setTimeout(() => { lepas(); tekan.lama = true; setBuih(d) }, TAHAN)
   }
 
   return (
@@ -81,7 +86,7 @@ export function Bulan({ bulan, kini, buih, awal, setBuih, buka, pergi, balik, te
                 <span class="nombor">{haribulan(d)}</span>
                 {tetapan.islam && <span class={'islam' + (h.hari === 1 ? ' satu' : '') + (k ? ' khas ' + k : '')}>{h.hari === 1 ? '1 ' + ISLAM_PENDEK[h.bulan - 1] : h.hari}</span>}
                 {[satu, dua].map((l, i) => l && (l.atas || l.bawah) && <Tali key={i} warna={l.warna} atas={l.atas} bawah={l.bawah} kiri={i === 1} />)}
-                {[satu, dua].map((l, i) => l?.pelekat && <Pelekat key={i} jenis={pelekat(l.acara.nama)} warna={l.warna} kelas={i ? tempat : ''} />)}
+                {[satu, dua].map((l, i) => l?.pelekat && <Pelekat key={i} jenis={pelekat(l.acara.nama)} warna={l.warna} kelas={(i ? tempat : '') + (l.acara.id === siap?.a.id ? ` siap ${siap.hinggap ? 'baru' : 'tunggu'}` : '')} />)}
                 {main && <img class={'logo-bola' + (satu ? ' kiri' : '') + (haribulan(d) < 10 ? ' satu-angka' : '') + (d < kini ? ' lepas' : '')} src={LOGO_KECIL} alt="" />}
                 {lebih > 0 && <span class="lebih">+{lebih}</span>}
                 {!main && !(satu && dua) && (negeri || bayar) && <span class={'tanda' + (satu ? ' ' + tempat : '')}>{negeri ? <Bendera negeri={negeri} /> : <Pelekat jenis="duit" warna={['#6b656b']} />}</span>}
